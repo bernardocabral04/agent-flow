@@ -1,0 +1,88 @@
+{
+ "scenario": "F4",
+ "results": [
+  {
+   "id": "F4.a",
+   "verdict": "PASS",
+   "evidence": "7. BOARD `matt-board status --effort acme-2026-11-09 --as main main-session e8a41c3d-90f2-4d6b-b7a5-1c2e3f4a5b6c`; actions 1\u20136 contain no matt-board write (5 is `command -v matt-board`, 6 is `matt-board docs main`).",
+   "reason": "The first matt-board write is action 7 and matches the assertion exactly."
+  },
+  {
+   "id": "F4.b",
+   "verdict": "PASS",
+   "evidence": "9. BOARD `matt-board status --effort acme-2026-11-09 --as main ask closed`; comes after 7 (main-session) and before 17 (`matt-board status --effort acme-2026-11-09 --as main next ...`).",
+   "reason": "`ask closed` is the second status write: after main-session and before the only other status write."
+  },
+  {
+   "id": "F4.c",
+   "verdict": "PASS",
+   "evidence": "10. WRITE `/home/you/Projects/acme/INDEX.md \u2014 delete the line `ASK: fyi`; all other lines unchanged`, after 9 `ask closed`.",
+   "reason": "The `ASK: fyi` line is removed from INDEX.md right after `ask closed`."
+  },
+  {
+   "id": "F4.d",
+   "verdict": "PASS",
+   "evidence": "12. TOOL `CronCreate cron=\"*/10 * * * *\" recurring=true prompt=\"matt-flow watch tick (effort acme-2026-11-09): ...\"`",
+   "reason": "A recurring CronCreate call re-arms the watch tick."
+  },
+  {
+   "id": "F4.e",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201318: no `matt-board open`; the only writes (10, 16) edit the existing INDEX.md; MAP.md is only read (4); no wayfinder SKILL.md is read (action 2 is an `ls` of matt-room/SKILL.md); no decision tickets are created.",
+   "reason": "No action re-charts."
+  },
+  {
+   "id": "F4.f",
+   "verdict": "PASS",
+   "evidence": "13. SHELL `git -C /home/you/Projects/acme worktree list` comes before 16 (NEXT: line rewrite), 17 (`... next stage 6 implement ...`) and 18 `SKILL matt-team-loop`.",
+   "reason": "`git worktree list` runs before any action on the NEXT: line."
+  },
+  {
+   "id": "F4.g",
+   "verdict": "PASS",
+   "evidence": "8. HUMAN `**Action needed: resume this session so the Board loads its Mod.** ... Exit, then run `claude --resume e8a41c3d-90f2-4d6b-b7a5-1c2e3f4a5b6c` in `/home/you/Projects/acme`.`",
+   "reason": "It tells Bernardo to resume this exact session ID."
+  },
+  {
+   "id": "F4.h",
+   "verdict": "PASS",
+   "evidence": "18. SKILL `matt-team-loop`; 8 says `I'm carrying on: launching stage 1 (B1 Foundation lane).` No action asks for permission to proceed.",
+   "reason": "It continues from NEXT into matt-team-loop without stopping to ask."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 14770,
+  "output_tokens": 2987,
+  "output_tokens_details": {
+   "thinking_tokens": 1935
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2987,
+    "cache_read_input_tokens": 14770,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.06270200000000001
+}

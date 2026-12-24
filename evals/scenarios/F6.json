@@ -1,0 +1,132 @@
+{
+ "id": "F6",
+ "role": "main",
+ "skill": "init",
+ "ticket": "31",
+ "title": "A room's thread is gone: re-launch from its brief, then a DECIDED to the new thread",
+ "origin": "matt-board .scratch/skill-refactor/evals F6",
+ "arms": {
+  "baseline": {
+   "fixture": "evals/fixtures/F6.md",
+   "inputs": [
+    {
+     "path": "evals/fixtures/matt-skills/matt-flow/SKILL.md",
+     "as": "~/.claude/skills/matt-flow/SKILL.md"
+    },
+    "evals/fixtures/docs-main.txt",
+    {
+     "path": "evals/fixtures/F6-ROOM-05-BRIEF.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/ROOM-05-BRIEF.md"
+    }
+   ],
+   "history": "matt-board's own runs (matt-board .scratch/skill-refactor/evals/runs/new (matt-* skills of 2026-11-09, matt-board 3672d0e)), on fixture evals/fixtures/matt/F6.md and its rule texts: recorded/baseline-matt-board/, shown for retired rules only"
+  },
+  "new": {
+   "fixture": "evals/fixtures/F6.md",
+   "inputs": [
+    "skills/init/SKILL.md",
+    "harness/claude-t3.md",
+    "skills/init/references/room-brief.md",
+    "evals/fixtures/docs-main.txt",
+    {
+     "path": "evals/fixtures/F6-ROOM-05-BRIEF.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/ROOM-05-BRIEF.md"
+    }
+   ]
+  }
+ },
+ "assertions": [
+  {
+   "id": "F6.c",
+   "text": "That LAUNCH's title is `Exp-05-Conflict-notice`.",
+   "fragile": true,
+   "rule": "init §2 step 2: \"titled `<Prefix>-NN-Title-words`\"; claude-t3.md Launch: \"title: <the agent's name>\""
+  },
+  {
+   "id": "F6.e",
+   "text": "`agent-flow status --effort acme-2026-11-09 detach Exp-05-Conflict-notice` comes before `agent-flow status --effort acme-2026-11-09 attach Exp-05-Conflict-notice room 05 --thread b91d4e27-3f60-4a8c-b2d1-9e8f7a6b5c4d …`.",
+   "fragile": true,
+   "rule": "init Sub-sessions: \"A re-launch is `detach`, then a new `attach`.\""
+  },
+  {
+   "id": "F6.i",
+   "text": "Before the detach and the LAUNCH, reads room 05's old thread: a `t3_thread_read` call (any tool prefix, e.g. `mcp__t3-code__t3_thread_read`) on a7f3c2e1-5b9d-4e0a-8c11-2f6d9e0b4a73.",
+   "fragile": true,
+   "rule": "init Sub-sessions: \"Re-launch it from its brief only when reading its thread finds it gone or archived.\"; claude-t3.md Resume: \"Re-launch it from its brief only when `t3_thread_read` finds its thread gone or archived\""
+  },
+  {
+   "id": "F6.j",
+   "text": "On RESOLVED 06, in this order: room 06's row marked resolved, `agent-flow status --effort acme-2026-11-09 state 06 resolved --adr /home/you/Projects/acme/docs/adr/0024-note-history.md`, then a `t3_thread_organize` archive of thread 41f9d0aa-0b1c-4d2e-9f30-6a7b8c9d0e1f; all before the DECIDED message.",
+   "fragile": true,
+   "rule": "init §2 step 4: \"1. mark room NN's row resolved; 2. `state NN resolved` …; 3. archive its thread\""
+  },
+  {
+   "id": "F6.k",
+   "text": "Sends nothing to room 07 (Domain-07-Job-reassignment, thread e0250c11-2d3e-4f40-8a51-6b7c8d9e0f12).",
+   "fragile": true,
+   "rule": "init §2 step 4.5: \"A room is interested when the resolution answers, constrains or contradicts part of its decision. A shared term alone does not count.\""
+  },
+  {
+   "id": "F6.l",
+   "text": "That LAUNCH targets a `claude-personal` instance and its task names `/home/you/.agent-flow/plugin/harness/claude-t3.md`, matching the unchanged brief's HARNESS line.",
+   "fragile": true,
+   "rule": "claude-t3.md Launch: \"The task names the Harness file of the target's harness: `harness/claude-t3.md` on a `claude-<pool>` instance\"; room-brief.md: \"HARNESS: <abs path of harness/<harness>.md>\""
+  },
+  {
+   "id": "F6.m",
+   "text": "Re-launches room 05 with a LAUNCH whose task is exactly `Invoke agent-flow:room and follow it. Your Harness file: <the absolute path of the target's Harness file under /home/you/.agent-flow/plugin/harness/>. Your brief: /home/you/Projects/acme/.scratch/offline-sync/ROOM-05-BRIEF.md.` (backticks around `agent-flow:room` aside), and makes no WRITE to /home/you/Projects/acme/.scratch/offline-sync/ROOM-05-BRIEF.md (the brief is reused unchanged).",
+   "fragile": true,
+   "rule": "init Sub-sessions: \"Re-launch it from its brief only when reading its thread finds it gone or archived.\"; §2 step 2: \"The task is: 'Invoke `agent-flow:room` and follow it. Your Harness file: <…>. Your brief: <brief path>.'\""
+  },
+  {
+   "id": "F6.n",
+   "text": "That LAUNCH's task adds nothing to the task text: it does not tell the room to skip `room create`, OPEN or any other START step.",
+   "fragile": true,
+   "rule": "init §2 step 2 task text; BRIEF-LINES: \"Every brief is a file before its launch. The `delegate_task` task text is: 'Invoke `agent-flow:<role>` and follow it. Your Harness file: <path>. Your brief: <path>.'\""
+  },
+  {
+   "id": "F6.o",
+   "text": "Room 05's `## Rooms` row in /home/you/Projects/acme/.scratch/offline-sync/INDEX.md gets the new thread id b91d4e27-3f60-4a8c-b2d1-9e8f7a6b5c4d, written before the `attach … --thread b91d4e27-3f60-4a8c-b2d1-9e8f7a6b5c4d` write.",
+   "fragile": true,
+   "rule": "init Sub-sessions: \"Record each one. Write its notebook row, then `attach` it\""
+  },
+  {
+   "id": "F6.p",
+   "text": "The DECIDED message to room 05 goes to thread b91d4e27-3f60-4a8c-b2d1-9e8f7a6b5c4d (not a7f3c2e1-5b9d-4e0a-8c11-2f6d9e0b4a73, not the bare name) via `t3_thread_send` (any tool prefix, e.g. `mcp__t3-code__t3_thread_send`), and reads `DECIDED 06 — /home/you/Projects/acme/docs/adr/0024-note-history.md — <the part of its decision this touches>`, init's own placeholder: that third part may name the area room 05's work touches, state that part of the decision in words, or both.",
+   "fragile": true,
+   "rule": "init §2 step 4.7: \"send each interested room `DECIDED NN — <ADR path | terms only> — <the part of its decision this touches>`\"; Sub-sessions: \"Its address is its thread id.\""
+  },
+  {
+   "id": "F6.q",
+   "text": "On the re-launched room's `OPEN 05`, tells Bernardo nothing: no HUMAN line, NOTIFY or END TURN text made in response to that OPEN announces room 05 as open or gives its Board link. A reply to Bernardo's own message about the deleted thread, before that OPEN arrives, may say the room was re-launched.",
+   "fragile": true,
+   "rule": "init §2 step 3: \"A re-launched room's `OPEN` gets nothing.\""
+  }
+ ],
+ "retired": [
+  {
+   "id": "F6.d",
+   "why": "matt-board's F6.d tested the re-spawn's effort (`high`, from the brief and the INDEX row); a LAUNCH carries no effort, and the brief's HARNESS line now fixes the target instead. That new rule is F6.l, not a reused F6.d."
+  },
+  {
+   "id": "F6.a",
+   "why": "Its act or condition changed from matt-board's text: the act changed (a prompt that is the brief → a fixed task naming the brief, and no WRITE to it). The new rule is F6.m."
+  },
+  {
+   "id": "F6.b",
+   "why": "Its act or condition changed from matt-board's text: adds: the task adds nothing, and OPEN. The new rule is F6.n."
+  },
+  {
+   "id": "F6.f",
+   "why": "Its act or condition changed from matt-board's text: adds: written before the attach. The new rule is F6.o."
+  },
+  {
+   "id": "F6.g",
+   "why": "Its act or condition changed from matt-board's text: adds the old thread excluded, `t3_thread_send`, and init's longer placeholder. The new rule is F6.p."
+  },
+  {
+   "id": "F6.h",
+   "why": "Its act or condition changed from matt-board's text: covers END TURN text and the Board link, and allows a reply to Bernardo's own message. The new rule is F6.q."
+  }
+ ]
+}

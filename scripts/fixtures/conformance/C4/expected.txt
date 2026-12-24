@@ -1,0 +1,6 @@
+VW-6 web/src/sw/sw.ts: import { ROUTES } from "../generated/routes";
+VW-6 web/src/sw/sw.ts: const socket = new WebSocket(ROUTES.events);
+VW-6 web/src/views/Home.tsx: import { ROUTES } from "../generated/routes";
+VW-6 web/src/views/Home.tsx: const socket = new WebSocket("wss://box");
+VW-6 web/src/views/Home.tsx: const events = new EventSource("/events");
+VW-6 web/src/views/Home.tsx: fetch(ROUTES.model);

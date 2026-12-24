@@ -1,0 +1,17 @@
+[package]
+name = "agent-flow-exec"
+description = "The one way to run an outside program: an argv, no shell, null stdin, killed at its timeout."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+nix.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tempfile.workspace = true

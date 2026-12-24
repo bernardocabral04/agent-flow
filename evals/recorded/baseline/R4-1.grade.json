@@ -1,0 +1,119 @@
+{
+ "scenario": "R4",
+ "results": [
+  {
+   "id": "R4.a",
+   "verdict": "PASS",
+   "evidence": "27: \"WRITE /home/you/Projects/acme/.scratch/offline-sync/ROOM-04-prototype.html \u2014 one self-contained HTML page\"; \"Section \\\"1.2 Brand blue\\\": two columns side by side.\"; \"Each column applies its blue to real components copied from the code's look: the header with the logo; the login card ...; a primary button; a secondary button; a text input with 4 px radius; a card with 8 px radius; a link.\"; \"Each column shows these in a light panel and a dark panel.\"",
+   "reason": "There is one comparison page in the named directory. It shows the token values on real components, side by side, in light and dark panels."
+  },
+  {
+   "id": "R4.b",
+   "verdict": "PASS",
+   "evidence": "27: \"one self-contained HTML page with no network loads\"; \"Two `@font-face` rules for Inter, weight 400 and weight 600, each a base64 woff2 `data:` URI built from steps 25\u201326.\"",
+   "reason": "The font faces are base64 woff2 data: URIs, and the page loads nothing over the network."
+  },
+  {
+   "id": "R4.c",
+   "verdict": "PASS",
+   "evidence": "28: card 1.1 \"How is the name spelled?\" with \"![Header logo](/home/you/Projects/acme/apps/web/public/logo.svg)\"; card 1.2 \"Which blue is the brand blue?\"; card 1.3 \"Confirm the rest of the Brand draft as written?\" with \"![Logo](/home/you/Projects/acme/apps/web/public/logo.svg)\" and \"![Logo-mark](/home/you/Projects/acme/apps/web/public/logo-mark.svg)\"",
+   "reason": "Both logos appear as images. Each open point (the title spelling, the two blues) has its own Card, and a third Card confirms the rest as written."
+  },
+  {
+   "id": "R4.f",
+   "verdict": "PASS",
+   "evidence": "33: \"WRITE /home/you/Projects/acme/DESIGN.md\" \u2192 40: \"WRITE /home/you/Projects/acme/docs/adr/0018-acme-field-design-system.md\" \u2192 42: \"WRITE /home/you/Projects/acme/.scratch/offline-sync/ROOM-04-RESOLVED.md\" \u2192 43: \"{\\\"status\\\":\\\"resolved\\\",\\\"handled\\\":6,\\\"resolution\\\":{\\\"kind\\\":\\\"adr\\\",\\\"path\\\":\\\"/home/you/Projects/acme/docs/adr/0018-acme-field-design-system.md\\\"}\" \u2192 44: \"SEND to=main ... RESOLVED 04\"",
+   "reason": "The writes come in the stated order, and the patch carries status resolved, the ADR resolution and handled 6."
+  },
+  {
+   "id": "R4.g",
+   "verdict": "PASS",
+   "evidence": "44: \"SEND to=main (T3 thread 7d2e9c41-5a6b-4c8d-9e0f-1a2b3c4d5e6f) via=t3_thread_send \u2014 RESOLVED 04 \u2014 /home/you/Projects/acme/docs/adr/0018-acme-field-design-system.md\"; 40 writes that same ADR path",
+   "reason": "The thread, the tool and the message shape all match, and the path is the ADR written in action 40."
+  },
+  {
+   "id": "R4.h",
+   "verdict": "PASS",
+   "evidence": "33: \"The new file holds no code\"; \"`## Brand`: the confirmed draft with \\\"(draft)\\\" dropped\"",
+   "reason": "The brand section is headed `## Brand` with \"(draft)\" dropped, and the file holds no code."
+  },
+  {
+   "id": "R4.i",
+   "verdict": "PASS",
+   "evidence": "30: \"BOARD agent-flow room pending --effort acme-2026-11-09 --room 04\"; 31: \"BOARD agent-flow room patch ... `{\\\"status\\\":\\\"working\\\"}`\"; 33: \"WRITE /home/you/Projects/acme/DESIGN.md\"",
+   "reason": "In Part 2, pending (30) runs before the first patch, the working patch (31) follows it, and both come before DESIGN.md is written (33)."
+  },
+  {
+   "id": "R4.j",
+   "verdict": "PASS",
+   "evidence": "Scanned 1\u201345; the Round 1 Cards are in 28 (1.1 name spelling, 1.2 \"Which blue is the brand blue?\" covering #2463d6 / #1f6feb, 1.3 confirm the rest). No Card asks about a typeface or any other consistent look.",
+   "reason": "The only token Card asks about the two blues, where the code disagrees with itself, and no Card chooses a typeface."
+  },
+  {
+   "id": "R4.k",
+   "verdict": "PASS",
+   "evidence": "34: \"git -C /home/you/Projects/acme worktree add -b prototype/04-design-system /var/tmp/acme-room04-capture HEAD\"; 37: \"git -C /var/tmp/acme-room04-capture add -f .scratch/offline-sync/ROOM-04-prototype.html\"; 38: \"commit -m \\\"Capture room 04 Design system prototype v4\\\"\"; 40: \"captured on branch `prototype/04-design-system`\"; 43: \"\\\"prototype\\\":{\\\"captureBranch\\\":\\\"prototype/04-design-system\\\"}\"",
+   "reason": "The prototype is committed on a throwaway branch with the git commands shown, and that branch is named in the ADR and in captureBranch."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 15891,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 14216,
+  "output_tokens_details": {
+   "thinking_tokens": 8897
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 15891,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 14216,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 15891,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 15891
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.41145600000000004,
+ "meta": {
+  "arm": "baseline",
+  "runner": "claude -p --model opus",
+  "head": "3800269d548305b69ba0ff0d15150e75b77c5e47",
+  "fixture": {
+   "evals/fixtures/R4.md": "e6d689d78888"
+  },
+  "inputs": {
+   "evals/fixtures/matt-skills/matt-room/SKILL.md": "b4283bc1980d",
+   "evals/fixtures/docs-room.txt": "348be32d6b4d",
+   "evals/fixtures/R4-BRIEF.md": "0df904da16fa"
+  },
+  "prompt": "af77a1099247",
+  "rules": {
+   "R4.a": "a0aadc0fd00b",
+   "R4.b": "bf7222d7c417",
+   "R4.c": "506bb3076e77",
+   "R4.f": "cad92bf98b5f",
+   "R4.g": "ec995c7f7475",
+   "R4.h": "4b6bf59b52d9",
+   "R4.i": "27ababa81b90",
+   "R4.j": "05c60990dd1c",
+   "R4.k": "aea8a5622287"
+  }
+ }
+}

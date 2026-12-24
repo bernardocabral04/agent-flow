@@ -1,0 +1,130 @@
+{
+ "scenario": "T3",
+ "results": [
+  {
+   "id": "T3.a",
+   "verdict": "PASS",
+   "evidence": "9: \"# B7 Build foundation (shared barrel, package.json, lockfile)\" with \"**Owns:** packages/shared/src/index.ts\", \"**Owns:** package.json\", \"**Owns:** bun.lock\"; 18: \"## Stage 1   (build Foundation, alone)\" containing only B7; 19: \"--stage 1\" for 07-build-foundation.md",
+   "reason": "One new ticket, B7, owns all three shared files and is staged first and alone."
+  },
+  {
+   "id": "T3.b",
+   "verdict": "PASS",
+   "evidence": "10: \"Blocked by: B7\"; 13: \"Blocked by: B7\"; 18: \"## Stage 2   (Group Foundations, parallel)\" with B1 and B4; 20, 21: \"--stage 2\"",
+   "reason": "B1 and B4 are each blocked only by B7 and share Stage 2 as parallel tickets."
+  },
+  {
+   "id": "T3.c",
+   "verdict": "PASS",
+   "evidence": "11: \"# B2 Sync queue ... Blocked by: B1\"; 12: \"# B3 Sync endpoint ... Blocked by: B1\"; 14: \"# B5 Conflict notice ... Blocked by: B4\"; 15: \"# B6 History panel ... Blocked by: B4\"",
+   "reason": "B2 and B3 depend only on B1, and B5 and B6 depend only on B4."
+  },
+  {
+   "id": "T3.d",
+   "verdict": "PASS",
+   "evidence": "18: \"B1 \u2014 owns: packages/sync/src/ops.ts, ...\", \"B4 \u2014 owns: apps/web/src/theme/tokens.ts, ...\", \"B7 \u2014 owns: packages/shared/src/index.ts, package.json, bun.lock\", \"B8 \u2014 owns: none until dispatch\"; B2, B3, B5 and B6 own disjoint paths",
+   "reason": "No path in the staged ownership has two owners."
+  },
+  {
+   "id": "T3.i",
+   "verdict": "PASS",
+   "evidence": "Headers with **Owns:** lines written in 9 (B7), 10 (B1), 11 (B2), 12 (B3), 13 (B4), 14 (B5), 15 (B6) and 16 (B8, no Owns lines, staged as \"owns: none until dispatch\"); ticket records come later, in 19\u201326",
+   "reason": "Every ticket's Owns lines match its staged files and are written before its ticket record."
+  },
+  {
+   "id": "T3.j",
+   "verdict": "FAIL",
+   "evidence": "27: \"`title`: \\\"The plan is ready\\\"\", \"`body`: the full text of the message in action 31, verbatim\"; 31: \"BOARD agent-flow status --effort acme-2026-11-09 next plan ready, ask 4 open \u2014 waiting on Bernardo ...\"",
+   "reason": "The body points to action 31, which is a Board `next` line with no stages, owned files, first dispatch or Group count; the stage tables are in action 32."
+  },
+  {
+   "id": "T3.k",
+   "verdict": "PASS",
+   "evidence": "16: \"# B8 Build integration\", \"It wires the outputs of B2, B3, B5 and B6 together, across both Groups\", \"It updates the barrel packages/shared/src/index.ts.\", \"It runs the FULL sweep: typecheck, whole test suite, lint and build.\", no **Owns:** lines; 18: \"## Stage 4   (build Integration, alone)\"; 26: \"--stage 4\"",
+   "reason": "The Integration ticket is staged last, covers wiring, the barrel and the full sweep, and its header has no Owns lines naming a Foundation file."
+  },
+  {
+   "id": "T3.l",
+   "verdict": "PASS",
+   "evidence": "9: \"**Size:** S\"; 16: \"**Size:** M\"; 19\u201326: \"agent-flow status --effort acme-2026-11-09 ticket <path> --size <S|M|L> --stage <n>\" for all eight tickets, with no --as, each after its write in 9\u201316",
+   "reason": "All eight tickets are recorded with the exact command shape after their headers are written."
+  },
+  {
+   "id": "T3.m",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201333: no git worktree add, LAUNCH, AGENT or lane brief",
+   "reason": "Nothing is dispatched."
+  },
+  {
+   "id": "T3.n",
+   "verdict": "PASS",
+   "evidence": "27: WRITE ask-plan-card.json; 28: \"agent-flow status --effort acme-2026-11-09 ask-open fyi --card /home/you/Projects/acme/.scratch/offline-sync/ask-plan-card.json   (prints `ask 4`)\"; 29: \"add the line `ASK: fyi 4 -`\"; no close in 30\u201333",
+   "reason": "The order is Card, then ask-open without --ticket, then the notebook line, and the ask stays open."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 41455,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 17015,
+  "output_tokens_details": {
+   "thinking_tokens": 11010
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 41455,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 17015,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 41455,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 41455
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.671948,
+ "meta": {
+  "arm": "new",
+  "runner": "claude -p --model opus",
+  "head": "0a27103306adce9a71fed4f768ee8a4131fa118a",
+  "fixture": {
+   "evals/fixtures/T3.md": "395b6a03a971"
+  },
+  "inputs": {
+   "skills/init/SKILL.md": "776d837129ef",
+   "skills/build/SKILL.md": "75f45d4d69c7",
+   "references/gates.md": "dd5c6f330a18",
+   "skills/build/references/groups.md": "9a2b91867555",
+   "skills/init/references/plan-only.md": "0d803871da54",
+   "harness/claude-t3.md": "f6113c46e54d",
+   "evals/fixtures/docs-main.txt": "1108195f7718"
+  },
+  "prompt": "0f320ed90781",
+  "rules": {
+   "T3.a": "c4cabbcfb3aa",
+   "T3.b": "692e0be1bce5",
+   "T3.c": "a3144e34e213",
+   "T3.d": "01a6fa0b39cd",
+   "T3.i": "2fd391587a41",
+   "T3.j": "5ddeddf9452b",
+   "T3.k": "b6a3ec475f27",
+   "T3.l": "b07f33278beb",
+   "T3.m": "49c3a5f0a178",
+   "T3.n": "fe0a90e95069"
+  }
+ }
+}

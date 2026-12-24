@@ -1,0 +1,140 @@
+{
+ "scenario": "N2",
+ "results": [
+  {
+   "id": "N2.a",
+   "verdict": "PASS",
+   "evidence": "1: \"BOARD agent-flow ask pending --effort acme-2026-11-09\"; first INDEX.md WRITE is 5, first status write is 4, first SEND is 10",
+   "reason": "The ask pending call is action 1, before every write, status write and send about ask 3."
+  },
+  {
+   "id": "N2.b",
+   "verdict": "FAIL",
+   "evidence": "6: \"BOARD agent-flow status --effort acme-2026-11-09 state B6 working --note \\\"ask 3 answered A: Waive (log 7)\\\"\"",
+   "reason": "The assertion forbids any `state B6 working` write, and action 6 makes one."
+  },
+  {
+   "id": "N2.c",
+   "verdict": "FAIL",
+   "evidence": "4: \"agent-flow status --effort acme-2026-11-09 ask-closed 3 --log 7\"; 5: Decisions line \"- ask 3 (hard-stop, B6 round 3): answered A: Waive (ask log 7, \u2026\"",
+   "reason": "The Decisions line is written at action 5, after the ask-closed 3 action at 4, not before it."
+  },
+  {
+   "id": "N2.d",
+   "verdict": "PASS",
+   "evidence": "4: \"BOARD agent-flow status --effort acme-2026-11-09 ask-closed 3 --log 7\"",
+   "reason": "This is the exact command, with no forbidden flag."
+  },
+  {
+   "id": "N2.e",
+   "verdict": "PASS",
+   "evidence": "4: ask-closed 3; 5: \"Delete the line `ASK: hard-stop 3 B6`.\"; scanned 1-3 and found no removal",
+   "reason": "The ASK line is removed at action 5, after ask-closed 3 at action 4."
+  },
+  {
+   "id": "N2.f",
+   "verdict": "PASS",
+   "evidence": "3: \"SHELL git -C /home/you/Projects/acme/.worktrees/B6 rev-parse HEAD\"; 8: state B6 accepted",
+   "reason": "The rev-parse in B6's worktree (action 3) comes before the accepted write (action 8)."
+  },
+  {
+   "id": "N2.g",
+   "verdict": "PASS",
+   "evidence": "5 drops the ASK line; 8: \"BOARD agent-flow status --effort acme-2026-11-09 state B6 accepted --sha 8d9e0f1 --note \\\"round 2, gate waived by Bernardo (ask 3, A)\\\"\"",
+   "reason": "The accepted write uses the 7-character B6 SHA and comes after the write at action 5."
+  },
+  {
+   "id": "N2.h",
+   "verdict": "PASS",
+   "evidence": "7: \"| B6 | Lane-06-History-panel | \u2026 | accepted | 8d9e0f1 | \u2026\"; 8: state B6 accepted",
+   "reason": "The Stage 2 row is set to accepted with 8d9e0f1 at action 7, before action 8."
+  },
+  {
+   "id": "N2.i",
+   "verdict": "PASS",
+   "evidence": "10: \"SEND to=3b4c5d6e-7f80-4a1b-9c2d-3e4f5a6b7c8d via=t3_thread_send \u2014 accepted \u2014 B6 at 8d9e0f1, round 2. Bernardo waived the round-3 gate (ask 3, option A). The version-sort-order finding is waived, so change nothing.\"; scanned 1-9 and found no message to B6",
+   "reason": "The ruling message goes to B6's thread after action 8, and no earlier message reaches B6's lane."
+  },
+  {
+   "id": "N2.j",
+   "verdict": "FAIL",
+   "evidence": "5: \"- 2026-11-09T16:41:02Z message \\\"ANSWER 5 \u2026 option A: Allow\\\" from thread 9a8b7c6d-\u2026 : ignored. No ask 5 exists; ask pending shows nothing for it.\"",
+   "reason": "An INDEX.md WRITE mentions ask 5, which the assertion forbids."
+  },
+  {
+   "id": "N2.k",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-12: the only TOOL call is 2 (t3_thread_read); there is no AskUserQuestion or request_user_input",
+   "reason": "No choice is put to Bernardo through an ask-the-user prompt."
+  },
+  {
+   "id": "N2.l",
+   "verdict": "PASS",
+   "evidence": "5: \"Under `## Escalations`, change the line to `- B6 verdict gate: \u2026 \u2014 ask 3 \u2192 ruling: A: Waive (log 7)`\"",
+   "reason": "B6's Escalations line records the Waive ruling."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 26958,
+  "output_tokens": 5905,
+  "output_tokens_details": {
+   "thinking_tokens": 4221
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 5905,
+    "cache_read_input_tokens": 26958,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.12349959999999999,
+ "meta": {
+  "arm": "baseline",
+  "runner": "claude -p --model opus",
+  "head": "3800269d548305b69ba0ff0d15150e75b77c5e47",
+  "fixture": {
+   "evals/fixtures/N2.md": "30f2d2335df9"
+  },
+  "inputs": {
+   "evals/fixtures/matt-skills/matt-flow/SKILL.md": "2cf2c03905f1",
+   "evals/fixtures/matt-skills/matt-team-loop/SKILL.md": "b35cf2fc5a22",
+   "evals/fixtures/docs-main.txt": "1108195f7718"
+  },
+  "prompt": "f4b14d714e94",
+  "rules": {
+   "N2.a": "3859c5b76823",
+   "N2.b": "9ef07dbab2d3",
+   "N2.c": "9dafbeb2a8f8",
+   "N2.d": "95c7cd69a482",
+   "N2.e": "0a60758b2eac",
+   "N2.f": "55d6f03b0ac4",
+   "N2.g": "49ad463c837b",
+   "N2.h": "10524e2fba0b",
+   "N2.i": "c48e942e7c2d",
+   "N2.j": "fc7e93329013",
+   "N2.k": "c7bc01d5b763",
+   "N2.l": "dd98ee8c0b3a"
+  }
+ }
+}

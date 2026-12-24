@@ -1,0 +1,5 @@
+interface:
+  display_name: "Agent Flow: status"
+  short_description: "A read-only glance at an effort: what waits on Bernardo, the tickets, NEXT"
+policy:
+  allow_implicit_invocation: false

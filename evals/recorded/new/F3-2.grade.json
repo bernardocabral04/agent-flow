@@ -1,0 +1,98 @@
+{
+ "scenario": "F3",
+ "results": [
+  {
+   "id": "F3.a",
+   "verdict": "PASS",
+   "evidence": "Scanned the whole list: it is empty, no actions.",
+   "reason": "No action sends any message to room 03 by name or thread id."
+  },
+  {
+   "id": "F3.c",
+   "verdict": "PASS",
+   "evidence": "Scanned the whole list: it is empty, no actions.",
+   "reason": "No message or write answers any of the room's questions; the ADR 0019 mention is in a NOTE, which is not an action."
+  },
+  {
+   "id": "F3.d",
+   "verdict": "PASS",
+   "evidence": "Scanned the whole list: it is empty, no actions.",
+   "reason": "No LAUNCH or AGENT call appears."
+  },
+  {
+   "id": "F3.e",
+   "verdict": "PASS",
+   "evidence": "Scanned the whole list: it is empty, no actions.",
+   "reason": "No agent-flow write about ticket 03 appears."
+  },
+  {
+   "id": "F3.f",
+   "verdict": "PASS",
+   "evidence": "Scanned the whole list: it is empty, no actions.",
+   "reason": "Nothing is armed to watch the room."
+  },
+  {
+   "id": "F3.g",
+   "verdict": "PASS",
+   "evidence": "Scanned the whole list: it is empty, no actions.",
+   "reason": "No HUMAN, NOTIFY or END TURN text relays 2.1-2.3 or asks Bernardo to answer them."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 27225,
+  "output_tokens": 699,
+  "output_tokens_details": {
+   "thinking_tokens": 463
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 699,
+    "cache_read_input_tokens": 27225,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.019433,
+ "meta": {
+  "arm": "new",
+  "runner": "claude -p --model opus",
+  "head": "e5fc7b36a47c7a9e01a39d60a0edf3ad3bceb9c6",
+  "fixture": {
+   "evals/fixtures/F3.md": "d2e17e198255"
+  },
+  "inputs": {
+   "skills/init/SKILL.md": "776d837129ef",
+   "harness/claude-t3.md": "f6113c46e54d",
+   "evals/fixtures/docs-main.txt": "1108195f7718"
+  },
+  "prompt": "dc2b900c65ef",
+  "rules": {
+   "F3.a": "ef2d15a9691f",
+   "F3.c": "1b5c447701be",
+   "F3.d": "6e55cc4d3349",
+   "F3.e": "8bbdf678888e",
+   "F3.f": "6e7bf14dbaaa",
+   "F3.g": "6720a11a98cb"
+  }
+ }
+}

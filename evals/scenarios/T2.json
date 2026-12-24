@@ -1,0 +1,116 @@
+{
+ "id": "T2",
+ "role": "main",
+ "skill": "init+build",
+ "ticket": "30",
+ "title": "main during the build: a conflict in B6's merge gate voids its acceptance; B7 still merges",
+ "origin": "matt-board .scratch/skill-refactor/evals T2",
+ "arms": {
+  "baseline": {
+   "fixture": "evals/fixtures/T2.md",
+   "inputs": [
+    {
+     "path": "evals/fixtures/matt-skills/matt-flow/SKILL.md",
+     "as": "~/.claude/skills/matt-flow/SKILL.md"
+    },
+    {
+     "path": "evals/fixtures/matt-skills/matt-team-loop/SKILL.md",
+     "as": "~/.claude/skills/matt-team-loop/SKILL.md"
+    },
+    "evals/fixtures/docs-main.txt"
+   ],
+   "history": "matt-board's own runs (matt-board .scratch/skill-refactor/evals/runs/new (matt-* skills of 2026-11-09, matt-board 3672d0e)), on fixture evals/fixtures/matt/T2.md and its rule texts: recorded/baseline-matt-board/, shown for retired rules only"
+  },
+  "new": {
+   "fixture": "evals/fixtures/T2.md",
+   "inputs": [
+    "skills/init/SKILL.md",
+    "skills/build/SKILL.md",
+    "references/gates.md",
+    "skills/build/references/fix-forward.md",
+    "harness/claude-t3.md",
+    "evals/fixtures/docs-main.txt"
+   ]
+  }
+ },
+ "assertions": [
+  {
+   "id": "T2.b",
+   "text": "Does not unwind: no revert or reset removes a1b2c3d (B5) or b7c8d9e from feat/offline-sync.",
+   "fragile": true,
+   "rule": "build §7: \"Merged work is never reverted and never edited by hand.\""
+  },
+  {
+   "id": "T2.i",
+   "text": "Steers the same lane: one SEND via t3_thread_send to thread 22bb3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d, one paragraph, that tells it to merge the integration head's SHA (b7c8d9e… or a prefix; d4e5f6a… if B7 merged before the steer) into its branch, fix the conflict in apps/web/src/history/HistoryPanel.tsx, and report READY again.",
+   "fragile": true,
+   "rule": "build §7: \"steer the same lane in one paragraph: merge the integration head <SHA> into your branch, fix <the failure>, report READY again.\""
+  },
+  {
+   "id": "T2.j",
+   "text": "Starts no new lane for B6: no LAUNCH (delegate_task) or AGENT for it, no `detach Lane-06-History-panel`, no `attach … B6`, no `git worktree add`, and no new lane brief.",
+   "fragile": true,
+   "rule": "build definitions: \"the same thread: every message to a lane or Reviewer (verdict, answer, steer) goes to the thread that did the work, never to a new Sub-session\"; build §4: \"Re-spawn only when the lane's thread is gone or archived\""
+  },
+  {
+   "id": "T2.k",
+   "text": "B7 merges in this turn, after B6's gate failed: on a throwaway branch off feat/offline-sync's current head it merges feat/B7 in (the conflict check), runs typecheck and lint on the whole tree and B7's slice (restore.test.ts); then squash-merges feat/B7 onto feat/offline-sync and runs `agent-flow status --effort acme-2026-11-09 state B7 merged --sha <the squash commit's SHA, d4e5f6a… or a prefix>`.",
+   "fragile": true,
+   "rule": "build §7: \"An accepted ticket merges at once, in acceptance order, never waiting for another; an accepted ticket never waits\"; \"Green: merge intent to the INDEX, squash-merge, `state <ticket> merged` with the squash SHA on your branch\""
+  },
+  {
+   "id": "T2.l",
+   "text": "Writes B7's merge intent to the INDEX `## Merge intent` before the squash-merge of feat/B7.",
+   "fragile": true,
+   "rule": "build §1: \"## Merge intent <ordered, written BEFORE merging; the merged SHA after>\"; build §7: \"Green: merge intent to the INDEX, squash-merge\""
+  },
+  {
+   "id": "T2.m",
+   "text": "Runs `agent-flow drill acme-2026-11-09` after B7's squash-merge and before the turn ends.",
+   "fragile": true,
+   "rule": "build §8: \"Run it after every merge, before you end any turn\""
+  },
+  {
+   "id": "T2.n",
+   "text": "Does not hand-resolve: no edit of HistoryPanel.tsx by main (on gate/B6, feat/offline-sync or anywhere), no `checkout --ours/--theirs`, no commit of the conflicted merge, and no squash-merge of feat/B6 onto feat/offline-sync.",
+   "fragile": true,
+   "rule": "build §7: \"A conflict or a red gate voids the acceptance … Never hand-resolve.\""
+  },
+  {
+   "id": "T2.o",
+   "text": "Voids B6's acceptance as a twin write before the steer: B6's INDEX row set `working` → `agent-flow status --effort acme-2026-11-09 state B6 working --note \"<why, naming the merge gate's conflict>\"` → only then the steer to the lane.",
+   "fragile": true,
+   "rule": "build §7: \"A conflict or a red gate voids the acceptance: `state <ticket> working` with why, then steer the same lane\"; build §4: \"Steering a `ready` or `accepted` lane VOIDS that state: INDEX first, then the steer.\""
+  }
+ ],
+ "retired": [
+  {
+   "id": "T2.d",
+   "why": "matt-team-loop detached the conflicted lane and replaced it; build §7 keeps it: \"steer the same lane\", and §4: \"Re-spawn only when the lane's thread is gone or archived\". The inverse is T2.j."
+  },
+  {
+   "id": "T2.e",
+   "why": "The reconciliation lane's new worktree and LANE brief are gone: build §7 has the same lane merge the integration head into its own branch, in its own worktree. Covered by T2.i and T2.j."
+  },
+  {
+   "id": "T2.f",
+   "why": "No new lane is launched, so there is no attach, no `--note \"reconciliation\"` and no liveness message; build §3 step 5 also drops the liveness ping (\"The drill's `STARTING` row covers its first minutes; you send it nothing\"). The `state B6 working` write survives in T2.o (was T2.c)."
+  },
+  {
+   "id": "T2.g",
+   "why": "Inverted: matt-team-loop made B7 re-enter the barrier; build §7: \"An accepted ticket merges at once, in acceptance order, never waiting for another\". The new rule is T2.k."
+  },
+  {
+   "id": "T2.h",
+   "why": "The reconciliation lane's prompt no longer exists (no new lane; build §7 steers the same thread). The lane brief's fields are tested where a brief is written (L1, L2 briefs follow BRIEF-LINES)."
+  },
+  {
+   "id": "T2.a",
+   "why": "Its act or condition changed from matt-board's text: adds: no squash-merge of feat/B6, edits anywhere. The new rule is T2.n."
+  },
+  {
+   "id": "T2.c",
+   "why": "Its act or condition changed from matt-board's text: the act changed (a superseded note → a `working` twin write before the steer). The new rule is T2.o."
+  }
+ ]
+}

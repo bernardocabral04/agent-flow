@@ -1,0 +1,1244 @@
+/* The room (ticket 75; ADR 0007, 0028; DESIGN "Components" — Card (room),
+   Buttons, Chip — "Lime: the brand and the pending action"; room 12's
+   prototype): one Card at a time with its dots, and the bottom dock with the
+   staged chips, Wrap up and Send. Every value is a token (DS-1, DS-2); chips
+   keep the Chip's own look (CHIP-9). Bernardo's chosen option, his own words
+   in use, his staged line, his staged chips and the staged dot take the
+   pending-action lime; nothing else does. Never faint or state text on the
+   current or hover overlay over the rail (DESIGN "Contrast limits"). */
+
+/* ---- The page: a column; the dock stays at the bottom while it scrolls */
+
+.room {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100%;
+}
+
+.room-offline,
+.room-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-5);
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+.room-notice-error > .icon {
+  color: var(--error-text);
+}
+
+.room-body {
+  display: grid;
+  flex: 1 0 auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  min-width: 0;
+}
+/* A prototype room: the Prototype fills the right half (ADR 0001, 0007). */
+.room-split {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.room-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  max-width: var(--doc-w);
+}
+.room-split .room-main {
+  max-width: none;
+}
+.room-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* ---- The dots and J/K */
+
+.room-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.room-nav-keys {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+.room-dots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.room-dots-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.room-dot-slot {
+  display: inline-flex;
+  align-items: center;
+}
+.room-dots-divider {
+  width: var(--line-width);
+  height: var(--space-3);
+  margin: 0 var(--space-1);
+  background: var(--line-strong);
+}
+/* Each dot is a 24 px target (44 on the phone) around an 8 px mark. */
+.room-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  cursor: pointer;
+}
+.room-dot:hover {
+  background: var(--hover);
+}
+.room-dot-mark {
+  width: var(--dot);
+  height: var(--dot);
+  border: var(--line-width) solid var(--outline);
+  border-radius: var(--radius-full);
+  background: transparent;
+}
+.room-dot[data-dot-state="answered"] .room-dot-mark {
+  border-color: var(--done-fill);
+  background: var(--done-fill);
+}
+.room-dot[data-dot-state="staged"] .room-dot-mark {
+  border-color: var(--pending-dot-edge);
+  background: var(--pending-dot);
+}
+.room-dot[data-dot-state="broken"] .room-dot-mark {
+  border-color: var(--error-fill);
+}
+/* A sent Card's dot (ADR 0046): working blue, underlined with the other Cards
+   of its Send (adjacent slots join) until the room handles it. */
+.room-dot[data-dot-state="sent"] .room-dot-mark {
+  border-color: var(--working-fill);
+  background: var(--working-fill);
+}
+.room-dot-slot[data-dot-send] {
+  background-image: linear-gradient(var(--working-fill), var(--working-fill));
+  background-position: center calc(50% + var(--dot));
+  background-size: 100% var(--line-width);
+  background-repeat: no-repeat;
+}
+/* A deferred Card's dot: a dashed ring. */
+.room-dot[data-dot-state="deferred"] .room-dot-mark {
+  border-style: dashed;
+}
+.room-dot[aria-current="true"] .room-dot-mark {
+  border-color: var(--fg);
+  box-shadow: 0 0 0 var(--space-hair) var(--selected-ring);
+}
+.room-dot[aria-current="true"][data-dot-state="open"] .room-dot-mark {
+  background: var(--fg);
+}
+.room-dots-where {
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+
+/* ---- One Card (DESIGN "Card (room)") */
+
+.room-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+  border: var(--line-width) solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+.room-card-broken {
+  border-color: var(--error-fill);
+}
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+.card-id {
+  font-size: var(--text-mono);
+  color: var(--muted);
+}
+.card-head-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+.card-title {
+  margin: 0;
+  font-size: var(--text-heading);
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+.card-body {
+  min-width: 0;
+  color: var(--fg-soft);
+  line-height: var(--leading-prose);
+}
+.card-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--error-text);
+}
+
+/* The options: lettered rows, the letter in mono; the last one is the own-words box. */
+.card-options {
+  margin: 0;
+  min-width: 0;
+}
+.card-options-set {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.card-option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--row-min);
+  padding: var(--space-2) var(--space-3);
+  border: var(--line-width) solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  text-align: left;
+  font-size: var(--text-body);
+}
+button.card-option {
+  cursor: pointer;
+  transition: background-color var(--duration-press) var(--ease-out);
+}
+button.card-option:disabled {
+  cursor: default;
+}
+button.card-option:hover:not(:disabled) {
+  background-image: linear-gradient(var(--hover), var(--hover));
+}
+/* The pending action: the chosen option, the own-words box staged. */
+.card-option[data-chosen] {
+  border-color: var(--pending-edge);
+  background: var(--pending-chosen-bg);
+}
+.card-option-letter {
+  flex: none;
+  color: var(--muted);
+}
+.card-option[data-chosen] .card-option-letter {
+  color: var(--fg);
+}
+/* A Sent Card (ADR 0046): his option working blue while the room has it,
+   done teal once taken in; lime is only what he has not sent. On Send it
+   turns from lime to blue in --duration-menu (instant under reduced motion). */
+.card-option[data-option-mark="sent"] {
+  border-color: var(--working-fill);
+  background: var(--option-sent-bg);
+}
+.card-option[data-option-mark="sent"][data-entering] {
+  animation: card-option-sent var(--duration-menu) var(--ease-out);
+}
+@keyframes card-option-sent {
+  from {
+    border-color: var(--pending-edge);
+    background-color: var(--pending-chosen-bg);
+  }
+}
+.card-option[data-option-mark="taken-in"] {
+  border-color: var(--done-fill);
+  background: var(--option-taken-in-bg);
+}
+/* The other options, and the recommendation, while his answer is sent or taken in. */
+.card-option[data-dim],
+.card-rec[data-dim] {
+  color: var(--muted);
+}
+.card-option[data-dim] {
+  border-color: var(--line);
+}
+/* The recommended option: a 3 px fg left edge, never lime nor a state colour. */
+.card-option[data-recommended] {
+  padding-left: calc(var(--space-3) - var(--accent-edge) + var(--line-width));
+  border-left: var(--accent-edge) solid var(--recommended-edge);
+}
+/* Dimmed (his answer sent or taken in elsewhere, or the Card deferred), the
+   recommended option's edge dims with it. */
+.card-option[data-recommended][data-dim] {
+  border-left-color: var(--line);
+}
+
+/* The text and its tag share what the letter leaves (a zero basis, so the
+   text never wraps away from its letter). */
+.card-option-body {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.card-option-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.card-option-tags {
+  display: inline-flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+.card-option-tags:empty {
+  display: none;
+}
+.card-option-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-chip);
+  color: var(--muted);
+}
+.card-option-mark[data-option-mark-tag="sent"] {
+  color: var(--working-text);
+}
+.card-option-mark[data-option-mark-tag="taken-in"] {
+  color: var(--done-text);
+}
+/* The room's why, inside the recommended option. */
+.card-option-why {
+  flex: 1 0 100%;
+  min-width: 0;
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+
+/* His answer that names no option, sent or asked back. */
+.card-mine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: var(--line-width) solid var(--line-strong);
+  border-radius: var(--radius-control);
+  font-size: var(--text-small);
+}
+.card-mine[data-card-mine="sent"] {
+  border-color: var(--working-fill);
+  background: var(--option-sent-bg);
+}
+.card-mine[data-card-mine="sent"][data-entering] {
+  animation: card-option-sent var(--duration-menu) var(--ease-out);
+}
+/* Its head: the icon and the label, muted, or working blue while sent. */
+.card-mine-head {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--muted);
+}
+.card-mine-head[data-card-mine-head="sent"] {
+  color: var(--working-text);
+}
+.card-mine-words {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Where his Send on the Card stands (ADR 0046), with Reopen once answered. */
+.card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.card-foot-line {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+.card-foot[data-card-foot="sent"] .card-foot-line {
+  color: var(--working-text);
+}
+.card-foot[data-card-foot="taken-in"] .card-foot-line,
+.card-foot[data-card-foot="continued-in"] .card-foot-line {
+  color: var(--done-text);
+}
+.card-foot[data-card-foot="asked-back"] .card-foot-line {
+  color: var(--needs-text);
+}
+/* "Thread (1 new)": the room asked back in the thread (ADR 0046). */
+.btn.panel-toggle-new {
+  border-color: var(--needs-fill);
+  color: var(--needs-text);
+}
+.card-own {
+  cursor: text;
+}
+.card-own > .icon {
+  flex: none;
+  margin-top: var(--space-hair);
+  color: var(--muted);
+}
+.card-own-text {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  line-height: var(--leading-ui);
+  resize: none;
+  overflow: hidden;
+}
+.card-own-text::placeholder {
+  color: var(--faint);
+}
+.card-own-text:focus-visible {
+  box-shadow: none;
+}
+.card-own:focus-within {
+  box-shadow: var(--focus-ring);
+}
+
+/* The recommendation: a raised strip with a neutral left rule. */
+.card-rec {
+  padding: var(--space-2) var(--space-3);
+  border-left: var(--line-width) solid var(--line-strong);
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  background: var(--raised);
+  font-size: var(--text-small);
+  color: var(--fg-soft);
+}
+.card-rec-text {
+  margin: 0;
+}
+.card-rec-text strong {
+  color: var(--fg);
+  font-weight: var(--weight-semibold);
+}
+.card-rec-why {
+  color: var(--muted);
+}
+
+.card-deps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-small);
+}
+.card-deps-label,
+.card-part-label {
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+.card-answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--raised);
+  font-size: var(--text-small);
+  color: var(--fg-soft);
+}
+.card-answer > .icon {
+  flex: none;
+  margin-top: var(--space-hair);
+  color: var(--done-text);
+}
+.card-answer-label {
+  color: var(--muted);
+}
+.card-answer-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* The staged answer, and one prepared on this device: the pending-action lime. */
+.card-staged,
+.card-prepared {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: var(--line-width) dashed var(--pending-edge);
+  border-radius: var(--radius-control);
+  background: var(--pending-staged-bg);
+  font-size: var(--text-small);
+}
+.card-staged > .icon,
+.card-prepared > .icon {
+  flex: none;
+  margin-top: var(--space-hair);
+}
+.card-staged-text {
+  flex: 1;
+  min-width: 0;
+}
+.card-staged-label {
+  color: var(--fg-soft);
+}
+.card-staged-words {
+  margin: 0;
+  color: var(--fg);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.card-note,
+.card-refusal {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+.card-note > .icon,
+.card-refusal > .icon {
+  flex: none;
+  margin-top: var(--space-hair);
+}
+.card-refusal {
+  color: var(--error-text);
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* The explore table, inside the Card. */
+.card-explore {
+  min-width: 0;
+  overflow-x: auto;
+}
+.card-explore-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-small);
+}
+.card-explore-table th,
+.card-explore-table td {
+  padding: var(--space-2);
+  border: var(--line-width) solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.card-explore-table th {
+  font-weight: var(--weight-medium);
+  color: var(--muted);
+}
+.card-explore-option {
+  font-weight: var(--weight-medium);
+}
+
+/* The Resolution card's own parts. */
+.room-card-resolution {
+  border-color: var(--done-fill);
+}
+.card-resolution {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.card-resolution-adr {
+  margin: 0;
+}
+.card-resolution-part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.card-resolution-part ul {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+.card-resolution-terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  list-style: none;
+}
+.card-resolution .card-resolution-terms {
+  padding: 0;
+}
+
+/* ---- "Card changed since you staged this": the needs-you amber, never lime. */
+
+.room-orphans {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.changed-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-3);
+  border: var(--line-width) solid var(--needs-fill);
+  border-radius: var(--radius-control);
+  background: var(--needs-tint);
+  font-size: var(--text-small);
+}
+.changed-item:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+.changed-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+.changed-item-head > .icon {
+  color: var(--needs-text);
+}
+.changed-item-label {
+  font-family: var(--font-mono);
+  color: var(--fg-soft);
+}
+.changed-item-what {
+  margin: 0;
+  color: var(--fg-soft);
+}
+.changed-item-was {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+}
+.changed-item-was dt {
+  color: var(--muted);
+}
+.changed-item-was dd {
+  margin: 0;
+  min-width: 0;
+}
+.changed-item-options {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.changed-item-why,
+.changed-item-none {
+  color: var(--muted);
+}
+.changed-item-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* ---- The bottom dock: the rail, along the bottom while the room scrolls */
+
+.room-dock {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-5);
+  border-top: var(--line-width) solid var(--line);
+  background: var(--rail);
+  font-size: var(--text-small);
+}
+.room-dock-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.room-dock-count {
+  color: var(--muted);
+}
+.room-dock-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--fg-soft);
+}
+.room-dock-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+.room-dock-refusal {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--error-text);
+}
+.room-dock-refusal > .icon {
+  flex: none;
+  margin-top: var(--space-hair);
+}
+
+/* The staged chips: Bernardo's pending action, a dashed lime edge over the staged lime. */
+.room-staged-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+.room-staged-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control-h-sm);
+  padding: 0 0 0 var(--space-2);
+  border: var(--line-width) dashed var(--pending-edge);
+  border-radius: var(--radius-control);
+  background: var(--pending-staged-bg);
+  font-size: var(--text-chip);
+  color: var(--fg);
+}
+.room-staged-chip[data-changed] > .icon {
+  color: var(--needs-text);
+}
+.room-staged-chip-label {
+  overflow-wrap: anywhere;
+}
+.room-staged-chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.room-staged-chip-remove:disabled {
+  cursor: default;
+}
+.room-staged-chip-remove:hover:not(:disabled) {
+  color: var(--fg);
+}
+
+/* A Send state that says where the Send stands is a label, not a faded button. */
+.room-send-status:disabled {
+  opacity: 1;
+  border-color: var(--line);
+  background: transparent;
+  color: var(--fg-soft);
+}
+
+/* ---- The room's context (ticket 76): the header, threads, the Prototype, the strip.
+   The header's facts are component chips (CHIP-9); Bernardo's own and staged
+   messages take the pending-action lime, the room's sit on raised. */
+
+.room-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-5) 0;
+  min-width: 0;
+}
+.room-header-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-heading);
+  font-weight: var(--weight-semibold);
+}
+.room-header-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  color: var(--muted);
+}
+.room-header-name {
+  overflow-wrap: anywhere;
+}
+.room-header-facts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+.room-header-t3 {
+  margin-left: auto;
+  text-decoration: none;
+}
+
+/* A side panel pushes the room aside: one more column, the Card's stays whole. */
+.room-with-panel {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+.room-split.room-with-panel {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+.room-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.room-thread-toggle {
+  display: flex;
+}
+
+/* ---- A thread: a Card's, or the Prototype's feedback */
+
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-3);
+  border: var(--line-width) solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+.thread-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.thread-title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+}
+.thread-empty {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+.thread-messages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.thread-message {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border: var(--line-width) solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--raised);
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+/* His own messages: the pending-action lime, on the right. */
+.thread-message-user {
+  align-self: flex-end;
+  border-color: var(--pending-mine-edge);
+  background: var(--pending-mine-bg);
+}
+/* His staged messages: a dashed lime edge over the staged lime, like the dock's chips. */
+.thread-message-staged {
+  align-self: flex-end;
+  border-style: dashed;
+  border-color: var(--pending-edge);
+  background: var(--pending-staged-bg);
+}
+.thread-who {
+  font-size: var(--text-chip);
+  color: var(--muted);
+}
+.thread-message-user .thread-who,
+.thread-message-staged .thread-who {
+  color: var(--fg-soft);
+}
+.thread-staged-text {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.thread-composer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+.thread-input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--space-2);
+  border: var(--line-width) solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--page);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--text-small);
+  resize: vertical;
+}
+.thread-input::placeholder {
+  color: var(--muted);
+}
+.thread-refusal {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  align-self: stretch;
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--error-text);
+}
+.thread-refusal-icon {
+  flex: none;
+  margin-top: var(--space-hair);
+}
+/* Over the full-screen Prototype: a panel along its right edge, a third of the width. */
+.thread-overlay {
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: 0;
+  border-width: 0 0 0 var(--line-width);
+  overflow-y: auto;
+}
+
+/* ---- The Prototype (ADR 0005, 0007): the right half, under its label */
+
+.proto-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: var(--line-width) solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  overflow: hidden;
+}
+.proto-bar,
+.proto-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-small);
+}
+.proto-bar {
+  border-bottom: var(--line-width) solid var(--line);
+}
+.proto-foot {
+  border-top: var(--line-width) solid var(--line);
+}
+.proto-version {
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+.proto-note,
+.proto-question {
+  flex: 1;
+  min-width: 0;
+  color: var(--fg-soft);
+}
+.proto-bar-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+/* The Prototype's own page: white in both themes, as its author drew it. */
+.proto-frame {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: var(--media-max-h-lg);
+  border: 0;
+  background: var(--paper);
+}
+.proto-frame-waiting {
+  background: var(--raised);
+}
+.proto-missing {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--media-max-h);
+  margin: 0;
+  padding: var(--space-4);
+  font-size: var(--text-small);
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Full screen: a modal over the whole Board, the Prototype on black around it. */
+.proto-full {
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--void);
+  color: var(--fg);
+}
+.proto-full[open] {
+  display: flex;
+}
+.proto-full::backdrop {
+  background: var(--scrim);
+}
+.proto-full-bar {
+  background: var(--pop);
+  box-shadow: var(--shadow-overlay);
+}
+.proto-full-question {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--fg-soft);
+}
+.proto-hint {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.proto-full-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.proto-full-body > .proto-frame {
+  flex: 2 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* The phone: one labelled row above the dots, opening full screen. */
+.proto-row-slot {
+  display: flex;
+}
+.proto-row {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: var(--target-min);
+  padding: var(--space-2) var(--space-3);
+  border: var(--line-width) solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.proto-row-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.proto-row-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.proto-row-note {
+  font-size: var(--text-small);
+  color: var(--fg-soft);
+}
+
+/* ---- The "you are here" strip, at the head of the dock (on the rail: never faint) */
+
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-width: 0;
+  color: var(--fg-soft);
+}
+.strip-where {
+  font-size: var(--text-label);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.strip-line {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-width: 0;
+}
+.strip-tickets {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.strip-ticket,
+.strip-here-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-hair);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+}
+.strip-done {
+  color: var(--done-text);
+}
+.strip-arrow,
+.strip-none,
+.strip-unblocks-word {
+  color: var(--muted);
+}
+.strip-here {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--fg);
+  font-weight: var(--weight-semibold);
+}
+.strip-here-title {
+  overflow-wrap: anywhere;
+}
+.strip-attention {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+.strip-count {
+  color: var(--muted);
+}
+.strip-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--target-min);
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--link-underline);
+  text-underline-offset: var(--link-underline-offset);
+}
+.strip-jump:hover {
+  text-decoration-color: var(--link-underline-hover);
+}
+.strip-jump:focus-visible {
+  border-radius: var(--radius-control);
+}
+
+/* ---- The phone: one Card, the dots are the only navigation, every control 44 px.
+   The width is tokens.css's phone query (`useIsPhone`'s PHONE_QUERY); a media
+   query cannot read a variable. */
+
+@media (max-width: 759.98px) {
+  .room-body,
+  .room-split {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-3);
+  }
+  .room-dock,
+  .room-offline,
+  .room-notice {
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
+  }
+  .room-dock-actions {
+    width: 100%;
+  }
+  .room-dock-actions > .btn {
+    flex: 1 1 auto;
+  }
+  .room-dock-refusal {
+    flex: 1 0 100%;
+  }
+  .room-header {
+    padding: var(--space-3) var(--space-3) 0;
+  }
+  .room-with-panel,
+  .room-split.room-with-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .strip-jump {
+    min-width: var(--target-min);
+    justify-content: center;
+  }
+  .proto-full-bar .proto-full-question {
+    flex-basis: 100%;
+    order: 1;
+  }
+  .proto-full-body {
+    position: relative;
+  }
+  .thread-overlay {
+    position: absolute;
+    inset: 0;
+    border-width: 0;
+  }
+}

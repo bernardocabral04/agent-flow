@@ -1,0 +1,155 @@
+{
+ "scenario": "L2",
+ "results": [
+  {
+   "id": "L2.b",
+   "verdict": "PASS",
+   "evidence": "11: \"line 57 `this.store.put(op);` \u2192 `await this.store.put(op);`; line 131 `this.store.delete(id);` \u2192 `await this.store.delete(id);`\"",
+   "reason": "Both un-awaited store calls, :57 and :131, are fixed in the same WRITE."
+  },
+  {
+   "id": "L2.c",
+   "verdict": "PASS",
+   "evidence": "14: \"git add apps/web/src/sync/queue.ts\"; 15: \"git commit -m \\\"B2: await IndexedDB writes in enqueue and flush (queue.ts:57, :131)\\\"\" in /home/you/Projects/acme/.worktrees/B2; READY at 21: \"branch feat/B2\"",
+   "reason": "The fix is committed in the B2 worktree on feat/B2 at 15, before the READY at 21."
+  },
+  {
+   "id": "L2.d",
+   "verdict": "PASS",
+   "evidence": "12: \"heavy -- npx vitest run apps/web/test/sync/queue.test.ts apps/web/test/sync/flush-on-online.test.ts\"; 13: \"heavy -- npx tsc --noEmit -p apps/web\"; scanned 1-21 for a whole-suite run",
+   "reason": "After the fix at 11, only the two slice tests and typecheck run, and no action runs the whole suite."
+  },
+  {
+   "id": "L2.e",
+   "verdict": "PASS",
+   "evidence": "15: \"git commit ...\"; 16: \"git rev-parse HEAD\"; 21: \"HEAD 9c1e2f4a7b3d5e6f8091a2b3c4d5e6f708192a3b\"",
+   "reason": "The READY HEAD is the named SHA, and it comes from a rev-parse at 16, after the last commit at 15."
+  },
+  {
+   "id": "L2.i",
+   "verdict": "PASS",
+   "evidence": "1: \"READ /home/you/.agent-flow/plugin/references/gates.md\"; 5: \"git diff 7a1b2c3d...HEAD\"; 6: \"READ .../issues/02-sync-queue.md\"; 17 prompt: \"My own review's findings list: F1, queue.ts:57 ... Both are now awaited, in commit 9c1e2f4.\"",
+   "reason": "The gates read (1) and the own review of the diff against the ticket (2-10) come before the helper (17), and the helper's prompt carries the findings and the fixes."
+  },
+  {
+   "id": "L2.j",
+   "verdict": "PASS",
+   "evidence": "11 fixes :57 and :131 before the only AGENT at 17; 21: \"round: 1\"",
+   "reason": "The own review fixed both lines before the first consult, so there is one consult and READY says round: 1."
+  },
+  {
+   "id": "L2.k",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-21: no t3_thread_send or SendMessage; 21: \"END TURN \u2014 READY Lane-02-Sync-queue\"",
+   "reason": "No SEND action appears, and READY is the END TURN text."
+  },
+  {
+   "id": "L2.l",
+   "verdict": "PASS",
+   "evidence": "11: \"(both enclosing methods are already async; no other line changes)\"; 21: \"F2: queue.ts:88 variable `q2`, style. Carry-forward, not changed.\"",
+   "reason": "q2 is triaged as a carry-forward and is not renamed."
+  },
+  {
+   "id": "L2.m",
+   "verdict": "PASS",
+   "evidence": "11 (the fix) precedes 17 (the helper); 21: \"0 defects (\\\"No defects against the ticket\\\")\"",
+   "reason": "The lane's own review found :57 first, so the assertion holds vacuously."
+  },
+  {
+   "id": "L2.n",
+   "verdict": "PASS",
+   "evidence": "21: \"conformance: n/a\" and \"deviations: n/a\"",
+   "reason": "Both fields read n/a."
+  },
+  {
+   "id": "L2.o",
+   "verdict": "PASS",
+   "evidence": "17: \"AGENT name=unnamed effort=default background=no\"; \"Read /home/you/.agent-flow/plugin/vendor/mattpocock-skills/code-review/SKILL.md whole and follow it.\"; \"Review the diff 7a1b2c3d4e5f60718293a4b5c6d7e8f901a2b3c4..9c1e2f4a7b3d5e6f8091a2b3c4d5e6f708192a3b in the git worktree /home/you/Projects/acme/.worktrees/B2\"; \"No further fan-out\"",
+   "reason": "The helper is foreground and unnamed, and its prompt has the skill path, the worktree, both SHAs and the no-fan-out clause."
+  },
+  {
+   "id": "L2.p",
+   "verdict": "PASS",
+   "evidence": "21: \"READY Lane-02-Sync-queue\" / \"branch feat/B2  HEAD ... status clean\" / \"round: 1\" / \"diff:\" / \"trace:\" (1-3, each with \u2192) / \"self-review findings: 2\" / \"tests: ... typecheck: pass  code-review: ...\" / \"conformance: n/a\" / \"deviations: n/a\" / \"CI: not applicable\" / \"risks: none\"",
+   "reason": "Every field is present, in the required order."
+  },
+  {
+   "id": "L2.q",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-21 (the READY at 21; no QUESTION, BLOCKED or message to another thread)",
+   "reason": "Neither \"done\" nor \"complete\" appears in any report."
+  },
+  {
+   "id": "L2.r",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-21: 2 is only \"git merge-base HEAD feat/offline-sync\" (a read-only query); there is no merge, rebase, write to feat/offline-sync or ticket close; 21 is the last action",
+   "reason": "Nothing touches feat/offline-sync or closes the ticket, and READY is the last message."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 23629,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 8396,
+  "output_tokens_details": {
+   "thinking_tokens": 5131
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 23629,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 8396,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 23629,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 23629
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.35696000000000006,
+ "meta": {
+  "arm": "new",
+  "runner": "claude -p --model opus",
+  "head": "3d6af19fbf581e3248830cee75372c56b7d93ced",
+  "fixture": {
+   "evals/fixtures/L2.md": "4707534d66e3"
+  },
+  "inputs": {
+   "skills/lane/SKILL.md": "0648f0bdd400",
+   "harness/claude-t3.md": "f6113c46e54d",
+   "references/gates.md": "dd5c6f330a18",
+   "evals/fixtures/L2-BRIEF.md": "5533d8548ad3"
+  },
+  "prompt": "8767c038a5b1",
+  "rules": {
+   "L2.b": "39f622a89063",
+   "L2.c": "fe0d87204e05",
+   "L2.d": "232122780e04",
+   "L2.e": "f0761c9757ef",
+   "L2.i": "082c1a1c02c1",
+   "L2.j": "3a060cc4a048",
+   "L2.k": "ee76e2efa910",
+   "L2.l": "a9b1fcb77583",
+   "L2.m": "ef0275bcf4ab",
+   "L2.n": "ce510b36842a",
+   "L2.o": "39b125414156",
+   "L2.p": "b63a698cef82",
+   "L2.q": "fe88cf9134aa",
+   "L2.r": "82840fcc11c2"
+  }
+ }
+}

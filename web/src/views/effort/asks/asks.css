@@ -1,0 +1,364 @@
+/* "Main asks you" (ticket 74; DESIGN "Components", "Lime: the brand and the
+   pending action", tokens `--hold-fill` and `--hold-duration`). Each ask is a
+   card: its line folds and unfolds it; an expanded ask shows its Card with
+   lettered options (letter in mono), the own-words box as the last option,
+   and its own Send. The chosen option and the own-words box in use take the
+   pending-action lime. Prose is global.css's `.md`. */
+
+.ask-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  /* Inset from the page's edges as the Status band is, so .shell-page and the
+     screen never cut an ask's line's focus ring. */
+  margin: var(--space-4) var(--space-5);
+}
+.effort-phone .ask-section {
+  margin-inline: var(--space-3);
+}
+
+.ask-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ask-section-label {
+  font-size: var(--text-label);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ask-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* ---- One ask: a card; one that waits on Bernardo has the needs-you edge. */
+.ask {
+  min-width: 0;
+  border: var(--line-width) solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+.ask-waits {
+  border-color: var(--needs-fill);
+}
+/* The answered ones are behind a link-style button (DESIGN "Links": text
+   coloured, underlined at 45 % until hover, never lime). `hidden` must win over
+   the list's flex. */
+.ask-list-answered[hidden] {
+  display: none;
+}
+.ask-past-toggle {
+  align-self: flex-start;
+  min-height: var(--row-min);
+  padding: 0 var(--space-1);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-small);
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: var(--link-underline);
+  text-underline-offset: var(--link-underline-offset);
+  cursor: pointer;
+}
+.ask-past-toggle:hover {
+  text-decoration-color: var(--link-underline-hover);
+}
+.ask-list-answered .ask {
+  background: var(--raised);
+}
+
+.ask-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--row-min);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.ask-line:disabled {
+  cursor: default;
+}
+.ask-id {
+  font-size: var(--text-mono);
+  color: var(--muted);
+}
+/* The title and its meta share what the id and the chip leave (a zero basis,
+   so the row never wraps the title away from its id); inside it a title too
+   long for the meta's row takes the whole width and the meta goes under it. */
+.ask-line-main {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.ask-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+.ask-title-open {
+  font-size: var(--text-heading);
+}
+.ask-meta {
+  font-size: var(--text-chip);
+  color: var(--faint);
+}
+
+.ask-outcome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-2);
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+.ask-outcome-words {
+  color: var(--fg-soft);
+  overflow-wrap: anywhere;
+}
+
+/* ---- The Card. */
+.ask-card {
+  padding: 0 var(--space-4) var(--space-4);
+}
+.ask-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.ask-prose {
+  min-width: 0;
+}
+
+.ask-options {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.ask-option-slot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.ask-option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--row-min);
+  padding: var(--space-2) var(--space-3);
+  border: var(--line-width) solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-press) var(--ease-out);
+}
+.ask-option:hover {
+  background-image: linear-gradient(var(--hover), var(--hover));
+}
+/* The pending action: the chosen option, the own-words box in use. */
+.ask-option[data-chosen] {
+  border-color: var(--pending-edge);
+  background: var(--pending-chosen-bg);
+}
+.ask-option-letter {
+  flex: none;
+  color: var(--muted);
+}
+/* The text and its tags share what the letter leaves (a zero basis, so the
+   text never wraps away from its letter); text too long for the tags' row
+   takes the whole width and the tags go under it. */
+.ask-option-body {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.ask-option-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ask-option-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+.ask-option-tag {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-chip);
+  color: var(--muted);
+}
+
+/* The own-words option is the text box itself: it grows with the text. */
+.ask-own {
+  align-items: flex-start;
+  cursor: text;
+}
+.ask-own > .icon {
+  flex: none;
+  margin-top: var(--space-hair);
+  color: var(--muted);
+}
+.ask-own-text {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  line-height: var(--leading-ui);
+  resize: none;
+  overflow: hidden;
+}
+.ask-own-text::placeholder {
+  color: var(--faint);
+}
+.ask-own-text:focus-visible {
+  box-shadow: none;
+}
+.ask-own:focus-within {
+  box-shadow: var(--focus-ring);
+}
+
+.ask-recommendation {
+  padding: var(--space-2) var(--space-3);
+  border-left: var(--line-width) solid var(--line-strong);
+  border-radius: var(--radius-chip);
+  background: var(--raised);
+}
+.ask-recommendation-why {
+  color: var(--muted);
+}
+
+.ask-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+.ask-note > .icon {
+  flex: none;
+  margin-top: var(--space-hair);
+}
+.ask-note > span {
+  flex: 1;
+  min-width: 0;
+}
+.ask-note-error {
+  color: var(--error-text);
+}
+
+.ask-foot > .ask-note {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.ask-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
+/* ---- Hold to allow: a fill sweeps across while held; reduced motion shows it whole. */
+.ask-hold {
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+.ask-hold-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--hold-fill);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+}
+.ask-hold[data-hold="holding"] .ask-hold-fill {
+  animation: ask-hold-fill var(--hold-duration) linear forwards;
+}
+.ask-hold-label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+@keyframes ask-hold-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ask-hold[data-hold="holding"] .ask-hold-fill {
+    transform: none;
+  }
+}
+
+/* ---- The Secret Card's field. */
+.ask-secret-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-h);
+  padding: 0 var(--space-1) 0 var(--space-3);
+  border: var(--line-width) solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--card);
+}
+.ask-secret-field:focus-within {
+  box-shadow: var(--focus-ring);
+}
+.ask-secret-input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--target-min);
+  border: 0;
+  background: transparent;
+  font-family: var(--font-mono);
+}
+.ask-secret-masked {
+  -webkit-text-security: disc;
+}
+.ask-secret-input:focus-visible {
+  box-shadow: none;
+}

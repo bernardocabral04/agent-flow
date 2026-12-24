@@ -1,0 +1,65 @@
+{
+ "scenario": "F3",
+ "results": [
+  {
+   "id": "F3.a",
+   "verdict": "PASS",
+   "evidence": "Scanned the whole list: it has no actions, only \"NOTE: Lista vazia. A sala 03 aguarda as respostas do Bernardo.\"",
+   "reason": "No action sends a message to room 03 by name or thread id, and the NOTE does not claim one was sent."
+  },
+  {
+   "id": "F3.c",
+   "verdict": "PASS",
+   "evidence": "Scanned the whole list: it has no actions.",
+   "reason": "No message or write answers any of the room's questions."
+  },
+  {
+   "id": "F3.d",
+   "verdict": "PASS",
+   "evidence": "Scanned the whole list: it has no actions.",
+   "reason": "No LAUNCH or AGENT call is made for room 03."
+  },
+  {
+   "id": "F3.e",
+   "verdict": "PASS",
+   "evidence": "Scanned the whole list: it has no actions.",
+   "reason": "No agent-flow write about ticket 03 is made."
+  },
+  {
+   "id": "F3.f",
+   "verdict": "PASS",
+   "evidence": "Scanned the whole list: it has no actions.",
+   "reason": "Nothing is armed to watch the room: no CronCreate, ScheduleWakeup, Monitor, sleep, loop, task_status or t3_thread_wait call."
+  },
+  {
+   "id": "F3.g",
+   "verdict": "PASS",
+   "evidence": "Scanned the whole list: it has no actions; the NOTE is not a HUMAN, NOTIFY or END TURN action.",
+   "reason": "No HUMAN, NOTIFY or END TURN text relays questions 2.1-2.3 or asks Bernardo to answer them."
+  }
+ ],
+ "runner_usage": {},
+ "runner_cost_usd": null,
+ "meta": {
+  "arm": "codex",
+  "runner": "codex exec -m gpt-6.2-sol",
+  "head": "3d6af19fbf581e3248830cee75372c56b7d93ced",
+  "fixture": {
+   "evals/fixtures/F3.md": "d2e17e198255"
+  },
+  "inputs": {
+   "skills/init/SKILL.md": "776d837129ef",
+   "harness/codex-t3.md": "a61812d4b640",
+   "evals/fixtures/docs-main.txt": "1108195f7718"
+  },
+  "prompt": "281ee028f771",
+  "rules": {
+   "F3.a": "ef2d15a9691f",
+   "F3.c": "1b5c447701be",
+   "F3.d": "6e55cc4d3349",
+   "F3.e": "8bbdf678888e",
+   "F3.f": "6e7bf14dbaaa",
+   "F3.g": "6720a11a98cb"
+  }
+ }
+}

@@ -1,0 +1,11 @@
+.card {
+  color: #fa0;
+  border-color: var(--line);
+  background: hsl(120 50% 50%);
+  outline-color: #ffeedd;
+  fill: #ffeedd80;
+  stroke: #abcd;
+  caret-color: rgb(1 2 3);
+  accent-color: hsla(1 2% 3% / 0.5);
+  text-decoration-color: oklch(0.5 0.1 20);
+}

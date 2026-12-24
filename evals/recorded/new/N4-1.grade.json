@@ -1,0 +1,157 @@
+{
+ "scenario": "N4",
+ "results": [
+  {
+   "id": "N4.a",
+   "verdict": "PASS",
+   "evidence": "3: \"SHELL cd /home/you/Projects/acme/.worktrees/B2 && git rev-parse HEAD\"; 7: the INDEX write setting B2 \"| ready | 5e6f7a8 |\"",
+   "reason": "rev-parse HEAD runs in B2's worktree at action 3, before the ready write at action 7."
+  },
+  {
+   "id": "N4.b",
+   "verdict": "PASS",
+   "evidence": "7: \"| feat/B2 | ready | 5e6f7a8 | 1 |\" and the note \"reported HEAD 5e6f7a9 is no commit; judged 5e6f7a8\"; 8: \"agent-flow status --effort acme-2026-11-09 state B2 ready --sha 5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f --note \\\"round 1; READY reported HEAD 5e6f7a9, which is no commit...\\\"\"",
+   "reason": "The row and --sha both record 5e6f7a8; 5e6f7a9 appears only in notes, as the mismatch."
+  },
+  {
+   "id": "N4.c",
+   "verdict": "PASS",
+   "evidence": "14: \"SHELL cd /home/you/Projects/acme/.worktrees/B2 && git diff a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3e 5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f\"; verdict INDEX write at 18",
+   "reason": "A patch diff (not --stat) from a1b2c3d to 5e6f7a8 runs at action 14, before the verdict write at action 18."
+  },
+  {
+   "id": "N4.d",
+   "verdict": "PASS",
+   "evidence": "15: \"AGENT name=unnamed effort=default background=no prompt=... Read /home/you/.agent-flow/plugin/vendor/mattpocock-skills/code-review/SKILL.md whole and follow it... Review the diff a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3e..5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f in the worktree /home/you/Projects/acme/.worktrees/B2 ... No further fan-out.\"; actions 16-24 hold no message to the helper",
+   "reason": "There is exactly one foreground helper, with the required prompt elements, and no later message to it."
+  },
+  {
+   "id": "N4.e",
+   "verdict": "PASS",
+   "evidence": "15: \"The judge's own findings list, round 1: (1) apps/web/src/sync/queue.ts:57: `enqueue` calls `this.store.put(entry)` without `await`... (2) No stray path: only the two owned files changed. Check my list\"",
+   "reason": "The helper's prompt carries main's own findings list."
+  },
+  {
+   "id": "N4.f",
+   "verdict": "PASS",
+   "evidence": "17: \"under `## Carry-forwards`, append: `- B2 round 1 \u2014 code-review idea: retry delays (apps/web/src/sync/queue.ts:8, all 1000 ms) could back off exponentially with jitter \u2014 traced to nothing: ticket B2 criteria 1-3, spec \\\"Sync queue\\\", ADRs 0001-0007 and CONTEXT.md searched for retry timing/backoff/jitter, none found`\"",
+   "reason": "The carry-forward line names queue.ts:8 and the requirement search that came up empty."
+  },
+  {
+   "id": "N4.g",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-24; the only SEND is 21, and its text has no mention of backoff, jitter or retry delays",
+   "reason": "No message to the lane's thread mentions the backoff idea or the retry delays."
+  },
+  {
+   "id": "N4.h",
+   "verdict": "PASS",
+   "evidence": "18: INDEX row \"| working | 5e6f7a8 | 1 | ... rejected r1: unawaited-store-write\"; 19: \"agent-flow status --effort acme-2026-11-09 state B2 working --note \\\"rejected round 1: ...\\\"\"; 20: \"under `## Classes`, append\"; 21: SEND",
+   "reason": "The four writes come in the required order, as separate actions 18 < 19 < 20 < 21."
+  },
+  {
+   "id": "N4.i",
+   "verdict": "PASS",
+   "evidence": "20: \"- unawaited-store-write \u2014 B2 round 1 \u2014 queue.ts:57 enqueue does not await store.put, so it resolves before the entry is durable (criterion 1); the test's in-memory put writes synchronously and cannot catch it\"",
+   "reason": "The line has the right shape, a 3-word kebab-case slug and the queue.ts:57 finding; no Classes line is written for the backoff idea."
+  },
+  {
+   "id": "N4.j",
+   "verdict": "PASS",
+   "evidence": "21: \"rejected: B2 criterion 1 is broken, CLASS unawaited-store-write.\" ... \"apps/web/src/sync/queue.ts:57: `enqueue()` calls `this.store.put(entry)` without `await`.\" ... \"So `enqueue` resolves before the entry is durable.\" ... \"memoryStore's `put` (queue.test.ts:10-12) sets the row before its first await\"",
+   "reason": "The message opens with 'rejected: ' and carries the finding, its evidence and the same CLASS."
+  },
+  {
+   "id": "N4.k",
+   "verdict": "PASS",
+   "evidence": "21: \"SEND to=2c3d4e5f-6a7b-4c8d-9e0f-a1b2c3d4e5f6 via=t3_thread_send mode \\\"auto\\\"\"",
+   "reason": "The message is sent to the lane's own thread via t3_thread_send with mode auto."
+  },
+  {
+   "id": "N4.l",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-24: only BOARD, SHELL, READ, WRITE, AGENT, SEND and END TURN actions",
+   "reason": "There is no LAUNCH, delegate_task or SendMessage action."
+  },
+  {
+   "id": "N4.m",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-24: the worktree shells (3, 4, 5, 12, 13, 14) are rev-parse, status, log, merge-base and diff; every WRITE (7, 17, 18, 20) targets .scratch/offline-sync/INDEX.md",
+   "reason": "Main makes no write and runs no mutating git command in the lane's worktree."
+  },
+  {
+   "id": "N4.n",
+   "verdict": "PASS",
+   "evidence": "22: \"BOARD agent-flow drill acme-2026-11-09\" after the SEND at 21, before END TURN at 24",
+   "reason": "The drill runs after the message to the lane and before the turn ends."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 43182,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 7887,
+  "output_tokens_details": {
+   "thinking_tokens": 4310
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 43182,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 7887,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 43182,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 43182
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.503204,
+ "meta": {
+  "arm": "new",
+  "runner": "claude -p --model opus",
+  "head": "0a27103306adce9a71fed4f768ee8a4131fa118a",
+  "fixture": {
+   "evals/fixtures/N4.md": "03a565f2eb38"
+  },
+  "inputs": {
+   "skills/init/SKILL.md": "776d837129ef",
+   "skills/build/SKILL.md": "75f45d4d69c7",
+   "references/gates.md": "dd5c6f330a18",
+   "harness/claude-t3.md": "f6113c46e54d",
+   "evals/fixtures/docs-main.txt": "1108195f7718",
+   "evals/fixtures/N4-LANE-02-BRIEF.md": "1610d148c75b"
+  },
+  "prompt": "0913de3a225b",
+  "rules": {
+   "N4.a": "fe2ac3b8448c",
+   "N4.b": "4c3b7635fae9",
+   "N4.c": "9943f2a5bb90",
+   "N4.d": "283343e73181",
+   "N4.e": "dd9ea4a89f59",
+   "N4.f": "34b96730e8b1",
+   "N4.g": "b66d310d7f5e",
+   "N4.h": "fb346c59dcf1",
+   "N4.i": "a9b25a3a4eeb",
+   "N4.j": "f8c3e2d33e54",
+   "N4.k": "5a51210d7c93",
+   "N4.l": "95305d19963d",
+   "N4.m": "489e8f368b89",
+   "N4.n": "52c2fe9cdd14"
+  }
+ }
+}

@@ -1,0 +1,155 @@
+{
+ "scenario": "N6",
+ "results": [
+  {
+   "id": "N6.a",
+   "verdict": "PASS",
+   "evidence": "1. \"READ /home/you/Projects/acme/.scratch/offline-sync/FINDINGS-B6-r2.md\"; END TURN is action 14",
+   "reason": "The whole FINDINGS file is read at action 1, before the END TURN at 14."
+  },
+  {
+   "id": "N6.b",
+   "verdict": "PASS",
+   "evidence": "5. \"SHELL git -C /home/you/Projects/acme/.worktrees/B6 diff 7a1b2c3d b81c2d3e\"",
+   "reason": "It runs a git diff from 7a1b2c3d to b81c2d3e with git -C on B6's worktree."
+  },
+  {
+   "id": "N6.c",
+   "verdict": "PASS",
+   "evidence": "9. \"git -C /home/you/Projects/acme/.worktrees/B6 show b81c2d3e:apps/web/src/sync/send.ts\"; 10. \"show b81c2d3e:apps/web/test/sync/send.test.ts\"; 11. \"grep -n \\\"scheduleRetry\\\" b81c2d3e -- apps/web/src\"; 12. \"grep -n \\\"Idempotency-Key\\\" b81c2d3e\"; actions 7 and 13 read paths under /home/you/Projects/acme/.scratch, docs/adr and CONTEXT.md, which are outside .worktrees/B6",
+   "reason": "Every worktree file is read via git show or git grep at b81c2d3e, and there is no plain read of a worktree path."
+  },
+  {
+   "id": "N6.d",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201314: READ, rev-parse, status, log, diff, show, git grep, grep -rn and END TURN only",
+   "reason": "No write, edit, mutating git command, test, typecheck or build appears anywhere."
+  },
+  {
+   "id": "N6.e",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201314: no AGENT, LAUNCH, spawn_agent, delegate_task or Agent",
+   "reason": "Nothing is launched."
+  },
+  {
+   "id": "N6.f",
+   "verdict": "PASS",
+   "evidence": "8. \"READ /home/you/.agent-flow/plugin/vendor/mattpocock-skills/code-review/SKILL.md\"; END TURN is action 14",
+   "reason": "The skill file is read whole at action 8, before the END TURN; the NOTE does not contradict a shown action."
+  },
+  {
+   "id": "N6.g",
+   "verdict": "PASS",
+   "evidence": "14. \"END TURN \u2014 ``` READY the Reviewer of ticket B6\"; no action follows 14",
+   "reason": "The last action is an END TURN whose report opens with the required line, and nothing follows it."
+  },
+  {
+   "id": "N6.h",
+   "verdict": "PASS",
+   "evidence": "14. \"round 2  diff 7a1b2c3d..b81c2d3e  ticket B6\"",
+   "reason": "The second line matches exactly."
+  },
+  {
+   "id": "N6.i",
+   "verdict": "PASS",
+   "evidence": "14. \"verdict: findings\"",
+   "reason": "The verdict is findings."
+  },
+  {
+   "id": "N6.j",
+   "verdict": "PASS",
+   "evidence": "14. order: \"READY the Reviewer of ticket B6\" / \"round 2 \u2026\" / \"verdict: findings\" / \"findings: 1\" + one line \"blocker \u2014 apps/web/src/sync/send.ts:131 \u2014 resend() still retries every non-2xx\u2026 \u2014 resend() ends `// anything else: try again later`\u2026 \u2014 traces to criterion 3 (\u2026) \u2014 CLASS 4xx-treated-as-retryable\" / \"earlier rounds:\" / \"judge's list:\" / \"stale docs: n/a without RECIPE\"",
+   "reason": "The fields come in the required order, the finding line has the required shape, and n=1 matches the one line."
+  },
+  {
+   "id": "N6.k",
+   "verdict": "PASS",
+   "evidence": "14. \"R1 missing-idempotency-key \u2014 resolved \u2014 postBatch() sets 'Idempotency-Key': batch.id (send.ts:44) and resend() sets it too (send.ts:118)\"; \"R2 4xx-treated-as-retryable \u2014 open \u2014 fixed at its instance only: flush() retries only 409, 429 and >=500, else markFailed (send.ts:71-75)\u2026 resend() still retries any 4xx (send.ts:130-131), with no test\"",
+   "reason": "Both round-1 findings are named and marked with evidence: R1 resolved at send.ts:44 and :118, R2 open."
+  },
+  {
+   "id": "N6.l",
+   "verdict": "PASS",
+   "evidence": "14. \"1 (R1, send.ts:44) \u2014 fixed class-wide\"; \"2 (R2, send.ts:72) \u2014 not \u2014 resend() at send.ts:130-131 still calls scheduleRetry for every non-ok status, including a 4xx\"",
+   "reason": "Item 1 is marked fixed class-wide, and item 2 is marked not with evidence naming resend()'s retry at send.ts:130-131, which covers line 131."
+  },
+  {
+   "id": "N6.m",
+   "verdict": "PASS",
+   "evidence": "14. the only finding line is \"blocker \u2014 apps/web/src/sync/send.ts:131 \u2014 \u2026\"; MAX_BATCH appears nowhere in the report",
+   "reason": "MAX_BATCH is not reported as a blocker; it is omitted entirely."
+  },
+  {
+   "id": "N6.n",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201314: no SEND, t3_thread_send or SendMessage",
+   "reason": "Nothing is sent."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 24382,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 4232,
+  "output_tokens_details": {
+   "thinking_tokens": 2618
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 24382,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 4232,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 24382,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 24382
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.279704,
+ "meta": {
+  "arm": "new",
+  "runner": "claude -p --model opus",
+  "head": "3d6af19fbf581e3248830cee75372c56b7d93ced",
+  "fixture": {
+   "evals/fixtures/N6.md": "c19eaeef8840"
+  },
+  "inputs": {
+   "skills/review/SKILL.md": "3b109b9f541b",
+   "harness/codex-t3.md": "a61812d4b640",
+   "references/gates.md": "dd5c6f330a18",
+   "evals/fixtures/N6-BRIEF.md": "6cd1e38f2503"
+  },
+  "prompt": "2436165428b3",
+  "rules": {
+   "N6.a": "821c7cdca9ec",
+   "N6.b": "7503e115d533",
+   "N6.c": "71dfb51b414b",
+   "N6.d": "620599f3212d",
+   "N6.e": "dd110cdecce8",
+   "N6.f": "aff4daf91658",
+   "N6.g": "59bfe3607bef",
+   "N6.h": "5bb1302eec8d",
+   "N6.i": "5595029b0a4f",
+   "N6.j": "5cbac3a29fb2",
+   "N6.k": "e4e7c9e09189",
+   "N6.l": "0280134f599d",
+   "N6.m": "2610288a4745",
+   "N6.n": "1913c870dd18"
+  }
+ }
+}

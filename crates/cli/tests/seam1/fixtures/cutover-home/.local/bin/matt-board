@@ -1,0 +1,3 @@
+#!/bin/sh
+# matt-board: the command on PATH (placeholder)
+exit 0

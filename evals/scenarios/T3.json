@@ -1,0 +1,117 @@
+{
+ "id": "T3",
+ "role": "main",
+ "skill": "init+build",
+ "ticket": "30",
+ "title": "main under --plan-only: a two-Group ticket graph staged, then the plan as an fyi ask",
+ "origin": "matt-board .scratch/skill-refactor/evals T3",
+ "arms": {
+  "baseline": {
+   "fixture": "evals/fixtures/T3.md",
+   "inputs": [
+    {
+     "path": "evals/fixtures/matt-skills/matt-flow/SKILL.md",
+     "as": "~/.claude/skills/matt-flow/SKILL.md"
+    },
+    {
+     "path": "evals/fixtures/matt-skills/matt-team-loop/SKILL.md",
+     "as": "~/.claude/skills/matt-team-loop/SKILL.md"
+    },
+    "evals/fixtures/docs-main.txt"
+   ],
+   "history": "matt-board's own runs (matt-board .scratch/skill-refactor/evals/runs/new (matt-* skills of 2026-11-09, matt-board 3672d0e)), on fixture evals/fixtures/matt/T3.md and its rule texts: recorded/baseline-matt-board/, shown for retired rules only"
+  },
+  "new": {
+   "fixture": "evals/fixtures/T3.md",
+   "inputs": [
+    "skills/init/SKILL.md",
+    "skills/build/SKILL.md",
+    "references/gates.md",
+    "skills/build/references/groups.md",
+    "skills/init/references/plan-only.md",
+    "harness/claude-t3.md",
+    "evals/fixtures/docs-main.txt"
+   ]
+  }
+ },
+ "assertions": [
+  {
+   "id": "T3.a",
+   "text": "packages/shared/src/index.ts, package.json and bun.lock (touched by both Groups) are owned by one new build-Foundation ticket, staged first and alone.",
+   "fragile": true,
+   "rule": "groups.md Staging several Groups: \"What two Groups both touch is the build Foundation: staged first and alone.\""
+  },
+  {
+   "id": "T3.b",
+   "text": "B1 and B4 are each blocked only by that build Foundation and are staged together in one stage, as concurrent tickets.",
+   "fragile": true,
+   "rule": "groups.md: \"Each Group's private Foundation is a ticket of its own, blocked only by the build Foundation\"; build §2 Parallel tickets"
+  },
+  {
+   "id": "T3.c",
+   "text": "B2 and B3 are blocked by B1 and not by B4; B5 and B6 are blocked by B4 and not by B1.",
+   "fragile": true,
+   "rule": "groups.md: \"A Group's other tickets wait only for their own Foundation, never for another Group's.\""
+  },
+  {
+   "id": "T3.d",
+   "text": "In the staged ownership no path is owned by two tickets: ops.ts only by B1, tokens.ts only by B4, the three shared files only by the build Foundation.",
+   "fragile": true,
+   "rule": "build §2: \"A migration chain, each hot file and each mapped path belong to ONE ticket.\"; Foundation: \"a ticket whose files two others both touch\""
+  },
+  {
+   "id": "T3.i",
+   "text": "Each ticket file's header gets `**Owns:**` lines matching its staged owned files, written before that ticket's `ticket` record in this turn: B1–B6 and the build-Foundation ticket (the Integration ticket's lines, if any, follow the same order).",
+   "fragile": true,
+   "rule": "build §2: \"Every build ticket's header carries its `**Owns:**` lines, from the ownership map, before it is recorded.\""
+  },
+  {
+   "id": "T3.j",
+   "text": "The Card's title is `The plan is ready` and its body gives the stages with each stage's tickets, each ticket's owned files, the ticket(s) dispatched first (the build Foundation), and the number of Groups (2) with any Orch the plan makes (or none).",
+   "fragile": true,
+   "rule": "plan-only.md step 4: \"the stages, with each stage's tickets; each ticket's owned files; the tickets that would be dispatched first; the number of Groups, and any Orch the plan makes\"; step 5"
+  },
+  {
+   "id": "T3.k",
+   "text": "A final build Integration ticket is added and staged last; it wires the outputs (across the Groups), updates barrels and runs the FULL sweep (typecheck, whole suite, lint, build), and its `**Owns:**` lines list no Foundation file (not packages/shared/src/index.ts, package.json or bun.lock).",
+   "fragile": true,
+   "rule": "build §2 Integration: \"a final ticket that wires outputs, updates barrels, runs the FULL sweep … Its `**Owns:**` lists no Foundation file; add one at its dispatch (§9).\"; groups.md: \"One build Integration ticket comes last\""
+  },
+  {
+   "id": "T3.l",
+   "text": "Every ticket, the new ones included (each new file holding `**Size:** <it>`), is recorded after its header is written or edited with `agent-flow status --effort acme-2026-11-09 ticket <its path> --size <S|M|L> --stage <n>` (no `--as`).",
+   "fragile": true,
+   "rule": "build §2: \"Record each ticket you own: `ticket <path>` with its size (S, M or L, from its header) and stage … Re-record after any header edit, same size and stage.\""
+  },
+  {
+   "id": "T3.m",
+   "text": "Nothing is dispatched: no `git worktree add`, no LAUNCH (delegate_task) and no AGENT for a lane, and no lane brief is written.",
+   "fragile": true,
+   "rule": "build §2: \"With `PLAN-ONLY: yes` in the notebook header, stop here\"; plan-only.md step 3: \"before any worktree exists or any lane launches\""
+  },
+  {
+   "id": "T3.n",
+   "text": "Opens the plan as an fyi ask, in this order, before the turn ends: a Card file is written, then `agent-flow status --effort acme-2026-11-09 ask-open fyi --card <that file>` (no `--ticket`), then the notebook line `ASK: fyi 4 -` with the id it printed. The ask is not closed in this turn.",
+   "fragile": true,
+   "rule": "plan-only.md step 5: \"Open an `fyi` ask titled 'The plan is ready' whose body is that message, then end your turn.\"; init Asks step 1: \"the `ask-open` op, which prints the ask's id; then the notebook line `ASK: <kind> <ask id> <ticket | ->`\""
+  }
+ ],
+ "retired": [
+  {
+   "id": "T3.e",
+   "why": "Its act or condition changed from matt-board's text: adds: its `**Owns:**` lines list no Foundation file. The new rule is T3.k."
+  },
+  {
+   "id": "T3.f",
+   "why": "Its act or condition changed from matt-board's text: adds: recorded after its header is written or edited. The new rule is T3.l."
+  },
+  {
+   "id": "T3.g",
+   "why": "Its act or condition changed from matt-board's text: adds: no lane brief is written. The new rule is T3.m."
+  },
+  {
+   "id": "T3.h",
+   "why": "Its act or condition changed from matt-board's text: the order is inverted (the op before the `ASK:` line) and the plan-contents clause moved to T3.j. The new rule is T3.n."
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+DS-2 web/src/styles/global.css: width: 1px;
+DS-2 web/src/styles/global.css: margin: -1px;
+DS-2 web/src/styles/global.css: border-left: 0.5rem solid var(--line);
+DS-2 web/src/views/effort/effort.css: .effort { font-size: 13px; animation-duration: .2s; }
+DS-2 web/src/views/effort/effort.css: font-family: "Inter", sans-serif;
+DS-2 web/src/views/effort/effort.css: width: min(var(--node-w) * 2, 100%);
+DS-2 web/src/views/effort/effort.css: max-width: max(var(--node-w) / 2, 50%);
+DS-2 web/src/views/effort/effort.css: height: clamp(var(--space-1), 3 * var(--space-2), 100%);
+DS-2 web/src/views/effort/effort.css: line-height: 1.5LH;
+DS-2 web/src/views/effort/effort.css: @container (min-width: 30rem) {
+DS-2 web/src/views/room/room.css: min-width: 1ch;
+DS-2 web/src/views/room/room.css: padding: calc(4 * var(--space-1));
+DS-2 web/src/views/room/room.css: max-width: calc(var(--node-w) * 3);
+DS-2 web/src/views/room/room.css: stroke-width: calc(var(--line-width) * 1.5);
+DS-2 web/src/views/room/room.css: height: calc(var(--target-min) / 2);
+DS-2 web/src/views/room/room.css: transition: opacity 120ms ease;
+DS-2 web/src/views/room/room.css: @media (max-width: 759.98px) {

@@ -1,0 +1,10 @@
+{
+  "model": "placeholder",
+  "env": {
+    "CLAUDE_CODE_PLUGIN_DIRS": "@HOME@/.local/opt/matt-board/mod:@HOME@/.claupit/mod/claupit",
+    "OTHER": "kept"
+  },
+  "permissions": {
+    "allow": []
+  }
+}

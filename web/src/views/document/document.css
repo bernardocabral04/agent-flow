@@ -1,0 +1,74 @@
+/* The Document view (ticket 77): one read-only Document in a reading column.
+   Prose styles are global.css's `.md` and the markdown chrome's; this file
+   only sets the column, the line above it, the notices and the Document's own
+   scale. Wide code and tables scroll inside their own boxes, never the page.
+   Ported from matt-board's `web/src/views/document/document.css`. */
+
+.doc {
+  width: 100%;
+  max-width: var(--doc-w);
+  min-width: 0;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-6) var(--space-7);
+}
+
+.doc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+.doc-source-copy {
+  color: var(--needs-text);
+}
+
+.doc-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.doc-notice[role="alert"] {
+  color: var(--error-text);
+}
+.doc-notice .btn {
+  color: var(--fg);
+}
+
+/* Prose keeps a reading measure; code, tables and diagrams take the column's width. */
+.doc-body > p,
+.doc-body > ul,
+.doc-body > ol,
+.doc-body > blockquote,
+.doc-body > dl,
+.doc-body > h1,
+.doc-body > h2,
+.doc-body > h3,
+.doc-body > h4,
+.doc-body > h5,
+.doc-body > h6 {
+  max-width: var(--measure);
+}
+
+/* A diagram in a Document draws at its own size (as wide as the column at most), never squeezed into a short box. */
+.doc-body .md-mermaid-img {
+  max-height: none;
+}
+
+/* Cells keep their words whole (no letter-by-letter wrap on a phone); a wide
+   table scrolls in its own .md-table box instead. */
+.doc-body th,
+.doc-body td {
+  overflow-wrap: normal;
+}
+
+/* Phone: a narrower gutter; the phone's text size applies. */
+.shell-phone .doc {
+  padding: var(--space-4) var(--space-4) var(--space-6);
+}

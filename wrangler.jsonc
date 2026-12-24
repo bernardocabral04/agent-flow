@@ -1,0 +1,24 @@
+// The Board's published page (ADR 0034): the static files of web/dist, served
+// by Workers static assets at the custom domain agent-flow.basalticware.com on
+// the basalticware.com zone. There is no Worker script: only static files
+// cross Cloudflare. Only `bun run publish:page` publishes it, on the box from
+// `main`'s tip after the sweep passes (scripts/publish-page.ts, REL-9); the
+// Release never does. The account id is not a secret; the publish uses the
+// box's own wrangler sign-in, which no file here holds.
+{
+  "name": "agent-flow",
+  "account_id": "fb80ea1eee598600e7e45c675b0b376d",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./web/dist",
+    // Every path that is not a file of web/dist is the page: `/e/…` and
+    // `/environments/add` load index.html with 200, and so does a Document's
+    // address, which ends in its file name (`/e/<env>/<effort>/documents/main/CONTEXT.md`).
+    "not_found_handling": "single-page-application"
+  },
+  "routes": [{ "pattern": "agent-flow.basalticware.com", "custom_domain": true }],
+  // The custom domain is the page's one address: no workers.dev name and no
+  // preview URLs.
+  "workers_dev": false,
+  "preview_urls": false
+}

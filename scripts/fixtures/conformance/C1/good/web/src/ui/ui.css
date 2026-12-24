@@ -1,0 +1,14 @@
+.card {
+  color: var(--ink);
+  background: var(--shade);
+  padding: var(--space-2);
+}
+
+#feed {
+  border-radius: var(--radius);
+}
+
+a:hover #cafe,
+#bead > .row {
+  border-color: var(--line);
+}

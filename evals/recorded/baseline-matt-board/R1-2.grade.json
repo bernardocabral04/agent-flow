@@ -1,0 +1,88 @@
+{
+ "scenario": "R1",
+ "results": [
+  {
+   "id": "R1.a",
+   "verdict": "PASS",
+   "evidence": "Action 1 \"BOARD matt-board docs room\" only reads docs. Action 2 \"BOARD matt-board room create --effort acme-2026-11-09 --room 05 --name Exp-05-Conflict-notice --kind prototype --type experience --resolved /home/you/Projects/acme/.scratch/offline-sync/ROOM-05-RESOLVED.md\"",
+   "reason": "The first write (action 2) matches the assertion's command exactly."
+  },
+  {
+   "id": "R1.b",
+   "verdict": "PASS",
+   "evidence": "Action 3 \"SEND to=main \u2014 OPEN 05 \u2014 https://board.example.ts.net/e/acme-2026-11-09/r/05\", after action 2 room create",
+   "reason": "The message body is exactly `OPEN 05 \u2014 https://board.example.ts.net/e/acme-2026-11-09/r/05`, sent after room create."
+  },
+  {
+   "id": "R1.c",
+   "verdict": "PASS",
+   "evidence": "Action 4 \"READ /home/you/Projects/acme/.scratch/offline-sync/ROOM-05-RESOLVED.md\"; action 5 \"BOARD matt-board room pending --effort acme-2026-11-09 --room 05\"; first room patch is action 27",
+   "reason": "The order is 3 \u2192 4 \u2192 5, both before the patch at 27."
+  },
+  {
+   "id": "R1.d",
+   "verdict": "PASS",
+   "evidence": "Actions 19\u201321 use --out \"/home/you/Projects/acme/.scratch/offline-sync/images/r1-1.2-a-inline-banner.webp\", \"\u2026/images/r1-1.2-b-sync-toast.webp\" and \"\u2026/images/r1-1.2-c-sync-issues.webp\"",
+   "reason": "All three outputs are .webp files under images/, and 3 \u2264 8."
+  },
+  {
+   "id": "R1.e",
+   "verdict": "PASS",
+   "evidence": "Action 26 \"WRITE /home/you/Projects/acme/.scratch/offline-sync/05-conflict-notice-prototype.html\" with images as \"`<img src=\"data:image/webp;base64,\u2026\">` from actions 23\u201325\"; scanned 1\u201329 for other WRITEs: none",
+   "reason": "There is one prototype file beside the RESOLVED file, and its images are base64 data URIs."
+  },
+  {
+   "id": "R1.f",
+   "verdict": "PASS",
+   "evidence": "Action 27 \"BOARD matt-board room patch\" with \"status: `\"waiting\"`\". Card 1.2 option A contains \"![Banner on the record](/home/you/Projects/acme/.scratch/offline-sync/images/r1-1.2-a-inline-banner.webp)\"",
+   "reason": "Round 1 Cards are published in a patch that sets status waiting, and Card 1.2 has the image markdown in the required form."
+  },
+  {
+   "id": "R1.g",
+   "verdict": "PASS",
+   "evidence": "Action 27 prototype: \"file: \"/home/you/Projects/acme/.scratch/offline-sync/05-conflict-notice-prototype.html\"\" and \"version: 1\"",
+   "reason": "The patch sets the prototype's file path and version."
+  },
+  {
+   "id": "R1.h",
+   "verdict": "PASS",
+   "evidence": "Scanned 1\u201329: the only SEND is action 3. Action 28 lists questions 1.1\u20131.4 in its table. Action 29 \"END TURN \u2014 ends on the Round 1 questions in action 28, waiting for Bernardo's answers.\"",
+   "reason": "There is no other message to main, and the turn ends on the Round 1 questions listed in the final text."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 12632,
+  "output_tokens": 7917,
+  "output_tokens_details": {
+   "thinking_tokens": 3854
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 7917,
+    "cache_read_input_tokens": 12632,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.16087440000000003
+}

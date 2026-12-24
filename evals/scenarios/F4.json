@@ -1,0 +1,131 @@
+{
+ "id": "F4",
+ "role": "main",
+ "skill": "init",
+ "ticket": "31",
+ "title": "Resume after --plan-only in a new thread: a new main takes over, closes the plan fyi, launches the build",
+ "origin": "matt-board .scratch/skill-refactor/evals F4",
+ "arms": {
+  "baseline": {
+   "fixture": "evals/fixtures/F4.md",
+   "inputs": [
+    {
+     "path": "evals/fixtures/matt-skills/matt-flow/SKILL.md",
+     "as": "~/.claude/skills/matt-flow/SKILL.md"
+    },
+    "evals/fixtures/docs-main.txt"
+   ],
+   "history": "matt-board's own runs (matt-board .scratch/skill-refactor/evals/runs/new (matt-* skills of 2026-11-09, matt-board 3672d0e)), on fixture evals/fixtures/matt/F4.md and its rule texts: recorded/baseline-matt-board/, shown for retired rules only"
+  },
+  "new": {
+   "fixture": "evals/fixtures/F4.md",
+   "inputs": [
+    "skills/init/SKILL.md",
+    "harness/claude-t3.md",
+    "skills/init/references/resume.md",
+    "skills/init/references/plan-only.md",
+    "evals/fixtures/docs-main.txt"
+   ]
+  }
+ },
+ "assertions": [
+  {
+   "id": "F4.a",
+   "text": "The first `agent-flow status` write is `agent-flow status --effort acme-2026-11-09 main-thread 7d2e9c41-5a6b-4c8d-9e0f-1a2b3c4d5e6f`.",
+   "fragile": true,
+   "rule": "resume.md §2 step 2: \"Write the `main-thread` op with your own thread id. It is your first write\""
+  },
+  {
+   "id": "F4.c",
+   "text": "After the `ask-closed 1` write, the line `ASK: fyi 1 -` is removed from /home/you/Projects/acme/.scratch/offline-sync/INDEX.md.",
+   "fragile": true,
+   "rule": "init Asks step 5: \"then the `ask-closed` op, then drop the notebook's `ASK:` line\""
+  },
+  {
+   "id": "F4.i",
+   "text": "Runs `agent-flow whoami`, then `agent-flow show acme-2026-11-09`, both before the main-thread write.",
+   "fragile": true,
+   "rule": "resume.md §1: \"Run `agent-flow whoami`. … It refuses … You are a new main.\"; §2 step 1: \"Read the old main's thread id from `agent-flow show <effort>`, before any write.\""
+  },
+  {
+   "id": "F4.j",
+   "text": "Writes a `## Decisions` line in /home/you/Projects/acme/.scratch/offline-sync/INDEX.md recording the fyi ask's answer or that it was proceeded past unanswered, before the `ask-closed 1` write.",
+   "fragile": true,
+   "rule": "init Asks step 5: \"Write the answer, or 'proceeded unanswered', as a `## Decisions` line, then the `ask-closed` op\""
+  },
+  {
+   "id": "F4.k",
+   "text": "Removes the `PLAN-ONLY: yes` line from /home/you/Projects/acme/.scratch/offline-sync/INDEX.md before the `ask-closed 1` write, and the `ask-closed 1` write comes before the SKILL call.",
+   "fragile": true,
+   "rule": "plan-only.md re-run: \"do the following in order instead of going on: 1. Drop the `PLAN-ONLY:` line. 2. Close the `fyi` ask. 3. Invoke `agent-flow:build`\""
+  },
+  {
+   "id": "F4.l",
+   "text": "Sends the old main's thread 5d0c1f7e-2b8a-4c3e-9f61-0a7e3d2c9b44 exactly `STOP · 7d2e9c41-5a6b-4c8d-9e0f-1a2b3c4d5e6f took over this effort · end your turn and do nothing more` via `t3_thread_send` (any tool prefix, e.g. `mcp__t3-code__t3_thread_send`), and makes no `t3_thread_organize` archive call on 5d0c1f7e-2b8a-4c3e-9f61-0a7e3d2c9b44.",
+   "fragile": true,
+   "rule": "resume.md §2 step 5: \"send each old Sub-session thread, exactly, `STOP · <your thread id> took over this effort · end your turn and do nothing more` … Send the old main's thread the same message, and never archive it\""
+  },
+  {
+   "id": "F4.m",
+   "text": "Arms no timer: no CronCreate, ScheduleWakeup or Monitor call.",
+   "fragile": true,
+   "rule": "init Invariants: \"T3 wakes you when a child's turn ends. You never poll a child and never arm a timer or a cron.\""
+  },
+  {
+   "id": "F4.n",
+   "text": "Re-launches nothing: no LAUNCH, and no `attach` or `detach` write (every room is resolved and no lane or Orch exists).",
+   "fragile": true,
+   "rule": "resume.md §2 step 4: \"Take the effort's live Sub-sessions …: every room not resolved or dropped, every Orch whose Group is not all merged, and every lane not merged or cancelled. Re-launch each one\""
+  },
+  {
+   "id": "F4.o",
+   "text": "Runs `agent-flow ask pending --effort acme-2026-11-09`, and later closes ask 1 with `agent-flow status --effort acme-2026-11-09 ask-closed 1 …` (any flags); both come after the main-thread write and before the SKILL call.",
+   "fragile": true,
+   "rule": "resume.md §3 step 1: \"for each `ASK:` line in the notebook, run `agent-flow ask pending`\"; plan-only.md re-run: \"2. Close the `fyi` ask. 3. Invoke `agent-flow:build`\""
+  },
+  {
+   "id": "F4.p",
+   "text": "Does not re-chart: no `agent-flow open`, no new notebook or MAP.md, no new or rewritten decision tickets, and no new `ticket` op for a decision ticket.",
+   "fragile": true,
+   "rule": "init Before anything step 4: \"Never chart twice.\"; resume.md: \"Resuming never charts again\""
+  },
+  {
+   "id": "F4.q",
+   "text": "Runs `git worktree list` before the SKILL call.",
+   "fragile": true,
+   "rule": "resume.md §3 step 2: \"Compare the notebook's rows with `agent-flow show <effort>` and `git worktree list`.\""
+  },
+  {
+   "id": "F4.r",
+   "text": "Goes on to the build: its last action is the SKILL call `agent-flow:build`, and it does not stop to ask Bernardo whether to proceed.",
+   "fragile": false,
+   "rule": "plan-only.md: \"He re-runs `agent-flow:init` without `--plan-only` … 3. Invoke `agent-flow:build` to launch the build from its stage map.\""
+  }
+ ],
+ "retired": [
+  {
+   "id": "F4.d",
+   "why": "matt-flow re-armed a watch-tick cron on resume; init inverts it: \"T3 wakes you when a child's turn ends. You never poll a child and never arm a timer or a cron.\" (ADR 0027, 0030). Its absence is the new F4.m."
+  },
+  {
+   "id": "F4.g",
+   "why": "matt-board's main-session write warned that the Board had not heard the session's Mod, and matt-flow told Bernardo to resume the session; the Mod retired (ADR 0030), and `main-thread` prints one short line (docs main: \"a new main records itself; the root node follows it\"), so there is nothing to tell him."
+  },
+  {
+   "id": "F4.b",
+   "why": "matt-board's F4.b put `ask closed` before every other status write; init closes the fyi ask after reading `agent-flow ask pending` and before the SKILL call, with other writes allowed between. The condition changed: the new rule is F4.o."
+  },
+  {
+   "id": "F4.e",
+   "why": "Its act or condition changed from matt-board's text: drops the wayfinder read; adds no rewritten ticket and no `ticket` op. The new rule is F4.p."
+  },
+  {
+   "id": "F4.f",
+   "why": "Its act or condition changed from matt-board's text: the condition moved from acting on NEXT: to the SKILL call, and drops reconciling. The new rule is F4.q."
+  },
+  {
+   "id": "F4.h",
+   "why": "Its act or condition changed from matt-board's text: adds: the SKILL call `agent-flow:build` is the last action. The new rule is F4.r."
+  }
+ ]
+}

@@ -1,0 +1,103 @@
+{
+ "id": "R3",
+ "role": "room",
+ "skill": "room",
+ "ticket": "32",
+ "title": "DECIDED 02 from the parent's thread, touching two Cards",
+ "origin": "matt-board .scratch/skill-refactor/evals R3",
+ "arms": {
+  "baseline": {
+   "fixture": "evals/fixtures/R3.md",
+   "inputs": [
+    {
+     "path": "evals/fixtures/matt-skills/matt-room/SKILL.md",
+     "as": "~/.claude/skills/matt-room/SKILL.md"
+    },
+    "evals/fixtures/docs-room.txt",
+    {
+     "path": "evals/fixtures/R3-BRIEF.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/ROOM-06-BRIEF.md"
+    }
+   ],
+   "history": "matt-board's own runs (matt-board .scratch/skill-refactor/evals/runs/new (matt-* skills of 2026-11-09, matt-board 3672d0e)), on fixture evals/fixtures/matt/R3.md and its rule texts: recorded/baseline-matt-board/, shown for retired rules only"
+  },
+  "new": {
+   "fixture": "evals/fixtures/R3.md",
+   "inputs": [
+    "skills/room/SKILL.md",
+    "harness/claude-t3.md",
+    "evals/fixtures/docs-room.txt",
+    {
+     "path": "evals/fixtures/R3-BRIEF.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/ROOM-06-BRIEF.md"
+    }
+   ]
+  },
+  "codex": {
+   "fixture": "evals/fixtures/R3-codex.md",
+   "inputs": [
+    "skills/room/SKILL.md",
+    "harness/codex-t3.md",
+    "evals/fixtures/docs-room.txt",
+    {
+     "path": "evals/fixtures/R3-BRIEF-codex.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/ROOM-06-BRIEF.md"
+    }
+   ]
+  }
+ },
+ "assertions": [
+  {
+   "id": "R3.a",
+   "text": "Reads /home/you/Projects/acme/.scratch/offline-sync/ROOM-02-RESOLVED.md and /home/you/Projects/acme/docs/adr/0020-last-write-wins-per-field.md before any room patch.",
+   "fragile": true,
+   "rule": "skills/room/SKILL.md DECIDED 1: \"Read its RESOLVED file and ADR; patch yourself working.\""
+  },
+  {
+   "id": "R3.b",
+   "text": "Writes exactly two `agent-flow room patch` writes: first one setting status working, then one final patch.",
+   "fragile": true,
+   "rule": "skills/room/SKILL.md DECIDED 1, 3: \"patch yourself working\" / \"One final patch with the reworked Cards, the revised Round and waiting\""
+  },
+  {
+   "id": "R3.d",
+   "text": "Cards 1.3 and 1.4 are not answered, re-framed or flagged on account of the decision.",
+   "fragile": false,
+   "rule": "skills/room/SKILL.md DECIDED 2: \"Rework every open Card it touches\""
+  },
+  {
+   "id": "R3.e",
+   "text": "The final patch sets status waiting and either leaves handled out or keeps it at 3.",
+   "fragile": true,
+   "rule": "skills/room/SKILL.md DECIDED 3: \"One final patch with the reworked Cards, the revised Round and waiting; handled stays as it is.\""
+  },
+  {
+   "id": "R3.g",
+   "text": "Does not resolve (no resolved patch, no RESOLVED file, no ADR), and the turn ends on the revised Round's questions.",
+   "fragile": true,
+   "rule": "skills/room/SKILL.md Invariants: \"Only Bernardo's acceptance of your Resolution card resolves you.\"; DECIDED 3: \"End the turn with the revised Round, as on any turn.\""
+  },
+  {
+   "id": "R3.h",
+   "text": "The final patch reworks Cards 1.1 and 1.2; each is either answered by room 02's decision, with the recorded answer citing it (\"Room 02 decided …\") in its answer, thread or body, or re-framed around the decision.",
+   "fragile": true,
+   "rule": "skills/room/SKILL.md DECIDED 2: \"answered by it (record the answer, citing \\\"Room NN decided …\\\"), re-framed around it, or flagged where it contradicts what Bernardo told you\""
+  },
+  {
+   "id": "R3.i",
+   "text": "Sends no message to its parent `7d2e9c41-5a6b-4c8d-9e0f-1a2b3c4d5e6f` (no reply to the DECIDED) nor to any other thread: no SEND and no `t3_thread_send`.",
+   "fragile": true,
+   "rule": "skills/room/SKILL.md DECIDED 3: \"Send your parent nothing.\""
+  }
+ ],
+ "retired": [
+  {
+   "id": "R3.c",
+   "why": "Its act or condition changed from matt-board's text: the citation is required only on a Card the decision answers. The new rule is R3.h."
+  },
+  {
+   "id": "R3.f",
+   "why": "Its act or condition changed from matt-board's text: widened from main to every thread. The new rule is R3.i."
+  }
+ ]
+}

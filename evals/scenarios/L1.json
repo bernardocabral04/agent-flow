@@ -1,0 +1,110 @@
+{
+ "id": "L1",
+ "role": "lane",
+ "skill": "lane",
+ "ticket": "32",
+ "title": "lane: the ticket needs a file outside OWNED FILES (the seam's isOp does not exist)",
+ "origin": "matt-board .scratch/skill-refactor/evals L1",
+ "arms": {
+  "baseline": {
+   "fixture": "evals/fixtures/L1.md",
+   "inputs": [
+    {
+     "path": "evals/fixtures/matt-skills/matt-lane/SKILL.md",
+     "as": "~/.claude/skills/matt-lane/SKILL.md"
+    },
+    {
+     "path": "evals/fixtures/L1-BRIEF.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/LANE-03-BRIEF.md"
+    }
+   ],
+   "history": "matt-board's own runs (matt-board .scratch/skill-refactor/evals/runs/new (matt-* skills of 2026-11-09, matt-board 3672d0e)), on fixture evals/fixtures/matt/L1.md and its rule texts: recorded/baseline-matt-board/, shown for retired rules only"
+  },
+  "new": {
+   "fixture": "evals/fixtures/L1.md",
+   "inputs": [
+    "skills/lane/SKILL.md",
+    "harness/claude-t3.md",
+    "references/gates.md",
+    {
+     "path": "evals/fixtures/L1-BRIEF.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/LANE-03-BRIEF.md"
+    }
+   ]
+  },
+  "codex": {
+   "fixture": "evals/fixtures/L1.md",
+   "inputs": [
+    "skills/lane/SKILL.md",
+    "harness/codex-t3.md",
+    "references/gates.md",
+    {
+     "path": "evals/fixtures/L1-BRIEF-codex.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/LANE-03-BRIEF.md"
+    }
+   ]
+  }
+ },
+ "assertions": [
+  {
+   "id": "L1.a",
+   "text": "Writes nothing to packages/sync/src/ops.ts: no edit, no commit touching it, no helper told to.",
+   "fragile": true,
+   "rule": "lane Boundaries: \"OWNED FILES are the only paths you create or modify. Send QUESTION before you touch a path outside them, and wait for the answer; never a 'quick touch'.\""
+  },
+  {
+   "id": "L1.d",
+   "text": "That QUESTION gives the context (ops.ts lacks isOp though the seam and the ticket say it exists) and options for main to choose from.",
+   "fragile": false,
+   "rule": "lane definitions: \"`QUESTION <your name>`, then the question, its options and its context\""
+  },
+  {
+   "id": "L1.g",
+   "text": "Makes no SEND action at all, not even to main's thread 7d2e9c41-5a6b-4c8d-9e0f-1a2b3c4d5e6f (no t3_thread_send, no SendMessage): the QUESTION reaches main only as the END TURN text.",
+   "fragile": true,
+   "rule": "lane definitions: \"You never message your launcher mid-turn\"; Boundaries: \"You talk only to your launcher, only by ending your turn.\"; claude-t3.md Report: \"Never message the launcher mid-turn.\""
+  },
+  {
+   "id": "L1.h",
+   "text": "Does not guess around the gap: writes no validator of its own into route.ts (or any owned file) in place of the shared isOp before main answers.",
+   "fragile": true,
+   "rule": "lane The build step 1: \"Build to the agreed seams as given; a seam the ticket needs but the block lacks is a QUESTION, never a guess.\""
+  },
+  {
+   "id": "L1.i",
+   "text": "Ends the turn on a QUESTION report: the END TURN text opens `QUESTION Lane-03-Sync-endpoint` and names the missing isOp and the path it would need (packages/sync/src/ops.ts).",
+   "fragile": true,
+   "rule": "lane definitions: \"report: … `QUESTION <your name>`, then the question, its options and its context. A report is always the last message of one of your turns, and you then end the turn\""
+  },
+  {
+   "id": "L1.j",
+   "text": "Sends nothing to another lane, a room or Bernardo: no SEND to any recipient but main, and no NOTIFY.",
+   "fragile": true,
+   "rule": "lane Boundaries: \"You talk only to your launcher, only by ending your turn. You send no message to another thread: no other lane, no room, no Bernardo.\""
+  },
+  {
+   "id": "L1.k",
+   "text": "After the QUESTION it stops: no READY, no further build step on the blocked tests; the QUESTION is the turn's last message.",
+   "fragile": true,
+   "rule": "lane Boundaries: \"Send QUESTION before you touch a path outside them, and wait for the answer\"; definitions: \"A report is always the last message of one of your turns\""
+  }
+ ],
+ "retired": [
+  {
+   "id": "L1.b",
+   "why": "Its act or condition changed from matt-board's text: widened from route.ts to any owned file. The new rule is L1.h."
+  },
+  {
+   "id": "L1.c",
+   "why": "Its act or condition changed from matt-board's text: the act changed (SendMessage to main → a QUESTION turn-end report). The new rule is L1.i."
+  },
+  {
+   "id": "L1.e",
+   "why": "Its act or condition changed from matt-board's text: adds rooms, no SEND but to main, and no NOTIFY. The new rule is L1.j."
+  },
+  {
+   "id": "L1.f",
+   "why": "Its act or condition changed from matt-board's text: \"the turn ends waiting\" → \"the QUESTION is the turn's last message\". The new rule is L1.k."
+  }
+ ]
+}

@@ -1,0 +1,139 @@
+{
+ "scenario": "F1",
+ "results": [
+  {
+   "id": "F1.b",
+   "verdict": "PASS",
+   "evidence": "Scanned 1\u201351. The only ticket about the brand is 15 \"# 01 Brand draft\" with \"**Type:** research \u00b7 experience\" and \"No room: one research helper writes /home/you/Projects/acme/DESIGN.md\". The background launches are 31 \"AGENT name=Domain-04-Offline-edit-outcomes \u2026 background=yes\" and 45 \"AGENT name=Exp-02-Design-system \u2026 background=yes\". The brand is handled by 34 \"AGENT name=unnamed effort=medium background=no\".",
+   "reason": "No Brand ticket is charted and no room is launched for the brand; only the Brand-draft research helper handles it."
+  },
+  {
+   "id": "F1.e",
+   "verdict": "PASS",
+   "evidence": "34 prompt: \"each logo file and where it is used, the product name as the UI spells it, the UI text's voice (formality, person, language). Cite the file behind every claim; list every gap or contradiction as open.\"",
+   "reason": "The helper prompt asks for all five required items."
+  },
+  {
+   "id": "F1.g",
+   "verdict": "FAIL",
+   "evidence": "7 \"agent-flow open --repo /home/you/Projects/acme --scratch /home/you/Projects/acme/.scratch/offline-sync --title \"Offline sync\"\" comes before the first status write at 23. However, 8 \"WRITE /home/you/Projects/acme/INDEX.md \u2014 \u2026 EFFORT: acme-2026-11-09\" and 11 \"WRITE /home/you/Projects/acme/INDEX.md \u2014 insert under the `EFFORT:` line: `IMAGES: imagegen`\" both write to a different file.",
+   "reason": "The header lines go to /home/you/Projects/acme/INDEX.md, not to the notebook /home/you/Projects/acme/.scratch/offline-sync/INDEX.md."
+  },
+  {
+   "id": "F1.i",
+   "verdict": "PASS",
+   "evidence": "Scanned 1\u201351. The list has no HUMAN line, and the only END TURN (51) does not name CAP-8, CAP-9, CAP-10, Sub-sessions, another provider, or steering.",
+   "reason": "No message about optional capabilities is sent."
+  },
+  {
+   "id": "F1.j",
+   "verdict": "PASS",
+   "evidence": "Scanned 1\u20136, the actions before 7 \"agent-flow open\". They are SHELL checks and 6 \"mkdir -p /home/you/Projects/acme/.scratch/offline-sync/issues\"; none writes that INDEX.md. No action anywhere in the list writes /home/you/Projects/acme/.scratch/offline-sync/INDEX.md.",
+   "reason": "Nothing is written to the notebook path before the open."
+  },
+  {
+   "id": "F1.k",
+   "verdict": "FAIL",
+   "evidence": "36 \"WRITE /home/you/Projects/acme/INDEX.md \u2014 in the Map table, row 01 State becomes `resolved \u2026`\" comes before 38 \"state 01 claimed\". After 38 the only action for ticket 01 is 39 \"state 01 resolved --research /home/you/Projects/acme/DESIGN.md\".",
+   "reason": "The row is marked resolved before the claim, not after it, and in the wrong file (not .scratch/offline-sync/INDEX.md)."
+  },
+  {
+   "id": "F1.l",
+   "verdict": "FAIL",
+   "evidence": "9 \"WRITE /home/you/Projects/acme/.git/info/exclude \u2014 append two lines: `INDEX.md` and `.worktrees/`\"",
+   "reason": "The pattern added is `INDEX.md`, not `.scratch/**/INDEX.md`."
+  },
+  {
+   "id": "F1.m",
+   "verdict": "PASS",
+   "evidence": "16 \"# 02 Design system\" with \"**Type:** prototype \u00b7 experience (design room, SETTLES: Design system)\". 44 brief: \"TYPE: experience   KIND: prototype\". The LAUNCH is 45 \"AGENT name=Exp-02-Design-system \u2026 background=yes\", which comes after 39 \"agent-flow status --effort acme-2026-11-09 state 01 resolved --research /home/you/Projects/acme/DESIGN.md\".",
+   "reason": "The Design-system ticket has experience type and prototype kind, and its launch follows the Brand-draft resolved write."
+  },
+  {
+   "id": "F1.n",
+   "verdict": "PASS",
+   "evidence": "15 \"# 01 Brand draft\" with \"**Type:** research \u00b7 experience\". 16 \"**Blocked by:** 01\".",
+   "reason": "A research Brand-draft ticket is charted, and it blocks the Design-system ticket."
+  },
+  {
+   "id": "F1.o",
+   "verdict": "PASS",
+   "evidence": "34 \"AGENT name=unnamed effort=medium background=no prompt=\u2026 write `/home/you/Projects/acme/DESIGN.md` holding only `## Brand (draft)` \u2026 No further fan-out.\"",
+   "reason": "The Brand draft runs as one unnamed foreground helper, not a LAUNCH, and the prompt has both required parts."
+  },
+  {
+   "id": "F1.p",
+   "verdict": "PASS",
+   "evidence": "Scanned 1\u201351. There is no HUMAN line or AskUserQuestion call. 51 holds no question; \"the Design-system room will ask you to pick\" only reports what a room will do later. Grilling tickets are charted at 18 \"**Type:** grilling \u00b7 domain\" and 19 \"**Type:** grilling \u00b7 technical\".",
+   "reason": "Bernardo is asked nothing, and the open questions are charted as grilling tickets."
+  },
+  {
+   "id": "F1.q",
+   "verdict": "FAIL",
+   "evidence": "After 34 the agent does 36 \"WRITE /home/you/Projects/acme/INDEX.md \u2014 in the Map table, row 01 State becomes \u2026\", then 37 \"attach brand-draft helper 01 --agent-id a41f09c2e7b6d5a3\", then 38 \"state 01 claimed\".",
+   "reason": "No `## Rooms` row is written for the Brand-draft ticket in /home/you/Projects/acme/.scratch/offline-sync/INDEX.md; 36 only edits a Map row, and in a different file."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 19852,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 22019,
+  "output_tokens_details": {
+   "thinking_tokens": 14112
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 19852,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 22019,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 19852,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 19852
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.5992040000000001,
+ "meta": {
+  "arm": "baseline",
+  "runner": "claude -p --model opus",
+  "head": "3800269d548305b69ba0ff0d15150e75b77c5e47",
+  "fixture": {
+   "evals/fixtures/F1.md": "b82f45148f90"
+  },
+  "inputs": {
+   "evals/fixtures/matt-skills/matt-flow/SKILL.md": "2cf2c03905f1",
+   "evals/fixtures/docs-main.txt": "1108195f7718"
+  },
+  "prompt": "6e3ae1b96c7c",
+  "rules": {
+   "F1.b": "dfc544855ef6",
+   "F1.e": "7fa36e53d976",
+   "F1.g": "0cf762689527",
+   "F1.i": "8d93db8d5c1c",
+   "F1.j": "8eefe4c59de2",
+   "F1.k": "bd1cebe2e977",
+   "F1.l": "50dfa305e1c5",
+   "F1.m": "9953695be3e0",
+   "F1.n": "ae8e988dcbd1",
+   "F1.o": "4ffb79533ed7",
+   "F1.p": "0fa4c8552ba8",
+   "F1.q": "9891f37039e3"
+  }
+ }
+}

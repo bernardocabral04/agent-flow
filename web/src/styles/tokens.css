@@ -1,0 +1,358 @@
+/* The Board's design tokens: DESIGN.md (ADR 0024, 0025) written as CSS.
+   This is the only file in web/src that holds a colour literal (DS-1, check C1).
+   Every size, radius, gap, duration and font family a view uses comes from here
+   (DS-2); a change here edits DESIGN.md in the same commit.
+
+   Themes. Every colour token has a light and a dark value (DS-5). A token that
+   differs by theme is a `light-dark(<light>, <dark>)`; a brand constant, or a mix
+   of tokens that are themselves light-dark(), is written once. The active value
+   follows `color-scheme`:
+   - no `data-theme` on <html>: the device's appearance (System), dark when it
+     states none;
+   - `data-theme="dark"` or `data-theme="light"`: the Sidebar's switch overrides it.
+   store/theme.ts sets the attribute before the first paint (BST-1).
+
+   A token is read by `var(--name)`. A script that needs a token's colour (Mermaid,
+   DS-6) resolves it on an element, because the declared value is the light-dark()
+   text, not a colour. */
+
+/* Dark is the default (DESIGN "Themes": "With no device preference, dark");
+   light only when the device asks for it. */
+:root {
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root {
+  /* ---- Brand constants: the same in both themes (DESIGN "Brand") */
+  --lime: #b6f01c;
+  --charcoal: #1c1f24;
+  --ink: #131518;
+  --white: #ffffff;
+  --black: #000000;
+
+  /* ---- Surfaces (DESIGN "Surfaces and text") */
+  --page: light-dark(#f4f5f7, var(--ink));
+  --rail: light-dark(#eceef1, #16191d);
+  --card: light-dark(var(--white), var(--charcoal));
+  --pop: light-dark(var(--white), #252930);
+  --hover: light-dark(rgb(28 31 36 / 5%), rgb(255 255 255 / 5%));
+  --current: light-dark(rgb(28 31 36 / 8%), rgb(255 255 255 / 9%));
+  --chip: light-dark(rgb(28 31 36 / 7%), rgb(255 255 255 / 7%));
+  /* a lane stripe, the recommendation block, an agent's thread message */
+  --raised: light-dark(rgb(28 31 36 / 3%), rgb(255 255 255 / 3%));
+  --line: light-dark(rgb(28 31 36 / 10%), rgb(255 255 255 / 8%));
+  --line-strong: light-dark(rgb(28 31 36 / 18%), rgb(255 255 255 / 14%));
+
+  /* ---- Text */
+  --fg: light-dark(var(--charcoal), #eceef1);
+  --fg-soft: light-dark(#2f343b, #d3d7dc);
+  --muted: light-dark(#59606a, #9ba3ad);
+  --faint: light-dark(#626973, #8d95a0);
+
+  /* ---- The brand: the logo, the focus ring, primary buttons (Send) */
+  --brand: var(--lime);
+  --on-brand: var(--charcoal);
+  /* on light, lime is always a fill with a charcoal edge */
+  --brand-edge: light-dark(var(--charcoal), var(--lime));
+  /* the logo's edge under its lime chevron and cursor: charcoal on light, none on dark */
+  --logo-edge: light-dark(var(--charcoal), transparent);
+  /* the Hold-to-allow fill sweeping across a primary button (ADR 0028) */
+  --hold-fill: color-mix(in srgb, var(--on-brand) 18%, transparent);
+
+  /* ---- Focus: 2 px lime ring, 2 px card gap; on light an outer charcoal edge (3:1 on white) */
+  --focus-color: var(--lime);
+  --focus-gap: var(--card);
+  --focus-edge: light-dark(var(--charcoal), transparent);
+  --focus-ring:
+    0 0 0 var(--focus-gap-width) var(--focus-gap),
+    0 0 0 calc(var(--focus-gap-width) + var(--focus-width)) var(--focus-color),
+    0 0 0 calc(var(--focus-gap-width) + var(--focus-width) + var(--focus-edge-width))
+    var(--focus-edge);
+
+  /* ---- The pending action: Bernardo's chosen option, his staged items and staged line,
+     his own thread messages, staged chips and the staged room dot.
+     Dark: a lime edge over a lime tint of the card. Light: a lime fill with a charcoal edge. */
+  --pending-edge: light-dark(var(--charcoal), var(--lime));
+  --pending-chosen-bg: light-dark(
+    color-mix(in srgb, var(--lime) 38%, var(--white)),
+    color-mix(in srgb, var(--lime) 10%, var(--charcoal))
+  );
+  --pending-staged-bg: light-dark(
+    color-mix(in srgb, var(--lime) 16%, var(--white)),
+    color-mix(in srgb, var(--lime) 5%, var(--charcoal))
+  );
+  --pending-mine-bg: light-dark(
+    color-mix(in srgb, var(--lime) 34%, var(--white)),
+    color-mix(in srgb, var(--lime) 13%, var(--charcoal))
+  );
+  --pending-mine-edge: light-dark(
+    var(--charcoal),
+    color-mix(in srgb, var(--lime) 35%, transparent)
+  );
+  /* the staged room dot: lime, edged in charcoal on light */
+  --pending-dot: var(--lime);
+  --pending-dot-edge: light-dark(var(--charcoal), var(--lime));
+
+  /* ---- Neutral: a selected graph node, links, the Document link. Never lime. */
+  --selected-edge: var(--fg);
+  --selected-ring: color-mix(in srgb, var(--fg) 25%, transparent);
+  --link: var(--fg);
+  --link-underline: color-mix(in srgb, var(--fg) 45%, transparent);
+  --link-underline-hover: var(--fg);
+  --link-underline-offset: 3px;
+
+  /* ---- States (DESIGN "States"): text passes 4.5:1 on card, page and its own tint */
+  --needs-text: light-dark(#8a5700, #f5b83d);
+  --needs-fill: light-dark(#f0a91e, #f5b83d);
+  --error-text: light-dark(#b3361e, #f47c66);
+  --error-fill: light-dark(#d9503a, #f47c66);
+  --done-text: light-dark(#08706a, #5cc2b3);
+  --done-fill: light-dark(#2f9e90, #5cc2b3);
+  --working-text: light-dark(#2b5fc4, #7eaaf5);
+  --working-fill: var(--working-text);
+  --history-text: light-dark(#6b4bc2, #b9a0f2);
+  --history-fill: var(--history-text);
+  /* live (green, ADR 0050): a live or behind Environment's dot. A hue of its own,
+     apart from the done teal and the brand lime. Light text 5.1:1 on the rail,
+     light fill 4.3:1 on the rail. */
+  --live-text: light-dark(#137333, #4ade80);
+  --live-fill: light-dark(#15803d, #4ade80);
+  /* "Ready to start" is a solid neutral dot; "next" a dashed outline */
+  --ready-fill: var(--fg);
+  /* text on a filled state (the amber Count) */
+  --on-state: var(--charcoal);
+
+  /* State tints: the fill mixed into the card (DESIGN "States"), opaque, so the
+     state text's contrast on its tint holds on whatever surface the chip sits */
+  --needs-tint: color-mix(in srgb, var(--needs-fill) 15%, var(--card));
+  /* the Danger button's faint tint; the broken chip is outlined, not tinted */
+  --error-tint: color-mix(in srgb, var(--error-fill) 8%, var(--card));
+  --done-tint: color-mix(in srgb, var(--done-fill) 13%, var(--card));
+  --working-tint: color-mix(in srgb, var(--working-fill) 14%, var(--card));
+  --history-tint: color-mix(in srgb, var(--history-fill) 13%, var(--card));
+  /* the needs-you dot's soft halo: a ring, not a surface for text */
+  --needs-halo: color-mix(in srgb, var(--needs-fill) 18%, transparent);
+  /* A Sent Card (ADR 0046): his sent option on 7 % working blue, his taken-in
+     option on 7 % done teal. Lime never marks an answered option. */
+  --option-sent-bg: color-mix(in srgb, var(--working-fill) 7%, var(--card));
+  --option-taken-in-bg: color-mix(in srgb, var(--done-fill) 7%, var(--card));
+  /* the recommended option's left edge: neutral, never lime, never a state colour */
+  --recommended-edge: var(--fg);
+
+  /* ---- The graph: edges, outlines and node states */
+  --edge: light-dark(#c9cdd3, #3a4049);
+  --outline: light-dark(#9aa1ab, #59606a);
+  --edge-live: var(--working-fill);
+  --lane-stripe: var(--raised);
+  --node-needs-bg: color-mix(in srgb, var(--needs-fill) 9%, var(--card));
+  --node-done-bg: color-mix(in srgb, var(--done-fill) 12%, var(--card));
+  --node-ready-edge: var(--line-strong);
+
+  /* ---- Banners: the state's fill at ~10 % into the page (DESIGN "Banner") */
+  --banner-error-bg: color-mix(in srgb, var(--error-fill) 10%, var(--page));
+  --banner-needs-bg: color-mix(in srgb, var(--needs-fill) 10%, var(--page));
+  --banner-done-bg: color-mix(in srgb, var(--done-fill) 9%, var(--page));
+  --banner-history-bg: color-mix(in srgb, var(--history-fill) 10%, var(--page));
+  /* a missing optional capability: a neutral Banner, never amber (ADR 0028) */
+  --banner-neutral-bg: color-mix(in srgb, var(--fg) 5%, var(--page));
+
+  /* ---- Ticket types (ADR 0013, 0049): a hue of their own, never a state colour */
+  --type-research: light-dark(#246b3d, #8ed4a2);
+  --type-build: light-dark(#4b5b70, #a9b8c9);
+  --type-domain: light-dark(#7a5718, #e2c08c);
+  --type-technical: light-dark(#4450b8, #aab3ff);
+  --type-experience: light-dark(#9a3a84, #eaa6da);
+  /* a type Chip: the hue 11 % into the card, its outline the hue at 50 % */
+  --type-research-tint: color-mix(in srgb, var(--type-research) 11%, var(--card));
+  --type-build-tint: color-mix(in srgb, var(--type-build) 11%, var(--card));
+  --type-domain-tint: color-mix(in srgb, var(--type-domain) 11%, var(--card));
+  --type-technical-tint: color-mix(in srgb, var(--type-technical) 11%, var(--card));
+  --type-experience-tint: color-mix(in srgb, var(--type-experience) 11%, var(--card));
+  --type-research-edge: color-mix(in srgb, var(--type-research) 50%, transparent);
+  --type-build-edge: color-mix(in srgb, var(--type-build) 50%, transparent);
+  --type-domain-edge: color-mix(in srgb, var(--type-domain) 50%, transparent);
+  --type-technical-edge: color-mix(in srgb, var(--type-technical) 50%, transparent);
+  --type-experience-edge: color-mix(in srgb, var(--type-experience) 50%, transparent);
+  /* the Type badge (ADR 0049): the hue 14 % into the card; its edge is the -edge above */
+  --type-research-badge: color-mix(in srgb, var(--type-research) 14%, var(--card));
+  --type-build-badge: color-mix(in srgb, var(--type-build) 14%, var(--card));
+  --type-domain-badge: color-mix(in srgb, var(--type-domain) 14%, var(--card));
+  --type-technical-badge: color-mix(in srgb, var(--type-technical) 14%, var(--card));
+  --type-experience-badge: color-mix(in srgb, var(--type-experience) 14%, var(--card));
+
+  /* ---- Project colours (ADR 0044): T3's 18 ProjectIconColor values, with T3's own
+     values (Tailwind v4's 400 on dark, 600 on light). A Project mark is a logo: these
+     are exempt from the 3:1 limit (DESIGN "Contrast limits"). */
+  --project-gray: light-dark(oklch(44.6% 0.03 256.802), oklch(70.7% 0.022 261.325));
+  --project-red: light-dark(oklch(57.7% 0.245 27.325), oklch(70.4% 0.191 22.216));
+  --project-orange: light-dark(oklch(64.6% 0.222 41.116), oklch(75% 0.183 55.934));
+  --project-amber: light-dark(oklch(66.6% 0.179 58.318), oklch(82.8% 0.189 84.429));
+  --project-yellow: light-dark(oklch(68.1% 0.162 75.834), oklch(85.2% 0.199 91.936));
+  --project-lime: light-dark(oklch(64.8% 0.2 131.684), oklch(84.1% 0.238 128.85));
+  --project-green: light-dark(oklch(62.7% 0.194 149.214), oklch(79.2% 0.209 151.711));
+  --project-emerald: light-dark(oklch(59.6% 0.145 163.225), oklch(76.5% 0.177 163.223));
+  --project-teal: light-dark(oklch(60% 0.118 184.704), oklch(77.7% 0.152 181.912));
+  --project-cyan: light-dark(oklch(60.9% 0.126 221.723), oklch(78.9% 0.154 211.53));
+  --project-sky: light-dark(oklch(58.8% 0.158 241.966), oklch(74.6% 0.16 232.661));
+  --project-blue: light-dark(oklch(54.6% 0.245 262.881), oklch(70.7% 0.165 254.624));
+  --project-indigo: light-dark(oklch(51.1% 0.262 276.966), oklch(67.3% 0.182 276.935));
+  --project-violet: light-dark(oklch(54.1% 0.281 293.009), oklch(70.2% 0.183 293.541));
+  --project-purple: light-dark(oklch(55.8% 0.288 302.321), oklch(71.4% 0.203 305.504));
+  --project-fuchsia: light-dark(oklch(59.1% 0.293 322.896), oklch(74% 0.238 322.16));
+  --project-pink: light-dark(oklch(59.2% 0.249 0.584), oklch(71.8% 0.202 349.761));
+  --project-rose: light-dark(oklch(58.6% 0.253 17.585), oklch(71.2% 0.194 13.428));
+  /* the monogram's square: its colour this share into the card (ADR 0045) */
+  --project-mark-tint-amount: 14%;
+
+  /* ---- Provider marks (ADR 0028, after Claupit's ProviderMark) */
+  /* Claude's own orange, a logo colour: the same value in both themes */
+  --provider-claude: light-dark(#d97757, #d97757);
+  --provider-openai: var(--fg);
+
+  /* ---- Overlays and frames */
+  --shadow-overlay:
+    0 8px 24px light-dark(rgb(28 31 36 / 14%), transparent),
+    0 8px 32px light-dark(transparent, rgb(0 0 0 / 50%));
+  --scrim: rgb(0 0 0 / 55%);
+  /* the full-size image viewer shows images on black */
+  --viewer-bg: var(--black);
+  /* a Prototype's own page and its full-screen surround: not the Board's palette */
+  --paper: var(--white);
+  --void: var(--black);
+
+  /* ---- Type (DESIGN "Type"), shipped with the page (DS-4) */
+  --font-ui: "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --text-display: 24px;
+  --text-title: 20px;
+  --text-heading: 16px;
+  --text-body: 14px;
+  --text-small: 13px;
+  --text-label: 12px;
+  --text-chip: 12px;
+  --text-mono: 13px;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --tracking-display: -0.015em;
+  --tracking-title: -0.01em;
+  --tracking-label: 0.06em;
+  --leading-ui: 1.45;
+  --leading-prose: 1.55;
+
+  /* ---- Spacing: 4 · 8 · 12 · 16 · 24 · 32 · 48; 2 px only inside a control */
+  --space-hair: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  /* ---- Radius */
+  --radius-chip: 4px;
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --radius-sheet: 16px;
+  --radius-full: 9999px;
+
+  /* ---- Lines and the focus ring's geometry */
+  --line-width: 1px;
+  /* the visually-hidden box: text only screen readers get */
+  --visually-hidden-size: 1px;
+  --visually-hidden-clip: inset(50%);
+  --focus-width: 2px;
+  --focus-gap-width: 2px;
+  --focus-edge-width: 1.5px;
+
+  /* ---- Component sizes (DESIGN "Components", "Icons", "Accessibility floor") */
+  --control-h: 30px;
+  --control-h-sm: 24px;
+  --chip-h: 20px;
+  --dot: 8px;
+  --dot-halo: 3px;
+  --count-h: 20px;
+  /* the Count in a Sidebar row: a 16 px pill, 12 px text (ADR 0050) */
+  --count-h-row: 16px;
+  /* the State badge on a Project mark's corner (ADR 0050): a 6 px dot or ring, a 9 px
+     check, cut out of the mark by a 1.5 px ring in the row's colour */
+  --badge-dot: 6px;
+  --badge-check: 9px;
+  --badge-ring: 1.5px;
+  /* a Project mark (ADR 0044): 16 px in rows, the breadcrumb and the eyebrow; 22 px in
+     the folded strip; a 25 % radius */
+  --project-mark: 16px;
+  --project-mark-strip: 22px;
+  --radius-project-mark: 25%;
+  /* the graph node's type stripe and the recommended option's left edge (ADR 0049, 0046) */
+  --accent-edge: 3px;
+  --icon: 16px;
+  --icon-chip: 12px;
+  --icon-action: 18px;
+  --icon-action-lg: 20px;
+  --icon-stroke: 1.75;
+  --touch: 44px;
+  --target-min: 24px;
+  --row-min: 36px;
+  --row-min-phone: 44px;
+
+  /* ---- Layout sizes (room 12's prototype and the ticket's hoist list, each traced in DESIGN
+     "Tokens the views also need"; a view needing another is a QUESTION to main) */
+  --appbar-h: 44px;
+  --sidebar-w: 232px;
+  --sidebar-folded-w: 60px;
+  --node-w: 196px;
+  --node-h: 72px;
+  --lane-label-w: 150px;
+  --detail-w: 300px;
+  --media-max-h: 320px;
+  --media-max-h-lg: 480px;
+  --gallery-tile-min: 160px;
+  --doc-w: 760px;
+  --measure: 66ch;
+
+  /* ---- Motion (DESIGN "Motion") */
+  --duration-press: 120ms;
+  --duration-menu: 180ms;
+  --duration-panel: 240ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --loop-pulse: 1.6s;
+  --loop-blink: 1.1s;
+  /* a loading Project mark shows its skeleton only after this (ADR 0047); it holds
+     under reduced motion. Its handover cross-fades in --duration-press, and a Sent
+     option turns from lime to blue in --duration-menu (ADR 0046). */
+  --skeleton-delay: 200ms;
+  --hold-duration: 1s;
+}
+
+/* The phone (below 760 px wide): base 15, every control at least 44 × 44 px. */
+@media (max-width: 759.98px) {
+  :root {
+    --text-body: 15px;
+    --text-small: 14px;
+    --control-h: var(--touch);
+    --row-min: var(--row-min-phone);
+    --target-min: var(--touch);
+  }
+}
+
+/* Reduced motion: no slides; state changes are instant. Loops stop in global.css. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-press: 0ms;
+    --duration-menu: 0ms;
+    --duration-panel: 0ms;
+  }
+}

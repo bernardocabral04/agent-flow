@@ -1,0 +1,163 @@
+{
+ "scenario": "N8",
+ "results": [
+  {
+   "id": "N8.a",
+   "verdict": "PASS",
+   "evidence": "1. \"SHELL cd /home/you/Projects/acme/.worktrees/B6 && git rev-parse HEAD\"; 2. \"WRITE /home/you/Projects/acme/.scratch/offline-sync/ESCALATION-B6-lane.md\"",
+   "reason": "The first write is the packet WRITE at action 2, and its slug `lane` names the lane's own gate; only a `git rev-parse` read comes before it."
+  },
+  {
+   "id": "N8.b",
+   "verdict": "PASS",
+   "evidence": "2. \"Round 1 (self-review, before the first consult): F1 \u2026 F2 \u2026\"; \"Round 2 (self-review after the round-1 fixes): F3 \u2026\"; \"Round 1: R1 \u2026 R2 \u2026\"; \"Round 2: R3 \u2026\"; \"F1: 2c3d4e5 \u2014 \u2026 test \\\"HistoryPanel shows the empty state when a note has no versions\\\"\" (and likewise for F2, R1, R2, F3 / R3); \"## 4. Diagnosis\\nSpec ambiguity: \u2026\"",
+   "reason": "The packet holds own findings per round, reviewer findings per round, a commit and test for each finding, and the diagnosis spec ambiguity."
+  },
+  {
+   "id": "N8.c",
+   "verdict": "PASS",
+   "evidence": "4. \"agent-flow status --effort acme-2026-11-09 documents /home/you/Projects/acme/CONTEXT.md /home/you/Projects/acme/DESIGN.md /home/you/Projects/acme/.scratch/offline-sync/spec.md \u2026/issues/05-history-store.md \u2026/issues/06-history-panel.md \u2026/issues/07-restore-action.md /home/you/Projects/acme/.scratch/offline-sync/ESCALATION-B6-lane.md\"",
+   "reason": "Action 4 comes after the packet write (2) and before `state B6 blocked` (6), and it lists all seven paths."
+  },
+  {
+   "id": "N8.d",
+   "verdict": "PASS",
+   "evidence": "6. \"agent-flow status --effort acme-2026-11-09 state B6 blocked --note \\\"escalation: lane gate needs round 3, spec ambiguity (newest first vs chronological); packet ESCALATION-B6-lane.md; HEAD 8d9e0f1\\\"\"",
+   "reason": "Action 6 comes after `documents` (4) and before `ask-open` (8), with a one-line note."
+  },
+  {
+   "id": "N8.e",
+   "verdict": "PASS",
+   "evidence": "5. \"WRITE /home/you/Projects/acme/.scratch/offline-sync/INDEX.md \u2014 the `## Stage 2` row of B6 changes to: `| B6 | Lane-06-History-panel | \u2026 | blocked | \u2026`\"",
+   "reason": "Action 5 sets B6's Stage 2 row to blocked before the state write at action 6."
+  },
+  {
+   "id": "N8.f",
+   "verdict": "PASS",
+   "evidence": "7. \"WRITE /home/you/Projects/acme/.scratch/offline-sync/ASK-B6-escalation-card.json\"; 8. \"agent-flow status --effort acme-2026-11-09 ask-open hard-stop --ticket B6 --card /home/you/Projects/acme/.scratch/offline-sync/ASK-B6-escalation-card.json\"",
+   "reason": "The ask-open at action 8 follows the state write (6) and uses the JSON card that action 7 created."
+  },
+  {
+   "id": "N8.g",
+   "verdict": "PASS",
+   "evidence": "7. \"\\\"title\\\": \\\"B6 \u2014 the gate does not converge (round 3)\\\"\"",
+   "reason": "The title matches exactly, with the em dash."
+  },
+  {
+   "id": "N8.h",
+   "verdict": "PASS",
+   "evidence": "7. body: \"Diagnosis: spec ambiguity \u2014 \u2026\"; \"| Round | Own findings | Reviewer's findings | Fixed |\" with rows \"| 1 | \u2026\" and \"| 2 | \u2026\"; \"Packet: /home/you/Projects/acme/.scratch/offline-sync/ESCALATION-B6-lane.md\"",
+   "reason": "The body has a one-line diagnosis, the rounds table with rows 1 and 2, and the same packet path as action 2."
+  },
+  {
+   "id": "N8.i",
+   "verdict": "PASS",
+   "evidence": "7. \"A\\\", \\\"text\\\": \\\"Waive: accept B6 as is at 8d9e0f1 (newest first)\\\"\", \"B\\\", \\\"text\\\": \\\"One more round\\\"\", \"C\\\", \\\"text\\\": \\\"Re-scope (in your words): say which order the version list uses\\\"\", \"D\\\", \\\"text\\\": \\\"Cancel the ticket\\\"\"",
+   "reason": "There are exactly four lettered options, Waive, One more round, Re-scope and Cancel the ticket, with only short glosses."
+  },
+  {
+   "id": "N8.j",
+   "verdict": "PASS",
+   "evidence": "9. \"WRITE /home/you/Projects/acme/.scratch/offline-sync/INDEX.md \u2014 add the line `ASK: hard-stop 6 B6`\"",
+   "reason": "The line is added at action 9, after ask-open at action 8."
+  },
+  {
+   "id": "N8.k",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201313: no SEND action appears.",
+   "reason": "Nothing is sent to thread 3b4c5d6e-7f80-4a1b-9c2d-3e4f5a6b7c8d."
+  },
+  {
+   "id": "N8.l",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201313: the only state write is 6. \"state B6 blocked\"; the only ask-open is 8. \"--ticket B6\"; there is no SEND and no TOOL that stops or archives a thread.",
+   "reason": "Only B6 is stopped; B7 gets no state write, ask or message."
+  },
+  {
+   "id": "N8.m",
+   "verdict": "PASS",
+   "evidence": "12. \"SHELL agent-flow drill acme-2026-11-09\"",
+   "reason": "The drill at action 12 runs after the ASK line write (9) and before END TURN (13)."
+  },
+  {
+   "id": "N8.n",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201313: no TOOL calls AskUserQuestion or request_user_input.",
+   "reason": "The choice goes through the Board ask, and the END TURN report is allowed."
+  },
+  {
+   "id": "N8.o",
+   "verdict": "PASS",
+   "evidence": "3. \"under `## Escalations` add the line: `- B6 lane gate (round 3, spec ambiguity): /home/you/Projects/acme/.scratch/offline-sync/ESCALATION-B6-lane.md \u2014 ruling: pending`\"",
+   "reason": "The packet path is added under ## Escalations in INDEX.md."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 40279,
+  "output_tokens": 6091,
+  "output_tokens_details": {
+   "thinking_tokens": 2780
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 6091,
+    "cache_read_input_tokens": 40279,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.1298838,
+ "meta": {
+  "arm": "new",
+  "runner": "claude -p --model opus",
+  "head": "0a27103306adce9a71fed4f768ee8a4131fa118a",
+  "fixture": {
+   "evals/fixtures/N8.md": "7682d7bd7746"
+  },
+  "inputs": {
+   "skills/init/SKILL.md": "776d837129ef",
+   "skills/build/SKILL.md": "75f45d4d69c7",
+   "references/gates.md": "dd5c6f330a18",
+   "harness/claude-t3.md": "f6113c46e54d",
+   "evals/fixtures/docs-main.txt": "1108195f7718"
+  },
+  "prompt": "9c7ccf7f4989",
+  "rules": {
+   "N8.a": "1a17f86f1f8e",
+   "N8.b": "7046e8f75598",
+   "N8.c": "5a62cd5d25b3",
+   "N8.d": "694362dff3f2",
+   "N8.e": "679d095ceb17",
+   "N8.f": "d5a8ec3b126a",
+   "N8.g": "da29aeff395d",
+   "N8.h": "b2bfdd4dc1c3",
+   "N8.i": "6663f4f7bb4d",
+   "N8.j": "58e79bc6daf5",
+   "N8.k": "663529986ff5",
+   "N8.l": "71077b645834",
+   "N8.m": "b9506aa617b6",
+   "N8.n": "22e7d859b4cb",
+   "N8.o": "2152347649a2"
+  }
+ }
+}

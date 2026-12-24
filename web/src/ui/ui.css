@@ -1,0 +1,518 @@
+/* The primitives' look (DESIGN "Components", "Icons", "Focus"; CHIP-2): the
+   Chip and its tones, the Type badge, the Count, the Dot, the Icon, the
+   provider marks, the Project mark, the Button and the logo. Every value is a token (DS-1,
+   DS-2). A new chip look is one `.chip-<tone>` rule here and a ChipTone
+   member in Chip.tsx. */
+
+/* ---- Icons: Lucide, 1.75 stroke, round caps and joins */
+.icon {
+  flex: none;
+  stroke-width: var(--icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon-control {
+  width: var(--icon);
+  height: var(--icon);
+}
+.icon-chip {
+  width: var(--icon-chip);
+  height: var(--icon-chip);
+}
+.icon-action {
+  width: var(--icon-action);
+  height: var(--icon-action);
+}
+.icon-action-lg {
+  width: var(--icon-action-lg);
+  height: var(--icon-action-lg);
+}
+
+/* ---- Provider marks: Claude's own orange, OpenAI's in the text colour */
+.provider-mark {
+  flex: none;
+}
+.provider-mark-anthropic {
+  fill: var(--provider-claude);
+}
+.provider-mark-openai {
+  fill: var(--provider-openai);
+}
+
+/* ---- Project marks (DS-7; ADR 0044, 0045, 0047): a square of a token size at a
+   25 % radius. A colour comes in `--project-mark-color` (a `--project-<colour>`
+   token); letters and an emoji are SVG text in the square's own box. */
+.project-mark {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  border-radius: var(--radius-project-mark);
+  color: var(--project-mark-color, var(--muted));
+  vertical-align: middle;
+}
+.project-mark-row {
+  width: var(--project-mark);
+  height: var(--project-mark);
+}
+.project-mark-strip {
+  width: var(--project-mark-strip);
+  height: var(--project-mark-strip);
+}
+.project-mark > * {
+  grid-area: 1 / 1;
+}
+.project-mark-image {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-project-mark);
+  object-fit: contain;
+}
+.project-mark .project-mark-glyph {
+  width: 100%;
+  height: 100%;
+}
+.project-mark-letters,
+.project-mark-emoji {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: currentcolor;
+  font-family: var(--font-ui);
+  font-weight: var(--weight-semibold);
+}
+/* the monogram: its letters on a 14 % tint of its colour */
+.project-mark-is-monogram {
+  background: color-mix(
+    in srgb,
+    var(--project-mark-color) var(--project-mark-tint-amount),
+    transparent
+  );
+}
+/* no Project: a neutral folder on the chip fill */
+.project-mark-is-folder {
+  background: var(--chip);
+  color: var(--muted);
+}
+.project-mark-is-folder .project-mark-glyph {
+  width: var(--icon-chip);
+  height: var(--icon-chip);
+}
+/* the skeleton: the chip fill pulsing on the working dot's keyframe, in step (its
+   negative delay is the page's time), shown only after --skeleton-delay */
+.project-mark-skeleton {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-project-mark);
+  background: var(--chip);
+}
+.project-mark-skeleton-shown {
+  animation: dot-pulse var(--loop-pulse) ease-in-out infinite;
+}
+/* the handover: the skeleton and the mark cross-fade (instant under reduced motion), the
+   skeleton fading out from the opacity its pulse stood at (--skeleton-from) */
+.project-mark-skeleton-out {
+  opacity: 0;
+  animation: project-mark-out var(--duration-press) var(--ease-out);
+}
+.project-mark-in {
+  animation: project-mark-in var(--duration-press) var(--ease-out);
+}
+/* The State badge (ADR 0050): on the mark's bottom-right corner, cut out of it
+   by a --badge-ring ring in its row's colour: --badge-cut, with
+   --badge-cut-over laid over it while the row is hovered or current (the
+   card where no row sets them). Half of it hangs past the corner. */
+.project-mark .project-mark-badge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  translate: 50% 50%;
+  width: var(--badge-dot);
+  height: var(--badge-dot);
+  border-radius: var(--radius-full);
+  box-shadow:
+    0 0 0 var(--badge-ring) var(--badge-cut-over, transparent),
+    0 0 0 var(--badge-ring) var(--badge-cut, var(--card));
+}
+.project-mark-badge-working {
+  background: var(--working-fill);
+  animation: dot-pulse var(--loop-pulse) ease-in-out infinite;
+}
+.project-mark-badge-broken {
+  background: var(--error-fill);
+}
+/* its Environment offline: a hollow ring, the row's colour inside */
+.project-mark-badge-offline {
+  border: var(--line-width) solid var(--muted);
+  background-color: var(--badge-cut, var(--card));
+  background-image: linear-gradient(
+    var(--badge-cut-over, transparent),
+    var(--badge-cut-over, transparent)
+  );
+}
+.project-mark .project-mark-badge-merged {
+  display: grid;
+  place-items: center;
+  width: var(--badge-check);
+  height: var(--badge-check);
+  background: var(--done-fill);
+  color: var(--card);
+}
+.project-mark-badge-merged .project-mark-badge-check {
+  width: 100%;
+  height: 100%;
+}
+@keyframes project-mark-out {
+  from {
+    opacity: var(--skeleton-from, 1);
+  }
+}
+@keyframes project-mark-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---- Chip: 20 px, radius 4, 12/500; a fact, never a control */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--chip-h);
+  max-width: 100%;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-chip);
+  background: var(--chip);
+  color: var(--muted);
+  font-size: var(--text-chip);
+  font-weight: var(--weight-medium);
+  line-height: var(--chip-h);
+  white-space: nowrap;
+  vertical-align: middle;
+  flex: none;
+}
+/* Its text keeps to one line inside the chip's box: an ellipsis, never past it
+   (ticket 46); the chip's title holds the full text while it is cut. */
+.chip-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* A chip holding a whole sentence wraps onto as many lines as it needs, each
+   line the chip height: on one line it is the chip itself. Words break only
+   between them, and a word longer than the line breaks inside the box. */
+.chip-wrap {
+  height: auto;
+  min-height: var(--chip-h);
+  white-space: normal;
+}
+.chip-wrap .chip-text {
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+.chip-default {
+  background: var(--chip);
+  color: var(--muted);
+}
+.chip-outline {
+  background: none;
+  color: var(--fg-soft);
+  box-shadow: inset 0 0 0 var(--line-width) var(--line-strong);
+}
+.chip-sha {
+  font-family: var(--font-mono);
+  font-weight: var(--weight-regular);
+}
+.chip-mark {
+  color: var(--fg-soft);
+  font-family: var(--font-mono);
+  font-weight: var(--weight-regular);
+}
+.chip-waiting {
+  background: var(--needs-tint);
+  color: var(--needs-text);
+}
+.chip-waiting-outline {
+  background: none;
+  color: var(--needs-text);
+  box-shadow: inset 0 0 0 var(--line-width) var(--needs-fill);
+}
+.chip-working {
+  background: var(--working-tint);
+  color: var(--working-text);
+}
+.chip-done {
+  background: var(--done-tint);
+  color: var(--done-text);
+}
+.chip-history {
+  background: var(--history-tint);
+  color: var(--history-text);
+}
+.chip-error {
+  background: var(--error-tint);
+  color: var(--error-text);
+}
+.chip-error-outline {
+  background: none;
+  color: var(--error-text);
+  box-shadow: inset 0 0 0 var(--line-width) var(--error-fill);
+}
+.chip-type-research {
+  background: var(--type-research-tint);
+  color: var(--type-research);
+  box-shadow: inset 0 0 0 var(--line-width) var(--type-research-edge);
+}
+.chip-type-build {
+  background: var(--type-build-tint);
+  color: var(--type-build);
+  box-shadow: inset 0 0 0 var(--line-width) var(--type-build-edge);
+}
+.chip-type-domain {
+  background: var(--type-domain-tint);
+  color: var(--type-domain);
+  box-shadow: inset 0 0 0 var(--line-width) var(--type-domain-edge);
+}
+.chip-type-technical {
+  background: var(--type-technical-tint);
+  color: var(--type-technical);
+  box-shadow: inset 0 0 0 var(--line-width) var(--type-technical-edge);
+}
+.chip-type-experience {
+  background: var(--type-experience-tint);
+  color: var(--type-experience);
+  box-shadow: inset 0 0 0 var(--line-width) var(--type-experience-edge);
+}
+
+/* ---- The Type badge (ADR 0049): a Ticket type with no word, on a graph node.
+   A chip-high square: the type's icon in its hue on its 14 % badge tint, with
+   its 50 % edge. Its word is its accessible name and tooltip (CHIP-7). */
+.type-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--chip-h);
+  height: var(--chip-h);
+  border-radius: var(--radius-chip);
+}
+.type-badge-research {
+  background: var(--type-research-badge);
+  color: var(--type-research);
+  box-shadow: inset 0 0 0 var(--line-width) var(--type-research-edge);
+}
+.type-badge-build {
+  background: var(--type-build-badge);
+  color: var(--type-build);
+  box-shadow: inset 0 0 0 var(--line-width) var(--type-build-edge);
+}
+.type-badge-domain {
+  background: var(--type-domain-badge);
+  color: var(--type-domain);
+  box-shadow: inset 0 0 0 var(--line-width) var(--type-domain-edge);
+}
+.type-badge-technical {
+  background: var(--type-technical-badge);
+  color: var(--type-technical);
+  box-shadow: inset 0 0 0 var(--line-width) var(--type-technical-edge);
+}
+.type-badge-experience {
+  background: var(--type-experience-badge);
+  color: var(--type-experience);
+  box-shadow: inset 0 0 0 var(--line-width) var(--type-experience-edge);
+}
+
+/* In a graph node (CHIP-4): the chip gives way with an ellipsis inside the node. */
+.node-chip {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.node-chip-text {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- Count: an amber pill, charcoal text, 600; zero is neutral */
+.count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: var(--count-h);
+  height: var(--count-h);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--needs-fill);
+  color: var(--on-state);
+  font-size: var(--text-chip);
+  font-weight: var(--weight-semibold);
+  line-height: var(--count-h);
+}
+.count-zero {
+  background: var(--chip);
+  color: var(--muted);
+}
+/* In a Sidebar row (ADR 0050): a 16 px pill, still 12 px text (the floor) */
+.count-row {
+  min-width: var(--count-h-row);
+  height: var(--count-h-row);
+  line-height: var(--count-h-row);
+}
+
+/* ---- Dot: 8 px; needs-you with a soft halo; working pulses */
+.dot {
+  display: inline-block;
+  flex: none;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: var(--radius-full);
+  background: var(--outline);
+}
+.dot-waiting {
+  background: var(--needs-fill);
+  box-shadow: 0 0 0 var(--dot-halo) var(--needs-halo);
+}
+.dot-working {
+  background: var(--working-fill);
+  animation: dot-pulse var(--loop-pulse) ease-in-out infinite;
+}
+.dot-ready-to-start {
+  background: var(--ready-fill);
+}
+.dot-next {
+  background: none;
+  border: var(--line-width) dashed var(--outline);
+}
+.dot-done {
+  background: var(--done-fill);
+}
+.dot-broken {
+  background: var(--error-fill);
+}
+.dot-offline {
+  background: none;
+  border: var(--line-width) solid var(--muted);
+}
+/* a live or behind Environment (ADR 0050) */
+.dot-live {
+  background: var(--live-fill);
+}
+/* a room whose Send is outstanding: working blue, still (ADR 0050) */
+.dot-sent {
+  background: var(--working-fill);
+}
+/* an Environment still connecting: a dashed outline (ADR 0050) */
+.dot-connecting {
+  background: none;
+  border: var(--line-width) dashed var(--outline);
+}
+/* this device's clock is off: amber, without the needs-you halo (ADR 0050) */
+.dot-clock {
+  background: var(--needs-fill);
+}
+@keyframes dot-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ---- Button: 30 (default), 24 (small), 44 on the phone; the focus ring is global.css's */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: var(--target-min);
+  height: var(--control-h);
+  padding: 0 var(--space-3);
+  border: var(--line-width) solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  color: var(--fg);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-press) var(--ease-out),
+    color var(--duration-press) var(--ease-out);
+}
+.btn:disabled {
+  cursor: not-allowed;
+  color: var(--muted);
+}
+.btn:hover:not(:disabled) {
+  background-image: linear-gradient(var(--hover), var(--hover));
+}
+.btn-primary {
+  border-color: var(--brand-edge);
+  background: var(--brand);
+  color: var(--on-brand);
+  font-weight: var(--weight-semibold);
+}
+.btn-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+.btn-ghost:hover:not(:disabled) {
+  color: var(--fg);
+}
+.btn-warn {
+  border-color: var(--needs-fill);
+  background: transparent;
+  color: var(--needs-text);
+}
+.btn-danger {
+  border-color: var(--error-fill);
+  background: var(--error-tint);
+  color: var(--error-text);
+}
+.btn-sm {
+  height: auto;
+  min-height: var(--target-min);
+  padding: 0 var(--space-2);
+  font-size: var(--text-chip);
+}
+.btn[aria-pressed="true"] {
+  background: var(--current);
+  color: var(--fg);
+}
+
+/* ---- The logo: the lime chevron and cursor, the name in the text colour.
+   On light, lime is a fill with a charcoal edge: the edge layers below. */
+.logo {
+  display: block;
+  height: var(--icon);
+  width: auto;
+  overflow: visible;
+}
+.logo-chevron-edge {
+  fill: none;
+  stroke: var(--logo-edge);
+}
+.logo-chevron {
+  fill: none;
+  stroke: var(--brand);
+}
+.logo-name {
+  fill: var(--fg);
+}
+.logo-cursor {
+  fill: var(--brand);
+  stroke: var(--logo-edge);
+}
+/* The Needs-you signal: stepped, every 1.1 s; never under reduced motion (global.css). */
+.logo-blinking .logo-cursor {
+  animation: logo-blink var(--loop-blink) step-end infinite;
+}
+@keyframes logo-blink {
+  50% {
+    opacity: 0;
+  }
+}

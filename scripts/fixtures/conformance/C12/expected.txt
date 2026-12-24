@@ -1,0 +1,7 @@
+DS-8 web/src/api/blobs.ts: return URL.createObjectURL(bytes);
+DS-8 web/src/markdown/Pick.tsx: export { lucideByName } from "../ui/lucideByName";
+DS-8 web/src/ui/Sidebar.tsx: import { lucideByName } from "./lucideByName";
+DS-8 web/src/views/home/Card.tsx: return <p><img src={url} alt="" /></p>;
+DS-8 web/src/views/home/Card.tsx: const lazyIcon = () => import("../../ui/lucideByName");
+DS-8 web/src/views/home/Home.tsx: import { lucideByName } from "../../ui/lucideByName.ts";
+DS-8 web/src/views/home/Home.tsx: return <img src={url} alt="" />;

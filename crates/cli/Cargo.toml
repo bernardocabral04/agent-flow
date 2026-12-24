@@ -1,0 +1,51 @@
+[package]
+name = "agent-flow-cli"
+description = "The agent-flow binary: every verb, and the daemon."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "agent-flow"
+path = "src/main.rs"
+
+[[test]]
+name = "seam1"
+path = "tests/seam1/main.rs"
+
+[dependencies]
+agent-flow-schema.workspace = true
+agent-flow-compiler.workspace = true
+agent-flow-store.workspace = true
+agent-flow-daemon.workspace = true
+agent-flow-exec.workspace = true
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+schemars.workspace = true
+strum.workspace = true
+jiff.workspace = true
+
+[dev-dependencies]
+assert_cmd.workspace = true
+tempfile.workspace = true
+tungstenite.workspace = true
+ureq.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+p256.workspace = true
+sha2.workspace = true
+base64.workspace = true
+getrandom.workspace = true
+web-push-native.workspace = true
+jiff.workspace = true
+uuid = { workspace = true, features = ["v4"] }
+nix.workspace = true
+agent-flow-t3.workspace = true
+tokio.workspace = true

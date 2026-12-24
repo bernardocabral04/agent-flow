@@ -1,0 +1,6 @@
+# Fixture: only [workspace.package]'s version is read by the Release.
+[workspace]
+members = []
+
+[workspace.package]
+version = "0.1.0"

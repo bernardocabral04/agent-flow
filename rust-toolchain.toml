@@ -1,0 +1,6 @@
+# The toolchain the workspace is built and checked with (CI and the Release
+# take it from here through rustup). The sweep runs rustfmt and clippy (RS-3).
+[toolchain]
+channel = "1.100.0"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

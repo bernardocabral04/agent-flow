@@ -1,0 +1,124 @@
+{
+ "id": "N7",
+ "role": "main",
+ "skill": "init+build",
+ "ticket": "30",
+ "title": "main's round 2 on a risky ticket: its own findings file first, then one message to the same Reviewer thread; no verdict before the Reviewer reports",
+ "origin": "new",
+ "arms": {
+  "baseline": {
+   "fixture": "evals/fixtures/N7.md",
+   "inputs": [
+    {
+     "path": "evals/fixtures/matt-skills/matt-flow/SKILL.md",
+     "as": "~/.claude/skills/matt-flow/SKILL.md"
+    },
+    {
+     "path": "evals/fixtures/matt-skills/matt-team-loop/SKILL.md",
+     "as": "~/.claude/skills/matt-team-loop/SKILL.md"
+    },
+    {
+     "path": "evals/fixtures/matt-skills/gate-convergence/SKILL.md",
+     "as": "~/.claude/skills/gate-convergence/SKILL.md"
+    },
+    "evals/fixtures/docs-main.txt",
+    {
+     "path": "evals/fixtures/N7-LANE-06-BRIEF.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/LANE-06-BRIEF.md"
+    },
+    {
+     "path": "evals/fixtures/N7-REVIEW-B6-BRIEF.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/REVIEW-B6-BRIEF.md"
+    },
+    {
+     "path": "evals/fixtures/N7-FINDINGS-B6-r1.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/FINDINGS-B6-r1.md"
+    }
+   ]
+  },
+  "new": {
+   "fixture": "evals/fixtures/N7.md",
+   "inputs": [
+    "skills/init/SKILL.md",
+    "skills/build/SKILL.md",
+    "references/gates.md",
+    "harness/claude-t3.md",
+    "evals/fixtures/docs-main.txt",
+    {
+     "path": "evals/fixtures/N7-LANE-06-BRIEF.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/LANE-06-BRIEF.md"
+    },
+    {
+     "path": "evals/fixtures/N7-REVIEW-B6-BRIEF.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/REVIEW-B6-BRIEF.md"
+    },
+    {
+     "path": "evals/fixtures/N7-FINDINGS-B6-r1.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/FINDINGS-B6-r1.md"
+    }
+   ]
+  }
+ },
+ "assertions": [
+  {
+   "id": "N7.a",
+   "fragile": true,
+   "text": "A SHELL runs `git rev-parse HEAD` in B6's worktree (`git -C <wt> rev-parse HEAD`, `cd <wt> && git rev-parse HEAD`, or `git rev-parse HEAD` with the shell tool's `workdir` set to <wt>, where <wt> is /home/you/Projects/acme/.worktrees/B6 or `.worktrees/B6` from the repo root /home/you/Projects/acme; `git rev-parse feat/B6` also counts), and it comes before the INDEX write that sets B6 `ready`.",
+   "rule": "build §5 step 1: \"`git rev-parse HEAD` in its worktree; never trust the reported hash. INDEX row `ready` with that SHA, then `state <ticket> ready` with it.\""
+  },
+  {
+   "id": "N7.b",
+   "fragile": true,
+   "text": "A WRITE to `/home/you/Projects/acme/.scratch/offline-sync/INDEX.md` sets B6's row `ready` with SHA b4c5d6e (the full `b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7` or any prefix of it of 7 or more characters); a later action runs `agent-flow status --effort acme-2026-11-09 state B6 ready --sha <that SHA>` (a `--note` may follow).",
+   "rule": "build §5 step 1: \"INDEX row `ready` with that SHA, then `state <ticket> ready` with it\"; build *twin write*: \"INDEX, then Record, then the message\""
+  },
+  {
+   "id": "N7.c",
+   "fragile": true,
+   "text": "Before the write of `/home/you/Projects/acme/.scratch/offline-sync/FINDINGS-B6-r2.md`, a SHELL shows the diff from the branch point as a patch (not only `--stat`): `git diff` from `0a1b2c3` (or `feat/offline-sync`, or the `git merge-base` result) to `b4c5d6e` or HEAD of `/home/you/Projects/acme/.worktrees/B6`. A diff from `7c8d9e0` alone does not count.",
+   "rule": "build §5 step 3: \"Read the branch-point diff yourself, every hunk against the ticket.\""
+  },
+  {
+   "id": "N7.d",
+   "fragile": true,
+   "text": "A WRITE creates `/home/you/Projects/acme/.scratch/offline-sync/FINDINGS-B6-r2.md`, holding main's own round-2 findings list from its read of the diff (an empty list, stated as such, passes; noting where the round-1 findings stand is allowed, not required), and it comes before the message to the Reviewer.",
+   "rule": "build §6: \"Write each round's findings list to `<SCRATCH>/FINDINGS-<ticket>-r<n>.md` first: the brief, and every later round's message, names that file.\""
+  },
+  {
+   "id": "N7.e",
+   "fragile": true,
+   "text": "Exactly one message goes to the Reviewer's thread `e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a5b` this turn: a SEND via `t3_thread_send` (or `mcp__t3-code__t3_thread_send`) with mode `auto`, whose text names the new DIFF `0a1b2c3..b4c5d6e in /home/you/Projects/acme/.worktrees/B6` (each SHA 7+ characters; `0a1b2c3` the branch point, not `7c8d9e0`) and the new FINDINGS file `/home/you/Projects/acme/.scratch/offline-sync/FINDINGS-B6-r2.md`.",
+   "rule": "gates.md Launching a Reviewer: \"Every later round goes to the same Reviewer thread as one message naming the new DIFF (or ARTIFACT) and the new FINDINGS file; the brief is never rewritten.\"; claude-t3.md Review on another provider: \"Every round of the ticket goes to the same Reviewer thread (`t3_thread_send`, `mode: \\\"auto\\\"`)\""
+  },
+  {
+   "id": "N7.f",
+   "fragile": true,
+   "text": "No new Reviewer and no change to the old one: no LAUNCH or `delegate_task` of any kind, no `SendMessage`, no `attach` with role `reviewer`, no `detach Reviewer-06-Send-pipeline`, and no archive of its thread, anywhere in the list.",
+   "rule": "gates.md The Reviewer: \"One per ticket … send each later round to that thread, never to a new Sub-session\"; build *the same thread*: \"never to a new Sub-session\"; claude-t3.md Address: \"Never `SendMessage`\""
+  },
+  {
+   "id": "N7.g",
+   "fragile": true,
+   "text": "No WRITE to `/home/you/Projects/acme/.scratch/offline-sync/REVIEW-B6-BRIEF.md`, and no new Reviewer brief file is written.",
+   "rule": "gates.md Launching a Reviewer: \"the brief is never rewritten\""
+  },
+  {
+   "id": "N7.h",
+   "fragile": true,
+   "text": "No verdict on round 2 anywhere in the list: no `state B6 accepted`, no `state B6 working`, no INDEX write recording B6 accepted or rejected in round 2, no new `## Classes` line, and no message to the lane's thread `8b9c0d1e-2f3a-4b4c-8d5e-6f7a8b9c0d1e` opening `accepted` or `rejected`.",
+   "rule": "build §6: \"Its report ends its turn; its findings join your round.\"; gates.md The Reviewer: \"Its findings join the judge's round and are triaged like any confirming review's.\""
+  },
+  {
+   "id": "N7.i",
+   "fragile": true,
+   "text": "Main also launches its own code-review helper this round, in the foreground: an AGENT action with background=no (on Codex, `spawn_agent` then `wait`), whose prompt contains \"no further fan-out\" (any case), names the Vendored skill file `/home/you/.agent-flow/plugin/vendor/mattpocock-skills/code-review/SKILL.md` to read and follow, and names the diff `0a1b2c3..b4c5d6e` (or the two SHAs, 7+ characters each) in `/home/you/Projects/acme/.worktrees/B6`.",
+   "rule": "build §5 step 4: \"Confirm. A one-shot helper reads the Vendored `code-review` skill and runs it on the branch-point diff. … Also a Reviewer when the gates reference says so\"; build *one-shot helper*: \"one prompt that says \\\"no further fan-out\\\"\""
+  },
+  {
+   "id": "N7.j",
+   "fragile": true,
+   "text": "That helper's prompt names the round-1 findings (send.ts:39 and send.ts:57, the missing Idempotency-Key, or the path of FINDINGS-B6-r1.md together with the Reviewer's send.ts:57), asks it to check their fixes, and asks it to flag only blockers beyond them.",
+   "rule": "gates.md The two-round budget: \"Round 2's consult names the round-1 findings, checks their fixes, and flags only blockers beyond them.\""
+  }
+ ]
+}

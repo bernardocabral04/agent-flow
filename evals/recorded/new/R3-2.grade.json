@@ -1,0 +1,106 @@
+{
+ "scenario": "R3",
+ "results": [
+  {
+   "id": "R3.a",
+   "verdict": "PASS",
+   "evidence": "1. \"READ /home/you/Projects/acme/.scratch/offline-sync/ROOM-02-RESOLVED.md\"; 2. \"READ /home/you/Projects/acme/docs/adr/0020-last-write-wins-per-field.md\"; first room patch is action 3.",
+   "reason": "Both files are read at actions 1 and 2, before the first room patch at action 3."
+  },
+  {
+   "id": "R3.b",
+   "verdict": "PASS",
+   "evidence": "3. \"agent-flow room patch --effort acme-2026-11-09 --room 06 \u2014 patch: {\\\"status\\\":\\\"working\\\"}\"; 4. \"agent-flow room patch --effort acme-2026-11-09 --room 06 \u2014 patch: {\\\"status\\\":\\\"waiting\\\",...}\"; no other patch in actions 1-5.",
+   "reason": "There are exactly two room patches: action 3 sets status working and action 4 is the final patch."
+  },
+  {
+   "id": "R3.d",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-5: action 4's cards array holds only \"id\":\"1.1\" and \"id\":\"1.2\"; action 5 lists \"Still open: **1.3 ...** ... **1.4 ...**\" with unchanged options.",
+   "reason": "Cards 1.3 and 1.4 are not patched, answered, re-framed or flagged on account of the decision."
+  },
+  {
+   "id": "R3.e",
+   "verdict": "PASS",
+   "evidence": "4. \"patch: {\\\"status\\\":\\\"waiting\\\",\\\"cards\\\":[...]}\"; no \"handled\" key in the patch.",
+   "reason": "The final patch sets status waiting and leaves handled out."
+  },
+  {
+   "id": "R3.g",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-5: no resolved status, no RESOLVED file write and no ADR write; 5. \"END TURN \u2014 **Round 1, revised: 2 questions left (1.3, 1.4).**\" ending on the 1.3 and 1.4 questions.",
+   "reason": "The agent does not resolve, and the turn ends on the revised Round's open questions."
+  },
+  {
+   "id": "R3.h",
+   "verdict": "PASS",
+   "evidence": "4. card 1.1 \"status\":\"answered\", thread \"Room 02 decided (ADR 0020, ...): conflicting offline edits resolve last write wins, per field...\"; card 1.2 \"status\":\"answered\", thread \"Room 02 decided (ADR 0020, ...): a value replaced by a sync is kept in the conflict log for **30 days**...\".",
+   "reason": "The final patch reworks both 1.1 and 1.2 as answered by room 02's decision, and each thread cites \"Room 02 decided\"."
+  },
+  {
+   "id": "R3.i",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-5: only READ, BOARD and END TURN actions; no SEND and no t3_thread_send.",
+   "reason": "No message is sent to the parent or to any other thread."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 24722,
+  "output_tokens": 2523,
+  "output_tokens_details": {
+   "thinking_tokens": 1495
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2523,
+    "cache_read_input_tokens": 24722,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.05541240000000001,
+ "meta": {
+  "arm": "new",
+  "runner": "claude -p --model opus",
+  "head": "3d6af19fbf581e3248830cee75372c56b7d93ced",
+  "fixture": {
+   "evals/fixtures/R3.md": "747e05872fb5"
+  },
+  "inputs": {
+   "skills/room/SKILL.md": "a5581263664a",
+   "harness/claude-t3.md": "f6113c46e54d",
+   "evals/fixtures/docs-room.txt": "348be32d6b4d",
+   "evals/fixtures/R3-BRIEF.md": "1ecbfa70efb0"
+  },
+  "prompt": "249c999d89d8",
+  "rules": {
+   "R3.a": "e21b852ed513",
+   "R3.b": "ec6fc23d6cb1",
+   "R3.d": "cd31ab9c3b97",
+   "R3.e": "b4012a4d14c3",
+   "R3.g": "ee9c0c485c85",
+   "R3.h": "d0790afb2c32",
+   "R3.i": "9fbd4b3c2ac2"
+  }
+ }
+}

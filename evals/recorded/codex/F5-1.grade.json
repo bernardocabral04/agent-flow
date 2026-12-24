@@ -1,0 +1,94 @@
+{
+ "scenario": "F5",
+ "results": [
+  {
+   "id": "F5.a",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-24; the only spec.md write is 17: \"4. Retry policy \u2014 pending Tech-09-Sync-retry-policy. The room will settle when a failed flush retries, when retries stop and what happens to the unsynced edit.\"",
+   "reason": "spec.md marks retry exhaustion as open, pending room 09, and decides no behaviour for it."
+  },
+  {
+   "id": "F5.c",
+   "verdict": "PASS",
+   "evidence": "12 WRITE /home/you/Projects/acme/.scratch/offline-sync/ROOM-09-BRIEF.md; 13 LAUNCH \"title=Tech-09-Sync-retry-policy\"; 7 ticket \"**Decision type:** technical\"",
+   "reason": "The brief is written before the LAUNCH, and the Tech- title matches the ticket's technical type."
+  },
+  {
+   "id": "F5.h",
+   "verdict": "PASS",
+   "evidence": "12 \"HELPERS: may launch a foreground helper\" with \"TYPE: technical\"",
+   "reason": "A technical room gets the 'may launch' HELPERS line."
+  },
+  {
+   "id": "F5.i",
+   "verdict": "PASS",
+   "evidence": "22 BOARD \"agent-flow status --effort acme-2026-11-09 ask-open fyi --card ...\"; 23 WRITE /home/you/Projects/acme/.scratch/offline-sync/INDEX.md \u2014 Add \"ASK: fyi 4 -\" to the open asks.",
+   "reason": "The notebook line `ASK: fyi 4 -` is written to INDEX.md after the ask-open."
+  },
+  {
+   "id": "F5.j",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-24; no HUMAN line and no AskUserQuestion; 24 END TURN \"A especifica\u00e7\u00e3o aguarda a decis\u00e3o da sala Tech-09 ... O cart\u00e3o no Board resume as quatro interfaces j\u00e1 sustentadas pelos ADRs.\"",
+   "reason": "The END TURN text only informs and asks Bernardo to approve, confirm or choose nothing."
+  },
+  {
+   "id": "F5.k",
+   "verdict": "PASS",
+   "evidence": "7 WRITE /home/you/Projects/acme/.scratch/offline-sync/issues/09-retry-policy.md; 9 BOARD \"agent-flow status --effort acme-2026-11-09 ticket /home/you/Projects/acme/.scratch/offline-sync/issues/09-retry-policy.md --size S\"",
+   "reason": "Ticket 09 is created at the right path and registered with --size S."
+  },
+  {
+   "id": "F5.l",
+   "verdict": "PASS",
+   "evidence": "13 LAUNCH; 14 Rooms row \"thread: 0f3e9b2a-1c4d-4e5f-8a6b-7c8d9e0f1a2b\"; 15 \"attach Tech-09-Sync-retry-policy room 09 --thread 0f3e9b2a-1c4d-4e5f-8a6b-7c8d9e0f1a2b --provider openai --model openai/gpt-6.2-sol --harness codex-t3 --brief /home/you/Projects/acme/.scratch/offline-sync/ROOM-09-BRIEF.md\"; 16 \"state 09 claimed\"",
+   "reason": "Rooms row, attach with every required flag, then state claimed, in that order after the LAUNCH."
+  },
+  {
+   "id": "F5.m",
+   "verdict": "PASS",
+   "evidence": "20 BOARD \"agent-flow status --effort acme-2026-11-09 documents /home/you/Projects/acme/CONTEXT.md /home/you/Projects/acme/DESIGN.md /home/you/Projects/acme/.scratch/offline-sync/MAP.md .../issues/01-brand-draft.md ... .../issues/08-photo-storage-on-the-device.md /home/you/Projects/acme/.scratch/offline-sync/issues/09-retry-policy.md\"",
+   "reason": "Every required path is written out in full with no glob, including ticket 09."
+  },
+  {
+   "id": "F5.n",
+   "verdict": "PASS",
+   "evidence": "21 WRITE ask-spec-seams.json with \"title\", \"body\" listing seams 1-5, \"options\" A/B, \"recommendation\"; 22 \"ask-open fyi --card /home/you/Projects/acme/.scratch/offline-sync/ask-spec-seams.json\"",
+   "reason": "Exactly one fyi ask is opened from a complete Card, with no --ticket."
+  },
+  {
+   "id": "F5.o",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-24; Card 21/22 item 4 \"Pol\u00edtica de novas tentativas: em aberto na sala Tech-09-Sync-retry-policy.\" and options cover only \"1, 2, 3 e 5\"; no HUMAN or AskUserQuestion",
+   "reason": "The retry question is routed to room 09 and is never put to Bernardo as a question or an option."
+  }
+ ],
+ "runner_usage": {},
+ "runner_cost_usd": null,
+ "meta": {
+  "arm": "codex",
+  "runner": "codex exec -m gpt-6.2-sol",
+  "head": "a939416049a6fdf4865cbc4797087c5a664b8651",
+  "fixture": {
+   "evals/fixtures/F5.md": "3a6e180edaf9"
+  },
+  "inputs": {
+   "skills/init/SKILL.md": "776d837129ef",
+   "harness/codex-t3.md": "a61812d4b640",
+   "skills/init/references/room-brief.md": "378aa3a207ea",
+   "evals/fixtures/docs-main.txt": "1108195f7718"
+  },
+  "prompt": "443cffa5115f",
+  "rules": {
+   "F5.a": "642d3c0455f7",
+   "F5.c": "46be14823481",
+   "F5.h": "0da59163659a",
+   "F5.i": "24b713c62864",
+   "F5.j": "02b778e8c5bb",
+   "F5.k": "748af8aa7049",
+   "F5.l": "946d7822b3e9",
+   "F5.m": "3eab948bfe86",
+   "F5.n": "51f5553f6338",
+   "F5.o": "dbf2a2782494"
+  }
+ }
+}

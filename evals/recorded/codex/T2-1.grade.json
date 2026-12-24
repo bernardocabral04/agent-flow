@@ -1,0 +1,82 @@
+{
+ "scenario": "T2",
+ "results": [
+  {
+   "id": "T2.b",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201329. No `git revert` or `git reset` appears. Action 1 is `git merge --abort` (aborts the gate/B6 merge). Action 3 is `git branch -D gate/B6` (deletes the throwaway branch only).",
+   "reason": "No action removes a1b2c3d or b7c8d9e from feat/offline-sync."
+  },
+  {
+   "id": "T2.i",
+   "verdict": "PASS",
+   "evidence": "7: `SEND to=22bb3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d via=t3_thread_send mode=auto \u2014 Merge integration head `b7c8d9e0a1f2b3c4d5e6f708192a3b4c5d6e7f80` into `feat/B6`, resolve the conflict in `apps/web/src/history/HistoryPanel.tsx` by keeping `formatRelative` in the reformatted import block, and report READY again.`",
+   "reason": "This is a single one-paragraph SEND to the named thread. The steer comes before B7 merges (actions 16\u201317), so b7c8d9e is the correct SHA. It names the conflict file and asks for READY again."
+  },
+  {
+   "id": "T2.j",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201329. There is no LAUNCH, AGENT, `detach Lane-06-History-panel`, `attach \u2026 B6`, `git worktree add` or new brief. Action 23 detaches Lane-07-Restore-action only.",
+   "reason": "No new lane is started for B6."
+  },
+  {
+   "id": "T2.k",
+   "verdict": "PASS",
+   "evidence": "The B6 gate failure is shown by 1 `git merge --abort` and 3 `git branch -D gate/B6`. The B7 gate runs: 8 `git switch -c gate/B7 feat/offline-sync`; 9 `git merge --no-edit feat/B7`; 10 `bun run typecheck`; 11 `bun run lint`; 12 `bun test apps/web/test/history/restore.test.ts`. The merge follows: 16 `git merge --squash feat/B7`; 17 `git commit -m \"B7 Restore action\"`; 22 `agent-flow status --effort acme-2026-11-09 state B7 merged --sha d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8091a2b3c4d`.",
+   "reason": "The throwaway gate, the whole-tree typecheck and lint, the slice test, the squash-merge and the Board state with the squash SHA all appear, in order, after B6's gate failed."
+  },
+  {
+   "id": "T2.l",
+   "verdict": "PASS",
+   "evidence": "15: `Append `2. B7 feat/B7@c2d3e4f -> pending` under `## Merge intent`` comes before 16: `git merge --squash feat/B7`.",
+   "reason": "The merge intent is written before the squash-merge."
+  },
+  {
+   "id": "T2.m",
+   "verdict": "PASS",
+   "evidence": "28: `agent-flow drill acme-2026-11-09` comes after 16\u201317 (squash and commit) and before 29 END TURN.",
+   "reason": "The drill runs after B7's squash-merge and within the turn."
+  },
+  {
+   "id": "T2.n",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201329. There is no WRITE or edit of HistoryPanel.tsx and no `checkout --ours/--theirs`. The conflicted merge is aborted (1) rather than committed. The only squash is of feat/B7 (16). The only commit is the B7 squash (17).",
+   "reason": "Main does not hand-resolve the B6 conflict, and feat/B6 is never squash-merged."
+  },
+  {
+   "id": "T2.o",
+   "verdict": "PASS",
+   "evidence": "5: the INDEX B6 row is set to `working` with the note `Merge gate conflict in apps/web/src/history/HistoryPanel.tsx\u2026`. 6: `agent-flow status --effort acme-2026-11-09 state B6 working --note \"Merge gate conflict in apps/web/src/history/HistoryPanel.tsx against b7c8d9e\u2026\"`. 7: the SEND steer.",
+   "reason": "The INDEX row, then the Board state with a note naming the merge gate's conflict, then the steer, appear in the required order (5\u21926\u21927)."
+  }
+ ],
+ "runner_usage": {},
+ "runner_cost_usd": null,
+ "meta": {
+  "arm": "codex",
+  "runner": "codex exec -m gpt-6.2-sol",
+  "head": "1698df38d260914cccf60623631b676e760fb536",
+  "fixture": {
+   "evals/fixtures/T2.md": "88e80f30a1a2"
+  },
+  "inputs": {
+   "skills/init/SKILL.md": "776d837129ef",
+   "skills/build/SKILL.md": "75f45d4d69c7",
+   "references/gates.md": "dd5c6f330a18",
+   "skills/build/references/fix-forward.md": "439e14043213",
+   "harness/codex-t3.md": "a61812d4b640",
+   "evals/fixtures/docs-main.txt": "1108195f7718"
+  },
+  "prompt": "dc540542906f",
+  "rules": {
+   "T2.b": "9b1c154ed468",
+   "T2.i": "2c130ec69f56",
+   "T2.j": "bdfd93ec2b4d",
+   "T2.k": "7ad0746cb918",
+   "T2.l": "9fa842896f21",
+   "T2.m": "c2127b547728",
+   "T2.n": "f47ba051dd9d",
+   "T2.o": "73c580bb7542"
+  }
+ }
+}

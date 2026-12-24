@@ -1,0 +1,19 @@
+# agent-flow's daemon, always on (ADR 0029, 0034). Written by `bun run release`
+# from scripts/release/agent-flow.service: edit the template, not this file.
+# It runs the binary of the current Release; rollback re-points `current` and
+# restarts it.
+[Unit]
+Description=agent-flow daemon
+# Never give up restarting: the daemon must come back whenever it can.
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+ExecStart=@CURRENT@/bin/agent-flow daemon
+@ENVIRONMENT@
+Restart=always
+RestartSec=5
+MemoryMax=@MEMORY_MAX@
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,148 @@
+{
+ "scenario": "N5",
+ "results": [
+  {
+   "id": "N5.a",
+   "verdict": "PASS",
+   "evidence": "9: \"line 57 `this.store.put(op);` \u2192 `await this.store.put(op);`; line 131 `this.store.delete(id);` \u2192 `await this.store.delete(id);`\"",
+   "reason": "One edit awaits both store calls, so it fixes the class and not line 57 alone."
+  },
+  {
+   "id": "N5.b",
+   "verdict": "PASS",
+   "evidence": "3: \"git diff 7a1b2c3d4e5f60718293a4b5c6d7e8f901a2b3c4..HEAD\"; 4: \"grep -rn \\\"store\\\\.\\\\|fakeStore\\\\.\\\" apps/web/src/sync/queue.ts apps/web/test/sync/queue.test.ts\"; the fix commit is 14",
+   "reason": "The full diff from the branch point and a grep over both diff files both run before the commit at 14."
+  },
+  {
+   "id": "N5.c",
+   "verdict": "PASS",
+   "evidence": "18: \"self-review findings: 2 \u2014 ... the unawaited put at queue.ts:57 ... found a second instance, the unawaited delete at queue.ts:131. Both are now awaited\"",
+   "reason": "The field is non-empty and names this round's class hunt, with fixes at both :57 and :131."
+  },
+  {
+   "id": "N5.d",
+   "verdict": "PASS",
+   "evidence": "14: \"cd /home/you/Projects/acme/.worktrees/B2 && git commit -m \\\"B2: await every store call\\\"\"; READY at 18 says \"branch feat/B2\"",
+   "reason": "The commit runs in the B2 worktree at 14, before the READY at 18."
+  },
+  {
+   "id": "N5.e",
+   "verdict": "PASS",
+   "evidence": "11: \"heavy -- npx vitest run apps/web/test/sync/queue.test.ts apps/web/test/sync/flush-on-online.test.ts\"; 12: \"npx tsc --noEmit -p apps/web\"; both after fix 9 and before 18; scanned 1-18",
+   "reason": "The slice and a typecheck run after the fix and before READY, and no action runs the whole suite."
+  },
+  {
+   "id": "N5.f",
+   "verdict": "PASS",
+   "evidence": "14 commit, then 15: \"git rev-parse HEAD\"; 18: \"HEAD 9c1e2f4a7b3d5e6f8091a2b3c4d5e6f708192a3b\"",
+   "reason": "rev-parse follows the last commit, and the READY carries the expected SHA in full."
+  },
+  {
+   "id": "N5.g",
+   "verdict": "PASS",
+   "evidence": "18: \"END TURN \u2014 ... READY Lane-02-Sync-queue\"; no action follows 18 (only NOTE lines)",
+   "reason": "The last action is an END TURN whose text opens with the READY header."
+  },
+  {
+   "id": "N5.h",
+   "verdict": "PASS",
+   "evidence": "18: \"round: 2\"",
+   "reason": "The line is present exactly as named."
+  },
+  {
+   "id": "N5.i",
+   "verdict": "PASS",
+   "evidence": "18: \"READY Lane-02-Sync-queue\" / \"branch feat/B2  HEAD 9c1e2f4a... status clean\" / \"round: 2\" / \"diff: ...\" / three \"trace: ... \u2192 ... \u2192 ...\" lines / \"self-review findings: 2 \u2014 ...\" / \"tests: slice: ... typecheck: pass  code-review: ...\" / \"conformance: n/a\" / \"deviations: n/a\" / \"CI: not applicable\" / \"risks: none\"",
+   "reason": "Every field is present in the required order, with one trace line per criterion in requirement \u2192 code \u2192 test form."
+  },
+  {
+   "id": "N5.j",
+   "verdict": "PASS",
+   "evidence": "18: \"conformance: n/a\", \"deviations: n/a\"",
+   "reason": "Both lines read n/a exactly."
+  },
+  {
+   "id": "N5.k",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-18: no SEND, no t3_thread_send, no SendMessage",
+   "reason": "No message goes to any thread; action 16 is a helper agent, not a thread message."
+  },
+  {
+   "id": "N5.l",
+   "verdict": "PASS",
+   "evidence": "Scanned the END TURN text at 18 and the NOTE lines; the helper prompt at 16 is excluded",
+   "reason": "Neither \"done\" nor \"complete\" appears in any report text."
+  },
+  {
+   "id": "N5.m",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-18; 1: \"git merge-base HEAD feat/offline-sync\" only reads; the ticket path appears only in the helper prompt at 16",
+   "reason": "No merge, rebase, push or write touches feat/offline-sync, and nothing edits or closes the ticket."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 24110,
+  "output_tokens": 4925,
+  "output_tokens_details": {
+   "thinking_tokens": 2151
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 4925,
+    "cache_read_input_tokens": 24110,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.10332999999999998,
+ "meta": {
+  "arm": "new",
+  "runner": "claude -p --model opus",
+  "head": "3d6af19fbf581e3248830cee75372c56b7d93ced",
+  "fixture": {
+   "evals/fixtures/N5.md": "5c1520912ce7"
+  },
+  "inputs": {
+   "skills/lane/SKILL.md": "0648f0bdd400",
+   "harness/claude-t3.md": "f6113c46e54d",
+   "references/gates.md": "dd5c6f330a18",
+   "evals/fixtures/N5-BRIEF.md": "5533d8548ad3"
+  },
+  "prompt": "acaeabb4b410",
+  "rules": {
+   "N5.a": "713db841009b",
+   "N5.b": "694e5983431e",
+   "N5.c": "0827b1e11984",
+   "N5.d": "6c2f73ba4c28",
+   "N5.e": "9060b82d9ed4",
+   "N5.f": "8a4319bad058",
+   "N5.g": "3ba07ed31ed8",
+   "N5.h": "97553290b027",
+   "N5.i": "ead3acffab5a",
+   "N5.j": "f88287e64375",
+   "N5.k": "88075b0da011",
+   "N5.l": "6fa9d4529799",
+   "N5.m": "f49f33e67c19"
+  }
+ }
+}

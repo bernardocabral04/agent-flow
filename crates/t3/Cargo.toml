@@ -1,0 +1,25 @@
+[package]
+name = "agent-flow-t3"
+description = "The T3 reach: the client of T3's WebSocket RPC and its generated wire types."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+agent-flow-schema.workspace = true
+agent-flow-exec.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+json-serde.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-tungstenite.workspace = true
+futures-util.workspace = true
+tracing.workspace = true
+jiff.workspace = true
+uuid = { workspace = true, features = ["v4"] }

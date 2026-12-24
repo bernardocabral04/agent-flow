@@ -1,0 +1,686 @@
+/* The swimlane graph, its node detail and the phone's list (ADR 0007; DESIGN
+   "Components": the graph node; room 12's prototype). Every value is a token
+   (DS-1, DS-2); positions are React style props or SVG attributes. Nothing
+   here overrides the focus ring. Faint and state text never sit on the
+   current-over-rail, hover-over-rail or current-over-pop overlays. */
+
+.graph {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.graph-canvas {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+  border: var(--line-width) solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  overflow: hidden;
+}
+
+/* ---- The fixed Swimlane label column */
+
+.graph-lanes {
+  position: relative;
+  flex: none;
+  align-self: stretch;
+  width: var(--lane-label-w);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: clip;
+  border-right: var(--line-width) solid var(--line);
+}
+.lane-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-3);
+  overflow: hidden;
+  font-size: var(--text-label);
+  color: var(--muted);
+}
+.lane-label > * {
+  flex: none;
+  max-width: 100%;
+}
+.lane-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+}
+.lane-kind {
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.lane-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg-soft);
+  font-weight: var(--weight-medium);
+}
+.lane-orch {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.lane-orch {
+  max-width: 100%;
+  overflow: hidden;
+}
+.lane-orch-name {
+  flex: none;
+  color: var(--fg-soft);
+  white-space: nowrap;
+}
+.lane-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  margin-left: auto;
+  padding: 0;
+  border: var(--line-width) solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  color: var(--fg-soft);
+  font: inherit;
+  font-size: var(--text-label);
+  cursor: pointer;
+}
+.lane-toggle:hover {
+  color: var(--fg);
+}
+
+/* ---- The scaled, pannable view: as tall as the graph at its scale */
+
+.graph-view {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: clip;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.graph-view:active {
+  cursor: grabbing;
+}
+.graph-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.graph-edges {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.lane-bg {
+  fill: var(--lane-stripe);
+}
+.lane-bg-alt {
+  fill: transparent;
+}
+.edge {
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: calc(var(--line-width) * 1.5);
+}
+.edge-open {
+  stroke-dasharray: var(--space-1) var(--space-1);
+}
+.edge-hot {
+  stroke: var(--needs-fill);
+}
+.edge-live {
+  stroke: var(--edge-live);
+}
+.edge-ghost {
+  stroke-dasharray: var(--space-hair) var(--space-1);
+}
+
+/* ---- Nodes: card fill, radius 10, the state by its edge plus its word */
+
+.node,
+.phone-node {
+  box-sizing: border-box;
+  border-radius: var(--radius-card);
+  background: var(--card);
+  border: var(--line-width) solid var(--line-strong);
+  transition: border-color var(--duration-press) var(--ease-out);
+}
+.node {
+  position: absolute;
+}
+.node-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-hair);
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+}
+.node-top,
+.node-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  height: var(--chip-h);
+  font-size: var(--text-label);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.node-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font-mono);
+  color: var(--fg-soft);
+}
+.node-title {
+  min-height: var(--chip-h);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  line-height: var(--chip-h);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The state word and "needs you": one run of text that never gives way (CHIP-12). */
+.node-words {
+  flex: none;
+  color: var(--fg-soft);
+  white-space: pre;
+}
+/* An outstanding Send's word, `Send queued` or `with the room`, in the working blue (ADR 0046). */
+.node-words [data-node-send] {
+  color: var(--working-text);
+}
+.node-needs-you {
+  color: var(--needs-text);
+  font-weight: var(--weight-medium);
+}
+.node-quiet {
+  color: var(--muted);
+}
+.node-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.node-flag-error {
+  color: var(--error-text);
+}
+.node-agent {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+/* The text of a flag, an agent or a claim gives way with an ellipsis. */
+.node-flag-text,
+.node-agent-text,
+.node-claims {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.node-claims {
+  color: var(--error-text);
+}
+/* Outside a ticket's top line on the canvas (main, a block's Orch, the phone's
+   rows), an agent gives way with an ellipsis. */
+.node-top > .node-agent {
+  flex-shrink: 1;
+}
+
+/* The Type badge's stripe: a bar in the Ticket type's hue down the node's left
+   edge, inside its border, clipped to its corners by the body. */
+.node-body,
+.phone-node-body {
+  position: relative;
+}
+.phone-node-body {
+  overflow: hidden;
+}
+[data-type-stripe] > .node-body::before,
+[data-type-stripe] > .phone-node-body::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--accent-edge);
+  background: var(--stripe-hue);
+  pointer-events: none;
+}
+[data-type-stripe="research"] {
+  --stripe-hue: var(--type-research);
+}
+[data-type-stripe="build"] {
+  --stripe-hue: var(--type-build);
+}
+[data-type-stripe="domain"] {
+  --stripe-hue: var(--type-domain);
+}
+[data-type-stripe="technical"] {
+  --stripe-hue: var(--type-technical);
+}
+[data-type-stripe="experience"] {
+  --stripe-hue: var(--type-experience);
+}
+/* In the foot the SHA, ADR and verdict chips give way first, then the drill chip and a flag's
+   text; the state word and "needs you" never (CHIP-12: waiting is always said in words). */
+.node-foot > .node-chip {
+  flex-shrink: 1000;
+}
+.node-foot > [data-diagnosis],
+.node-foot > [data-queued] {
+  flex-shrink: 10;
+}
+/* A ticket's top line on the canvas gives way by whole words (ADR 0049): its
+   parts never shrink, so Node.tsx measures the overflow and steps it down (the
+   +N chip, then the main agent's bubble, then its model word). */
+.node-top[data-give-way] > *,
+.node-top[data-give-way] .node-chip {
+  flex: none;
+}
+
+/* The PR's link to GitHub: in the node's top-right corner, at least the target size. */
+.node-link {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  border-radius: var(--radius-control);
+  background: var(--chip);
+  color: var(--fg);
+}
+.node-has-link .node-top,
+.node-has-link .node-title {
+  padding-right: var(--target-min);
+}
+
+/* Phases: past, current and next drawn distinctly (DESIGN "Graph node"). */
+.node-working {
+  border-color: var(--working-fill);
+}
+.node-waiting,
+.node-attention {
+  border-color: var(--needs-fill);
+  background: var(--node-needs-bg);
+}
+.node-ready-to-start {
+  border-color: var(--node-ready-edge);
+}
+.node-next,
+.node-none {
+  border-style: dashed;
+  border-color: var(--outline);
+}
+.node-done {
+  border-color: var(--done-fill);
+  background: var(--node-done-bg);
+}
+.node-placeholder {
+  border-style: dashed;
+  border-color: var(--outline);
+  background: var(--card);
+}
+.node-ghost {
+  border-style: dotted;
+  border-color: var(--outline);
+  background: var(--card);
+}
+.node-ghost .node-title {
+  color: var(--muted);
+  font-weight: var(--weight-medium);
+}
+.node-broken-box {
+  border-style: solid;
+  border-color: var(--error-fill);
+}
+.node-selected {
+  border-color: var(--selected-edge);
+  box-shadow: 0 0 0 var(--space-hair) var(--selected-ring);
+}
+
+/* ---- Edge markers, the legend, the controls */
+
+/* A Chip (CHIP-9), placed at the top of its side, over the main lane, where
+   the fewest nodes sit; its look is the Chip's own. */
+.edge-marker {
+  position: absolute;
+  top: var(--space-1);
+  z-index: 1;
+  pointer-events: none;
+}
+.edge-marker-left {
+  left: var(--space-2);
+}
+.edge-marker-right {
+  right: var(--space-2);
+}
+
+.graph-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.graph-foot-gap {
+  flex: 1;
+}
+.graph-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-label);
+  color: var(--muted);
+}
+.graph-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.lg {
+  display: inline-block;
+  width: var(--space-4);
+  height: var(--space-3);
+  border-radius: var(--radius-chip);
+  border: var(--line-width) solid var(--line-strong);
+  background: var(--card);
+}
+.lg-working {
+  border-color: var(--working-fill);
+}
+.lg-waiting {
+  border-color: var(--needs-fill);
+  background: var(--node-needs-bg);
+}
+.lg-ready-to-start {
+  border-color: var(--node-ready-edge);
+}
+.lg-next {
+  border-style: dashed;
+  border-color: var(--outline);
+}
+.lg-done {
+  border-color: var(--done-fill);
+  background: var(--node-done-bg);
+}
+.lg-broken {
+  border-color: var(--error-fill);
+}
+.lg-ghost {
+  border-style: dotted;
+  border-color: var(--outline);
+}
+
+/* ---- The node detail: beside the view, so it hides no node */
+
+.node-detail {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--detail-w);
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  overflow: hidden auto;
+  border-left: var(--line-width) solid var(--line);
+  background: var(--card);
+  font-size: var(--text-small);
+}
+.detail-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.detail-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: var(--text-heading);
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+.detail-fields {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+}
+.detail-fields dt {
+  color: var(--muted);
+}
+.detail-fields dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.detail-fields dd .btn {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+  justify-content: flex-start;
+}
+.detail-fields code,
+.detail-drill code {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+}
+.detail-section,
+.detail-drill-head {
+  margin: var(--space-2) 0 0;
+  color: var(--muted);
+  font-size: var(--text-label);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.detail-agents {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.detail-agent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: var(--line-width) solid var(--line);
+  border-radius: var(--radius-control);
+}
+.detail-agent-head,
+.detail-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+.detail-agent-name {
+  font-weight: var(--weight-medium);
+  overflow-wrap: anywhere;
+}
+.detail-quiet {
+  color: var(--muted);
+}
+.detail-t3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.detail-t3-link,
+.detail-doc {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--target-min);
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: var(--link-underline);
+  text-underline-offset: var(--link-underline-offset);
+  overflow-wrap: anywhere;
+}
+.detail-t3-link:hover,
+.detail-doc:hover {
+  text-decoration-color: var(--link-underline-hover);
+}
+.detail-t3-note {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+}
+.detail-docs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.detail-room {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.detail-drill {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: var(--line-width) solid var(--line);
+}
+.detail-check {
+  margin: 0;
+}
+.detail-error {
+  margin: 0;
+  font-family: var(--font-mono);
+  color: var(--error-text);
+}
+.detail-note {
+  margin: 0;
+  padding-left: var(--space-2);
+  border-left: var(--space-hair) solid var(--history-fill);
+  color: var(--muted);
+}
+
+/* ---- The phone: one section per Swimlane, a row per node, at least 44 px */
+
+.graph-phone {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.phone-lane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.phone-lane-title {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-label);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.phone-nodes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.phone-node-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-hair);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--touch);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.phone-node .node-top,
+.phone-node .node-foot {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: var(--chip-h);
+  white-space: normal;
+}
+.phone-node .node-detail {
+  width: auto;
+  border-left: 0;
+  border-top: var(--line-width) solid var(--line);
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+}
+.phone-node .detail-t3-link,
+.phone-node .detail-doc,
+.phone-node .detail-head .btn,
+.phone-node .detail-room .btn,
+.phone-node .detail-fields dd .btn {
+  min-height: var(--touch);
+}

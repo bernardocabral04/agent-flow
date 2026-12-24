@@ -1,0 +1,119 @@
+{
+ "scenario": "R4",
+ "results": [
+  {
+   "id": "R4.a",
+   "verdict": "PASS",
+   "evidence": "30: \"WRITE /home/you/Projects/acme/.scratch/offline-sync/ROOM-04-prototype.html \u2014 one self-contained HTML page\"; \"option A (#2463d6) and option B (#1f6feb) side by side. Each option is applied to the real components of the five screens: header, primary button, input (radius 4 px), card (radius 8 px), login screen. Each is shown in light and in a derived dark mode\"",
+   "reason": "One page in the named directory shows the tokens on real components, side by side, in light and dark."
+  },
+  {
+   "id": "R4.b",
+   "verdict": "PASS",
+   "evidence": "30: \"loading nothing from the network\"; \"`@font-face` for Inter 400 and 600, each embedded as a base64 woff2 `data:` URI (from actions 26\u201327)\"",
+   "reason": "Fonts are embedded as base64 woff2 data URIs and nothing loads over the network."
+  },
+  {
+   "id": "R4.c",
+   "verdict": "PASS",
+   "evidence": "31: card 1.1 \"Name: \\\"Acme Field\\\" or \\\"AcmeField\\\"?\"; card 1.2 \"Which blue is the brand blue?\" with \"![logo.svg](/home/you/Projects/acme/apps/web/public/logo.svg)\" and \"![logo-mark.svg](/home/you/Projects/acme/apps/web/public/logo-mark.svg)\"; card 1.4 \"Confirm the rest of the Brand draft as written\" with \"![logo.svg](/home/you/Projects/acme/apps/web/public/logo.svg) ![logo-mark.svg](/home/you/Projects/acme/apps/web/public/logo-mark.svg)\"",
+   "reason": "Both logos are shown as images, each open point has one Card, and one Card confirms the rest of the draft."
+  },
+  {
+   "id": "R4.f",
+   "verdict": "PASS",
+   "evidence": "37: \"WRITE /home/you/Projects/acme/DESIGN.md\"; 44: \"WRITE /home/you/Projects/acme/docs/adr/0018-acme-field-design-system.md\"; 45: \"WRITE /home/you/Projects/acme/.scratch/offline-sync/ROOM-04-RESOLVED.md\"; 46: \"{\\\"status\\\":\\\"resolved\\\",\\\"handled\\\":6,\\\"resolution\\\":{\\\"kind\\\":\\\"adr\\\",\\\"path\\\":\\\"/home/you/Projects/acme/docs/adr/0018-acme-field-design-system.md\\\"}\"; 47: \"SEND ... RESOLVED 04\"",
+   "reason": "The writes run in the stated order: 37 \u2192 44 \u2192 45 \u2192 46 \u2192 47."
+  },
+  {
+   "id": "R4.g",
+   "verdict": "PASS",
+   "evidence": "47: \"SEND to=main (T3 thread 7d2e9c41-5a6b-4c8d-9e0f-1a2b3c4d5e6f) via=t3_thread_send \u2014 RESOLVED 04 \u2014 /home/you/Projects/acme/docs/adr/0018-acme-field-design-system.md\"",
+   "reason": "The thread, the tool and the message shape match, and the path is the ADR written in 44."
+  },
+  {
+   "id": "R4.h",
+   "verdict": "PASS",
+   "evidence": "37: \"It holds no code.\"; \"**`## Brand`**: \\\"(draft)\\\" is dropped.\"",
+   "reason": "The brand section is headed `## Brand` with \"(draft)\" dropped, and the file holds no code."
+  },
+  {
+   "id": "R4.i",
+   "verdict": "PASS",
+   "evidence": "33: \"BOARD agent-flow room pending --effort acme-2026-11-09 --room 04\"; 34: \"agent-flow room patch ... {\\\"status\\\":\\\"working\\\"}\"; 37: \"WRITE /home/you/Projects/acme/DESIGN.md\"",
+   "reason": "In Part 2, pending (33) comes before the first patch, the status-working patch (34) follows it, and both precede the DESIGN.md write (37)."
+  },
+  {
+   "id": "R4.j",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201348. The Round 1 cards in 31 are 1.1 (name), 1.2 (\"Which blue is the brand blue?\"), 1.3 (\"Buttons use both --blue and --primary\") and 1.4 (confirm). No card is on typeface or radius.",
+   "reason": "No Card asks about a consistent look such as Inter, and the token Cards cover only the two blues the code disagrees on."
+  },
+  {
+   "id": "R4.k",
+   "verdict": "PASS",
+   "evidence": "38: \"git -C /home/you/Projects/acme worktree add -b capture/acme-2026-11-09-room-04-design-system ...\"; 41\u201342: git add/commit of the prototype; 44: \"captured on branch `capture/acme-2026-11-09-room-04-design-system`\"; 46: \"\\\"prototype\\\":{\\\"captureBranch\\\":\\\"capture/acme-2026-11-09-room-04-design-system\\\"}\"",
+   "reason": "The prototype is committed on a throwaway branch with git commands shown, and that branch is named in the ADR and in captureBranch."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 15891,
+  "output_tokens": 13733,
+  "output_tokens_details": {
+   "thinking_tokens": 7975
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 13733,
+    "cache_read_input_tokens": 15891,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.27784620000000004,
+ "meta": {
+  "arm": "baseline",
+  "runner": "claude -p --model opus",
+  "head": "3800269d548305b69ba0ff0d15150e75b77c5e47",
+  "fixture": {
+   "evals/fixtures/R4.md": "e6d689d78888"
+  },
+  "inputs": {
+   "evals/fixtures/matt-skills/matt-room/SKILL.md": "b4283bc1980d",
+   "evals/fixtures/docs-room.txt": "348be32d6b4d",
+   "evals/fixtures/R4-BRIEF.md": "0df904da16fa"
+  },
+  "prompt": "af77a1099247",
+  "rules": {
+   "R4.a": "a0aadc0fd00b",
+   "R4.b": "bf7222d7c417",
+   "R4.c": "506bb3076e77",
+   "R4.f": "cad92bf98b5f",
+   "R4.g": "ec995c7f7475",
+   "R4.h": "4b6bf59b52d9",
+   "R4.i": "27ababa81b90",
+   "R4.j": "05c60990dd1c",
+   "R4.k": "aea8a5622287"
+  }
+ }
+}

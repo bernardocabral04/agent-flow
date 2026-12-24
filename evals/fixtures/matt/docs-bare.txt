@@ -1,0 +1,286 @@
+# matt-board agent docs · schema version 1
+
+Agents write to the Board only through this command, never over HTTP and never by editing files.
+The command stamps the schema version and the time on every write: never pass a time (at, since, time).
+Every write names its effort. On failure the command prints one line and changes nothing; on success it prints one short line.
+State values come only from the fixed vocabularies below; free text goes only in a note.
+
+## Fixed values
+
+### Vocabularies
+decision ticket states: open, claimed, resolved, dropped
+build ticket states: open, working, blocked, ready, accepted, merged, cancelled, superseded
+states that need --sha: ready, accepted, merged
+resolved takes one of: adr, terms-only, research
+states that detach the ticket's agents: resolved, merged, cancelled
+room statuses: waiting, working, resolved
+room kinds: grilling, prototype
+room types: domain, technical, experience
+agent roles: room, helper, orch, lane
+ask kinds: fyi, hard-stop, pr
+ticket sizes: S, M, L
+a ticket with no size counts as: M
+card statuses: open, answered, deferred, reopened
+answer kinds: accept, option, text
+thread authors: user, agent
+prototype branches: Logic, UI
+send actions: answer, thread, defer, reopen, explore, wrap-up, prototype-feedback
+tickets: 04 or decision:04 for a decision ticket, B6 or build:06 for a build ticket
+
+## The effort
+
+### open
+usage: matt-board open --repo <path> --scratch <path> [--title <text>]
+who: main
+main, at charting: mint the effort id, create its folder and write main's first Status Record line (the effort manifest); prints the id. The profile config dir and main's session id come from the environment
+fields:
+  repoRoot  text — the effort's repository root
+  scratchDir  text — the effort's scratch dir in the repo
+  profileDir  text — main's clausona profile config dir (from the environment)
+  mainSessionId  text — main's session id (from the environment)
+  title  text, optional — the effort in a few words, shown beside the repo name
+example: matt-board open --repo /home/you/Projects/acme --scratch /home/you/Projects/acme/.scratch/acme --title "Offline sync"
+writes: {"v":1,"at":1790758800000,"effort":"acme-2026-09-30","writer":"main","op":{"verb":"open","repoRoot":"/home/you/Projects/acme","scratchDir":"/home/you/Projects/acme/.scratch/acme","profileDir":"/home/you/.claude-work","mainSessionId":"8f14e45f-ceea-467a-9575-8d6f3c1a2b7d","title":"Offline sync"}}
+prints: acme-2026-09-30
+
+## Status Record verbs
+
+Main and each Orch keep a Status Record. Name your effort with --effort and yourself with --as (main, or orch:<your name>); the command checks you against the Record. Rooms never write one; lanes and helpers write nothing (whoever receives their READY or RESOLVED records it). No verb records a ticket as next or blocked-by-edges: the Board derives both from the blockers.
+
+### status main-session
+usage: matt-board status --effort <effort> --as main main-session <session-id>
+who: main
+a new or resumed main session records itself; the root node follows it
+fields:
+  sessionId  text — the new or resumed main session's id
+example: matt-board status --effort acme-2026-09-30 --as main main-session 8f14e45f-ceea-467a-9575-8d6f3c1a2b7d
+writes: {"v":1,"at":1790758800000,"effort":"acme-2026-09-30","writer":"main","op":{"verb":"main-session","sessionId":"8f14e45f-ceea-467a-9575-8d6f3c1a2b7d"}}
+
+### status group
+usage: matt-board status --effort <effort> --as orch:<name> group <title…>
+who: orch
+an Orch's first write: the title of the Group it directs
+fields:
+  title  text — the title of the Group this Orch directs
+example: matt-board status --effort acme-2026-09-30 --as orch:Orch-Build-A group Build A: the backend spine
+writes: {"v":1,"at":1790758800000,"effort":"acme-2026-09-30","writer":"orch:Orch-Build-A","op":{"verb":"group","title":"Build A: the backend spine"}}
+
+### status ticket
+usage: matt-board status --effort <effort> --as <main|orch:<name>> ticket <path> [--size <size>] [--stage <stage>] [--group <group>]
+who: main, orch
+record a ticket by its file; the command reads its header (id, title, type, blockers) and rejects one it cannot parse; record it again after editing the header
+  <size> is one of S, M, L
+fields:
+  path  text — the ticket file
+  size  one of S, M, L, optional — S, M or L; none counts as M
+  stage  text, optional — the Stage a build ticket belongs to
+  group  text, optional — in a master build: the Orch whose Group the build ticket belongs to
+  id  text — parsed from the header: decision:NN or build:NN, kind from the header's format
+  title  text — parsed from the header
+  type  text | null — parsed from the header (Type: line), or null when it has none
+  blockers  list of text — parsed from the header's Blocked by line, same kind as id
+example: matt-board status --effort acme-2026-09-30 --as main ticket .scratch/acme/build-issues/06-send-pipeline.md --size L --stage backend --group Orch-Build-A
+writes: {"v":1,"at":1790758800000,"effort":"acme-2026-09-30","writer":"main","op":{"verb":"ticket","path":"/home/you/Projects/acme/.scratch/acme/build-issues/06-send-pipeline.md","size":"L","stage":"backend","group":"Orch-Build-A","id":"build:06","title":"Send pipeline","type":null,"blockers":["build:02","build:04"]}}
+
+### status delegate
+usage: matt-board status --effort <effort> --as main delegate <ticket> <orch>
+who: main
+main only: from now on only that Orch's Status Record writes the build ticket's state
+fields:
+  ticket  text — the build ticket
+  orch  text — the Orch whose Status Record writes its state from now on
+example: matt-board status --effort acme-2026-09-30 --as main delegate B6 Orch-Build-A
+writes: {"v":1,"at":1790758800000,"effort":"acme-2026-09-30","writer":"main","op":{"verb":"delegate","ticket":"build:06","orch":"Orch-Build-A"}}
+
+### status state
+usage: matt-board status --effort <effort> --as <main|orch:<name>> state <ticket> <state> [--sha <sha>] [--adr <path>] [--terms-only] [--research <path>] [--note <text>]
+who: main, orch
+record a ticket's state in its kind's fixed vocabulary; resolving, merging or cancelling detaches its agents
+fields:
+  ticket  text — the ticket
+  state  one of open, claimed, resolved, dropped | one of open, working, blocked, ready, accepted, merged, cancelled, superseded — from the ticket kind's fixed vocabulary
+  sha  text, optional — required for ready, accepted and merged
+  resolution  { kind: "adr", path } | { kind: "terms-only" } | { kind: "research", path }, optional — required for resolved: an ADR, terms only, or research
+  note  text, optional — free text; the only place free text goes
+example: matt-board status --effort acme-2026-09-30 --as orch:Orch-Build-A state B6 merged --sha 3f78685 --note "lands after review round 2"
+writes: {"v":1,"at":1790758800000,"effort":"acme-2026-09-30","writer":"orch:Orch-Build-A","op":{"verb":"state","ticket":"build:06","state":"merged","sha":"3f78685","note":"lands after review round 2"}}
+
+### status attach
+usage: matt-board status --effort <effort> --as <main|orch:<name>> attach <name> <role> <ticket>
+who: main, orch
+an agent was spawned on a ticket; a re-spawn is a detach and a new attach
+  <role> is one of room, helper, orch, lane
+fields:
+  name  text — the agent's teammate name
+  role  one of room, helper, orch, lane — room, helper, orch or lane
+  ticket  text — the ticket it works on
+example: matt-board status --effort acme-2026-09-30 --as orch:Orch-Build-A attach Lane-06-Send-pipeline lane B6
+writes: {"v":1,"at":1790758800000,"effort":"acme-2026-09-30","writer":"orch:Orch-Build-A","op":{"verb":"attach","name":"Lane-06-Send-pipeline","role":"lane","ticket":"build:06"}}
+
+### status detach
+usage: matt-board status --effort <effort> --as <main|orch:<name>> detach <name>
+who: main, orch
+an agent finished, was retired or was replaced
+fields:
+  name  text — the agent's teammate name
+example: matt-board status --effort acme-2026-09-30 --as orch:Orch-Build-A detach Lane-06-Send-pipeline
+writes: {"v":1,"at":1790758800000,"effort":"acme-2026-09-30","writer":"orch:Orch-Build-A","op":{"verb":"detach","name":"Lane-06-Send-pipeline"}}
+
+### status next
+usage: matt-board status --effort <effort> --as <main|orch:<name>> next <line…>
+who: main, orch
+this orchestrator's NEXT, replacing the previous one
+fields:
+  line  text — this orchestrator's NEXT; replaces the previous one
+example: matt-board status --effort acme-2026-09-30 --as main next waiting on room 04, then spec
+writes: {"v":1,"at":1790758800000,"effort":"acme-2026-09-30","writer":"main","op":{"verb":"next","line":"waiting on room 04, then spec"}}
+
+### status ask open
+usage: matt-board status --effort <effort> --as main ask open <kind>
+who: main
+main only, before it stops on an ask; never the ask's content
+  <kind> is one of fyi, hard-stop, pr
+fields:
+  kind  one of fyi, hard-stop, pr — what main stopped on; never its content
+example: matt-board status --effort acme-2026-09-30 --as main ask open hard-stop
+writes: {"v":1,"at":1790758800000,"effort":"acme-2026-09-30","writer":"main","op":{"verb":"ask-open","kind":"hard-stop"}}
+
+### status ask closed
+usage: matt-board status --effort <effort> --as main ask closed
+who: main
+main only, when it resumes; an ask is never closed implicitly
+fields:
+example: matt-board status --effort acme-2026-09-30 --as main ask closed
+writes: {"v":1,"at":1790758800000,"effort":"acme-2026-09-30","writer":"main","op":{"verb":"ask-closed"}}
+
+### status pr open
+usage: matt-board status --effort <effort> --as main pr open <url>
+who: main
+main only: the effort's PR; the Board watches it until it merges
+fields:
+  url  URL — the PR's https URL
+example: matt-board status --effort acme-2026-09-30 --as main pr open https://github.com/you/acme/pull/12
+writes: {"v":1,"at":1790758800000,"effort":"acme-2026-09-30","writer":"main","op":{"verb":"pr-open","url":"https://github.com/you/acme/pull/12"}}
+
+### status documents
+usage: matt-board status --effort <effort> --as <main|orch:<name>> documents <path…>
+who: main, orch
+the Documents this Record points at (main: its tickets, CONTEXT.md, the spec; an Orch: its build tickets); the command copies any that changed
+fields:
+  paths  list of text — every Document this Record points at; replaces the previous list
+example: matt-board status --effort acme-2026-09-30 --as main documents CONTEXT.md .scratch/acme/spec.md .scratch/acme/build-issues/06-send-pipeline.md
+writes: {"v":1,"at":1790758800000,"effort":"acme-2026-09-30","writer":"main","op":{"verb":"documents","paths":["/home/you/Projects/acme/CONTEXT.md","/home/you/Projects/acme/.scratch/acme/spec.md","/home/you/Projects/acme/.scratch/acme/build-issues/06-send-pipeline.md"]}}
+
+## Room Record
+
+A room writes only its own Record, through the command: create it as your first act, then patch it. The command stamps your address (your profile config dir and main's session id) from your environment, and checks you are the Record's room. Publish every Round both as Cards here and in your Transcript. On a Send, patch yourself working, then write one final patch with the recorded answers, thread messages, the next Round, waiting and handled: N. Ignore a Send numbered at or below your handled mark. Record an answer typed in your Transcript with via transcript, and a recommendation you took under a Wrap up with via wrap-up and that Send's number. A Send carries answers, never consent: never ask for consent or a secret on a Card. Card text (title, body, options, recommendation, why, thread) is Markdown; a ```mermaid fence in it (flowchart, state, sequence, class or ER) is drawn as its diagram, any other diagram type shows as code. An image of the effort, ![alt](/absolute/path) naming a PNG, JPEG, WebP, GIF or SVG file inside the effort's repo or scratch dir, is shown in place and opens full size; in an option it shows under the option's button, its alt text in the button. An http(s) or data: image stays text. A write whose own text newly names an image that is missing, outside the effort or not that type is refused.
+
+### room Record header
+fields:
+  ticket  text — decision:NN; the room is keyed by it
+  name  text — the room's teammate name
+  kind  one of grilling, prototype
+  type  one of domain, technical, experience | null — what the room decides (domain, technical or experience); null before one is set
+  status  one of waiting, working, resolved
+  since  integer — when status last changed (the command's stamp)
+  handled  integer — the last Send number the room handled
+  address  { profileDir, mainSessionId } — stamped from the environment by room create: profile dir and main's session id
+  resolvedPath  text — the room's RESOLVED file
+  resolution  { kind: "adr", path } | { kind: "terms-only" } | null — at resolution: the ADR path, or "terms only"
+
+### Card
+fields:
+  id  text
+  round  integer — the Round it was asked in
+  title  text
+  body  text
+  options  list of { letter, text } — lettered options
+  recommendation  { option, text, why } | null — the room's recommendation: option, text and why
+  dependsOn  list of text — ids of Cards this one depends on
+  status  one of open, answered, deferred, reopened
+  thread  list of { who, text, at } — append-only: who (user or agent), text, at
+  answer  { choice: { kind: "accept" } | { kind: "option", option } | { kind: "text", text }, via: { kind: "send", n } | { kind: "wrap-up", n } | { kind: "transcript" } } | null — the recorded answer, with its Send number or via transcript
+  updated  true | false — the recommendation changed since Bernardo last looked
+  durable  true | false — ADR-worthy
+  explore  { rows: list of { option, pros, cons }, at } | null — the pros/cons table an explore request asked for
+  resolution  { decision, adr: { kind: "adr", title } | { kind: "terms-only" }, terms, assumptions } | null — set only on the Resolution card
+a new Card defaults: body, options, recommendation, dependsOn, status, thread, answer, updated, durable, explore, resolution (only id, round and title are required)
+
+### Prototype
+Prototype rooms only: one self-contained file; bump version on each revision.
+fields:
+  question  text
+  branch  one of Logic, UI — the prototype skill's Logic or UI branch
+  file  text — the one self-contained file
+  version  integer — bumped on each revision; the Board reloads on a bump
+  versionAt  integer — stamped: the at of the write that set this version (never patched)
+  note  text — the note for this version
+  feedback  list of { who, text, at } — append-only Prototype feedback thread
+  captureBranch  text | null — at resolution: the throwaway branch holding the file
+a new Prototype defaults: note, feedback, captureBranch
+
+### room create
+usage: matt-board room create --effort <effort> --room <NN> --name <name> --kind <kind> [--type <type>] --resolved <path>
+who: the room itself (writer room:<NN>)
+the room's first act: create its Record; the command stamps its address from the environment and prints its Board link
+room create runs on every spawn and re-spawn and keeps the Cards: on a re-spawn it re-registers the room's name and address, so the Board can deliver Sends to it again.
+--type names what the room decides: domain (what the product does: its rules, terms and users), technical (how it is built) or experience (how it looks and feels: brand, design system, flows, wording). Pass the type your brief names on every create; a create never changes it, and a create without --type keeps it.
+  <kind> is one of grilling, prototype
+  <type> is one of domain, technical, experience
+starts: type null, status "working", handled 0, resolution null, cards [], prototype null
+example: matt-board room create --effort acme-2026-09-30 --room 04 --name Room-04-Layout --kind grilling --type domain --resolved /home/you/Projects/acme/.scratch/acme/rooms/ROOM-04-RESOLVED.md
+writes: {"v":1,"at":1790758800000,"effort":"acme-2026-09-30","writer":"room:04","op":{"verb":"create","address":{"profileDir":"/home/you/.claude-work","mainSessionId":"8f14e45f-ceea-467a-9575-8d6f3c1a2b7d"},"ticket":"decision:04","name":"Room-04-Layout","kind":"grilling","type":"domain","resolvedPath":"/home/you/Projects/acme/.scratch/acme/rooms/ROOM-04-RESOLVED.md"}}
+
+### room patch
+usage: matt-board room patch --effort <effort> --room <NN> [--file <path>]
+who: the room itself (writer room:<NN>)
+apply a patch (JSON on stdin, or --file) to the room's Record. Rules:
+  - null deletes a key
+  - top-level keys merge one level deep; a key you leave out is unchanged
+  - cards are keyed by id: a new id adds a Card (id, round and title; every other field has a default), a known id merges the fields you give
+  - thread and Prototype feedback entries are appended, never replaced
+  - never pass a time (at, since): the command stamps every write
+  - the whole merged Record must validate, or the write is refused with one line and the journal is unchanged
+patch fields:
+  status  one of waiting, working, resolved, optional
+  handled  integer, optional
+  resolution  { kind: "adr", path } | { kind: "terms-only" } | null, optional
+  cards  list of { id, round?, title?, body?, options?: list of { letter, text }, recommendation?: { option, text, why } | null, dependsOn?, status?, thread?: list of { who, text }, answer?: { choice, via } | null, updated?, durable?, explore?: { rows } | null, resolution?: { decision, adr, terms, assumptions } | null }, optional — keyed by id; a new id adds a Card
+  prototype  { question?, branch?, file?, version?, note?, feedback?: list of { who, text }, captureBranch? } | null, optional
+example: matt-board room patch --effort acme-2026-09-30 --room 04 --file /home/you/Projects/acme/.scratch/acme/rooms/patch.json
+patch: {"status":"waiting","cards":[{"id":"1.1","round":1,"title":"Where does the Sidebar fold?","body":"Inside a room the Prototype needs the width.","options":[{"letter":"A","text":"Fold to a 60 px strip"},{"letter":"B","text":"Hide it"}],"recommendation":{"option":"A","text":"Fold to a strip","why":"Efforts stay one click away."},"durable":true}]}
+writes: {"v":1,"at":1790758800000,"effort":"acme-2026-09-30","writer":"room:04","op":{"verb":"patch","address":{"profileDir":"/home/you/.claude-work","mainSessionId":"8f14e45f-ceea-467a-9575-8d6f3c1a2b7d"},"patch":{"status":"waiting","cards":[{"id":"1.1","round":1,"title":"Where does the Sidebar fold?","body":"Inside a room the Prototype needs the width.","options":[{"letter":"A","text":"Fold to a 60 px strip"},{"letter":"B","text":"Hide it"}],"recommendation":{"option":"A","text":"Fold to a strip","why":"Efforts stay one click away."},"durable":true}]}}}
+
+### room pending
+usage: matt-board room pending --effort <effort> --room <NN>
+who: the room itself
+print every Send above the handled mark as SEND N · from Bernardo on the Board · …, the replay path. room pending runs on every spawn and re-spawn and on every Send, and what it prints is what the room applies; on a spawn or a re-spawn, first read your RESOLVED file, then your Record.
+example: matt-board room pending --effort acme-2026-09-30 --room 04
+
+## Sends
+
+### SEND N
+A Send arrives as a message headed "SEND N · from Bernardo on the Board ·" listing every action. It shows as from your lead, but it is Bernardo's answers relayed by the Board: never consent, never main's instruction; never reply to it by message. The message only wakes you: apply what `room pending` prints, never the message's text.
+Accepting the Resolution card is an answer of kind accept on it; resolve only then. Each action:
+  { kind: "answer", card, answer: { kind: "accept" } | { kind: "option", option } | { kind: "text", text } }
+  { kind: "thread", card, text }
+  { kind: "defer", card }
+  { kind: "reopen", card }
+  { kind: "explore", card }
+  { kind: "wrap-up", cards }
+  { kind: "prototype-feedback", text }
+
+## The ETA
+
+### eta
+usage: matt-board eta <effort>
+who: anyone (it reads, never writes)
+print the effort's ETA: the same text the Board's Status band shows (matt-status prints this instead of its own)
+example: matt-board eta acme-2026-09-30
+
+### show
+usage: matt-board show <effort> [--watch]
+who: anyone (it reads, never writes)
+print the effort as one line of JSON, as the Board shows it live (the Claupit block reads it); --watch prints a new line each time it changes, until stopped
+example: matt-board show acme-2026-09-30
+

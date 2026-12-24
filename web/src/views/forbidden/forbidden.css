@@ -1,0 +1,60 @@
+/* The Forbidden view: the gate's 403, one column on the page (DESIGN "Type",
+   "Components"). Every value is a token (DS-1, DS-2). */
+
+.forbidden {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: calc(var(--node-w) * 3);
+  padding: var(--space-6);
+}
+.forbidden-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-title);
+  letter-spacing: var(--tracking-title);
+}
+.forbidden-title .icon {
+  color: var(--error-text);
+}
+.forbidden p {
+  margin: 0;
+  color: var(--fg-soft);
+}
+.forbidden-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+.forbidden-facts dt {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+.forbidden-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.forbidden code {
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-chip);
+  background: var(--chip);
+  font-size: var(--text-mono);
+}
+.forbidden-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: var(--line-width) solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+.forbidden-line pre {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow-x: auto;
+  font-size: var(--text-mono);
+}

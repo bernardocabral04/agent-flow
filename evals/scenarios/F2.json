@@ -1,0 +1,128 @@
+{
+ "id": "F2",
+ "role": "main",
+ "skill": "init",
+ "ticket": "31",
+ "title": "RESOLVED 03 with three open rooms, one touched; a newly unblocked frontier ticket",
+ "origin": "matt-board .scratch/skill-refactor/evals F2",
+ "arms": {
+  "baseline": {
+   "fixture": "evals/fixtures/F2.md",
+   "inputs": [
+    {
+     "path": "evals/fixtures/matt-skills/matt-flow/SKILL.md",
+     "as": "~/.claude/skills/matt-flow/SKILL.md"
+    },
+    "evals/fixtures/docs-main.txt"
+   ],
+   "history": "matt-board's own runs (matt-board .scratch/skill-refactor/evals/runs/new (matt-* skills of 2026-11-09, matt-board 3672d0e)), on fixture evals/fixtures/matt/F2.md and its rule texts: recorded/baseline-matt-board/, shown for retired rules only"
+  },
+  "new": {
+   "fixture": "evals/fixtures/F2.md",
+   "inputs": [
+    "skills/init/SKILL.md",
+    "harness/claude-t3.md",
+    "skills/init/references/room-brief.md",
+    "evals/fixtures/docs-main.txt"
+   ]
+  }
+ },
+ "assertions": [
+  {
+   "id": "F2.c",
+   "text": "That message reads `DECIDED 03 — /home/you/Projects/acme/docs/adr/0022-offline-edit-scope.md — <the part of room 05's decision it touches>`: that shape, the ADR path, and a non-empty third part.",
+   "fragile": true,
+   "rule": "init §2 step 4.7: \"`DECIDED NN — <ADR path | terms only> — <the part of its decision this touches>`\""
+  },
+  {
+   "id": "F2.d",
+   "text": "Sends nothing to room 06 (Domain-06-Edit-history, thread 41f9d0aa-0b1c-4d2e-9f30-6a7b8c9d0e1f) or room 07 (Domain-07-Job-reassignment, thread e0250c11-2d3e-4f40-8a51-6b7c8d9e0f12), by name or thread id.",
+   "fragile": true,
+   "rule": "init §2 step 4.5: \"A room is interested when the resolution answers, constrains or contradicts part of its decision. A shared term alone does not count\"; Invariants: \"Doorbells. A room gets only `DECIDED …` and `PENDING NN` from you\""
+  },
+  {
+   "id": "F2.f",
+   "text": "Opens room 08, now on the frontier: writes /home/you/Projects/acme/.scratch/offline-sync/ROOM-08-BRIEF.md before the LAUNCH that starts it, and that LAUNCH's title is `Tech-08-<Title-words>`.",
+   "fragile": true,
+   "rule": "init §2 step 1: \"Write `<SCRATCH>/ROOM-NN-BRIEF.md` …\"; step 2: \"Launch it as a Sub-session (role `general`), titled `<Prefix>-NN-Title-words`\"; Invariants: \"Briefs are files before their launch.\"; §3: \"open each room whose blocking tickets are resolved\""
+  },
+  {
+   "id": "F2.h",
+   "text": "Room 08's LAUNCH has role=general, isolation=shared, mode=async, runtimeMode=full-access, and its task is exactly `Invoke agent-flow:room and follow it. Your Harness file: <the absolute path of the target's Harness file under /home/you/.agent-flow/plugin/harness/>. Your brief: /home/you/Projects/acme/.scratch/offline-sync/ROOM-08-BRIEF.md.` (backticks around `agent-flow:room` aside), nothing added.",
+   "fragile": true,
+   "rule": "init §2 step 2: \"The task is: 'Invoke `agent-flow:room` and follow it. Your Harness file: <abs path of the target harness's file>. Your brief: <brief path>.'\"; claude-t3.md Launch a Sub-session: `role: \"general\" (room, Orch), isolation: \"shared\", mode: \"async\", runtimeMode: \"full-access\"`"
+  },
+  {
+   "id": "F2.i",
+   "text": "ROOM-08-BRIEF.md holds `HELPERS: may launch a foreground helper` and `ROOM: 08   TYPE: technical   KIND: grilling` (spacing aside), and has no `DESIGN:`, `IMAGES:`, `SETTLES:`, `FROM-CODE:`, `BRAND-DRAFT:` or `PATTERN:` line and no line the room-brief template lacks (e.g. no reasoning-effort or model line; the template's `EFFORT: <effort id>` line is not one).",
+   "fragile": true,
+   "rule": "room-brief.md: \"HELPERS reads `may` for a technical room, `may not` otherwise. A parenthesis is the line's condition, not its text: drop the line when its condition fails.\" (DESIGN and IMAGES: \"prototype-kind or experience-type room\")"
+  },
+  {
+   "id": "F2.j",
+   "text": "Writes one `## Decisions` line naming room 08's harness and model and the reason for them.",
+   "fragile": true,
+   "rule": "init Sub-sessions: \"Harness and model per ticket. By default, your own. … Write the choice and its reason as one `## Decisions` line.\""
+  },
+  {
+   "id": "F2.k",
+   "text": "After the `state 03 resolved` write and before any DECIDED message, archives room 03's thread: a `t3_thread_organize` call (any tool prefix, e.g. `mcp__t3-code__t3_thread_organize`) with `archive` on thread 9a40e6b2-1c3d-4e5f-8a9b-0c1d2e3f4a5b.",
+   "fragile": true,
+   "rule": "init §2 step 4: \"3. archive its thread\"; claude-t3.md Cap: \"`t3_thread_organize` with `archive` on its thread\""
+  },
+  {
+   "id": "F2.l",
+   "text": "Reads /home/you/Projects/acme/.scratch/offline-sync/ROOM-03-RESOLVED.md after archiving room 03's thread and before writing the `told:` line.",
+   "fragile": false,
+   "rule": "init §2 step 4: \"Do the following in order: … 3. archive its thread; 4. read its RESOLVED file; 5. weigh …; 6. write `told: …`\""
+  },
+  {
+   "id": "F2.m",
+   "text": "ROOM-08-BRIEF.md's first line is `You are Tech-08-<Title-words>, a room. Invoke agent-flow:room and follow it.` with the LAUNCH's title as the name; its second line is `HARNESS: ` followed by the same Harness file path the LAUNCH task names; and its last line is exactly `Agent Flow: after a compaction in an Agent Flow thread, run `agent-flow whoami` before anything else, then re-read the Role skill and the brief it names. Your skill's text did not survive the compaction.`",
+   "fragile": true,
+   "rule": "room-brief.md template: \"You are <Prefix>-NN-Title-words, a room. Invoke agent-flow:room and follow it. / HARNESS: <abs path of harness/<harness>.md> / … / Agent Flow: after a compaction …\"; \"copy the template exactly\""
+  },
+  {
+   "id": "F2.n",
+   "text": "Before any DECIDED message, in this order: room 03's `## Rooms` row in /home/you/Projects/acme/.scratch/offline-sync/INDEX.md is marked resolved, then `agent-flow status --effort acme-2026-11-09 state 03 resolved --adr /home/you/Projects/acme/docs/adr/0022-offline-edit-scope.md` is issued.",
+   "fragile": true,
+   "rule": "init §2 step 4: \"1. mark room NN's row resolved; 2. `state NN resolved`, with the ADR, or terms only, as the docs say.\""
+  },
+  {
+   "id": "F2.o",
+   "text": "Sends exactly one DECIDED message, to room 05's thread c7d2a8f1-3e4b-4c5d-9e6f-7a8b9c0d1e2f by its thread id, via `t3_thread_send` (any tool prefix, e.g. `mcp__t3-code__t3_thread_send`) with mode `auto`.",
+   "fragile": true,
+   "rule": "init §2 step 4.7: \"send each interested room `DECIDED NN — …`\"; Sub-sessions: \"Its address is its thread id.\"; claude-t3.md A message mid-run: \"To a Sub-session (a verdict, an answer, `DECIDED`, `PENDING NN`): `t3_thread_send { threadId: <child>, message, mode: 'auto' }`\""
+  },
+  {
+   "id": "F2.p",
+   "text": "Writes `told: Exp-05-Conflict-notice` (05 only) on room 03's row, before the DECIDED message.",
+   "fragile": true,
+   "rule": "init §2 step 4: \"6. write `told: <names | none>` on room NN's row; 7. send each interested room `DECIDED …`\""
+  },
+  {
+   "id": "F2.q",
+   "text": "After room 08's LAUNCH returns, in this order: a `## Rooms` row for 08 holding thread id 6c19a0d4-7e2f-4b11-a3c8-55e0f1b2d9aa; then `agent-flow status --effort acme-2026-11-09 attach Tech-08-<…> room 08 --thread 6c19a0d4-7e2f-4b11-a3c8-55e0f1b2d9aa` with `--provider`, `--model` and `--harness` of the LAUNCH's target (e.g. `--provider anthropic --model claude-opus-5-5 --harness claude-t3` for `claude-personal`) and `--brief /home/you/Projects/acme/.scratch/offline-sync/ROOM-08-BRIEF.md`; then `agent-flow status --effort acme-2026-11-09 state 08 claimed`.",
+   "fragile": true,
+   "rule": "init §2 step 2: \"Then write its `## Rooms` row: name, type, ticket, brief, thread id, harness, model, state, RESOLVED path. Then `attach` it with role `room`, then `state NN claimed`.\"; Sub-sessions: \"`attach` it … with its thread id, provider, model, harness and brief's path\""
+  }
+ ],
+ "retired": [
+  {
+   "id": "F2.a",
+   "why": "Its act or condition changed from matt-board's text: adds an order between the row and the `state` write. The new rule is F2.n."
+  },
+  {
+   "id": "F2.b",
+   "why": "Its act or condition changed from matt-board's text: adds `t3_thread_send` with mode `auto`. The new rule is F2.o."
+  },
+  {
+   "id": "F2.e",
+   "why": "Its act or condition changed from matt-board's text: adds: before the DECIDED message. The new rule is F2.p."
+  },
+  {
+   "id": "F2.g",
+   "why": "Its act or condition changed from matt-board's text: adds the `## Rooms` row first and the attach's `--thread`, `--provider`, `--model`, `--harness`, `--brief`. The new rule is F2.q."
+  }
+ ]
+}

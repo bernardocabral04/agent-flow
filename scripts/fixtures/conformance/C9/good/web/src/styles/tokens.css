@@ -1,0 +1,12 @@
+:root {
+  --space-1: 4px;
+  --node-w: 240px;
+  --measure: 66ch;
+  --duration-fast: 120ms;
+  --radius-chip: 4px;
+}
+@media (max-width: 759.98px) {
+  :root {
+    --node-w: 180px;
+  }
+}

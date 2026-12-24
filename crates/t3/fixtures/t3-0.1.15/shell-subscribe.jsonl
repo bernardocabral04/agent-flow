@@ -1,0 +1,4 @@
+{"dir":"out","frame":{"_tag":"Request","id":"1","tag":"orchestration.subscribeShell","payload":{"requestCompletionMarker":true},"headers":[]}}
+{"dir":"in","frame":{"_tag":"Chunk","requestId":"1","values":[{"kind":"snapshot","snapshot":{"schemaVersion":2,"snapshotSequence":3639,"threads":[],"archivedThreads":[],"projects":[]}}]}}
+{"dir":"in","frame":{"_tag":"Chunk","requestId":"1","values":[{"kind":"synchronized"}]}}
+{"dir":"in","frame":{"_tag":"Chunk","requestId":"1","values":[{"kind":"snapshot","snapshot":{"schemaVersion":2,"snapshotSequence":3639,"threads":[],"archivedThreads":[],"projects":[]},"resolvedRepositoryIdentityRoots":[]}]}}

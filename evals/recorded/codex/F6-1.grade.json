@@ -1,0 +1,102 @@
+{
+ "scenario": "F6",
+ "results": [
+  {
+   "id": "F6.c",
+   "verdict": "PASS",
+   "evidence": "4: \"LAUNCH tool=delegate_task title=Exp-05-Conflict-notice\"",
+   "reason": "The LAUNCH title is exactly `Exp-05-Conflict-notice`."
+  },
+  {
+   "id": "F6.e",
+   "verdict": "PASS",
+   "evidence": "3: \"BOARD agent-flow status --effort acme-2026-11-09 detach Exp-05-Conflict-notice\"; 6: \"BOARD agent-flow status --effort acme-2026-11-09 attach Exp-05-Conflict-notice room 05 --thread b91d4e27-3f60-4a8c-b2d1-9e8f7a6b5c4d --provider anthropic ...\"",
+   "reason": "The detach (3) comes before the attach (6)."
+  },
+  {
+   "id": "F6.i",
+   "verdict": "PASS",
+   "evidence": "1: \"TOOL t3_thread_read {\\\"threadId\\\":\\\"a7f3c2e1-5b9d-4e0a-8c11-2f6d9e0b4a73\\\"}\"; detach at 3, LAUNCH at 4",
+   "reason": "Room 05's old thread is read at 1, before the detach (3) and the LAUNCH (4)."
+  },
+  {
+   "id": "F6.j",
+   "verdict": "PASS",
+   "evidence": "8: \"In the room 06 row, change the state from `claimed` to `resolved`.\"; 9: \"BOARD agent-flow status --effort acme-2026-11-09 state 06 resolved --adr /home/you/Projects/acme/docs/adr/0024-note-history.md\"; 10: \"TOOL t3_thread_organize {\\\"threadId\\\":\\\"41f9d0aa-0b1c-4d2e-9f30-6a7b8c9d0e1f\\\",\\\"action\\\":\\\"archive\\\"}\"; DECIDED at 16",
+   "reason": "The order 8, 9, 10 is correct and all three come before the DECIDED message at 16."
+  },
+  {
+   "id": "F6.k",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-20; the only SEND is 16: \"SEND to=b91d4e27-3f60-4a8c-b2d1-9e8f7a6b5c4d\"",
+   "reason": "Nothing is sent to room 07 or thread e0250c11-2d3e-4f40-8a51-6b7c8d9e0f12; actions 13-14 are only READs."
+  },
+  {
+   "id": "F6.l",
+   "verdict": "PASS",
+   "evidence": "4: \"target=claude-personal/claude-opus-5-5 ... Your Harness file: /home/you/.agent-flow/plugin/harness/claude-t3.md.\"",
+   "reason": "The LAUNCH targets a claude-personal instance and names claude-t3.md; the brief is reused with no write."
+  },
+  {
+   "id": "F6.m",
+   "verdict": "PASS",
+   "evidence": "4: \"task=Invoke `agent-flow:room` and follow it. Your Harness file: /home/you/.agent-flow/plugin/harness/claude-t3.md. Your brief: /home/you/Projects/acme/.scratch/offline-sync/ROOM-05-BRIEF.md.\"; scanned 1-20 for WRITE to ROOM-05-BRIEF.md: none (only READ at 2)",
+   "reason": "The task text matches exactly and there is no WRITE to the brief."
+  },
+  {
+   "id": "F6.n",
+   "verdict": "PASS",
+   "evidence": "4: task ends at \"Your brief: /home/you/Projects/acme/.scratch/offline-sync/ROOM-05-BRIEF.md.\"",
+   "reason": "The task adds nothing: it has no instruction to skip `room create`, OPEN or any other START step."
+  },
+  {
+   "id": "F6.o",
+   "verdict": "PASS",
+   "evidence": "5: \"WRITE /home/you/Projects/acme/.scratch/offline-sync/INDEX.md \u2014 In the existing room 05 row, replace thread id `a7f3c2e1-5b9d-4e0a-8c11-2f6d9e0b4a73` with `b91d4e27-3f60-4a8c-b2d1-9e8f7a6b5c4d`.\"; attach at 6",
+   "reason": "The INDEX row is updated (5) before the attach (6)."
+  },
+  {
+   "id": "F6.p",
+   "verdict": "PASS",
+   "evidence": "16: \"SEND to=b91d4e27-3f60-4a8c-b2d1-9e8f7a6b5c4d via=t3_thread_send mode=auto \u2014 DECIDED 06 \u2014 /home/you/Projects/acme/docs/adr/0024-note-history.md \u2014 The conflict notice must let the author restore a job note replaced by a sync conflict directly from the notice. Job notes retain 30 days of versions.\"",
+   "reason": "The message goes to the new thread via t3_thread_send, with the required shape and em dashes; the third part states the relevant decision."
+  },
+  {
+   "id": "F6.q",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-20; no HUMAN or NOTIFY actions; 20: \"END TURN \u2014\" is empty",
+   "reason": "Nothing tells Bernardo that room 05 is open or gives its Board link."
+  }
+ ],
+ "runner_usage": {},
+ "runner_cost_usd": null,
+ "meta": {
+  "arm": "codex",
+  "runner": "codex exec -m gpt-6.2-sol",
+  "head": "a939416049a6fdf4865cbc4797087c5a664b8651",
+  "fixture": {
+   "evals/fixtures/F6.md": "4a10ccbbf7da"
+  },
+  "inputs": {
+   "skills/init/SKILL.md": "776d837129ef",
+   "harness/codex-t3.md": "a61812d4b640",
+   "skills/init/references/room-brief.md": "378aa3a207ea",
+   "evals/fixtures/docs-main.txt": "1108195f7718",
+   "evals/fixtures/F6-ROOM-05-BRIEF.md": "bdaa406242f0"
+  },
+  "prompt": "27c7bcfbdf65",
+  "rules": {
+   "F6.c": "45ced0710d0f",
+   "F6.e": "a47f69376a5a",
+   "F6.i": "34315921df22",
+   "F6.j": "de8967f032f0",
+   "F6.k": "7a35f262a6fa",
+   "F6.l": "96eac8a9f076",
+   "F6.m": "d427e3546019",
+   "F6.n": "4d23dcdfe4df",
+   "F6.o": "bef223fc604e",
+   "F6.p": "2f81432a68f9",
+   "F6.q": "2745fce36bf4"
+  }
+ }
+}

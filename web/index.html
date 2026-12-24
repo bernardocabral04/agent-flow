@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <!-- Dark unless the device asks for light (DESIGN "Themes"), as tokens.css:
+         the UA takes the device's stated preference, else the first. -->
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#16191d" media="not (prefers-color-scheme: light)" data-scheme="dark" />
+    <meta name="theme-color" content="#eceef1" media="(prefers-color-scheme: light)" data-scheme="light" />
+    <meta name="apple-mobile-web-app-title" content="Agent Flow" />
+    <title>Agent Flow</title>
+    <!-- The stored theme, on <html> before the first paint (BST-1): store/theme.ts,
+         built as a classic /theme.js (vite.config.ts), run here synchronously. -->
+    <script vite-ignore src="/theme.js"></script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

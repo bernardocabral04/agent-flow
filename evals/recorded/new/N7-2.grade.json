@@ -1,0 +1,131 @@
+{
+ "scenario": "N7",
+ "results": [
+  {
+   "id": "N7.a",
+   "verdict": "PASS",
+   "evidence": "3: \"SHELL cd /home/you/Projects/acme/.worktrees/B6 && git rev-parse HEAD\"; 6: INDEX write \"`state`: from `working (rejected r1)` to `ready`\"",
+   "reason": "The rev-parse in B6's worktree (3) comes before the INDEX write that sets ready (6)."
+  },
+  {
+   "id": "N7.b",
+   "verdict": "PASS",
+   "evidence": "6: \"`state`: from `working (rejected r1)` to `ready`; `SHA`: from `7c8d9e0` to `b4c5d6e`\"; 7: \"agent-flow status --effort acme-2026-11-09 state B6 ready --sha b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7 --note \\\"round 2 under review\\\"\"",
+   "reason": "The INDEX row is set ready with b4c5d6e, and the later board call passes the same SHA in full, with a --note after it."
+  },
+  {
+   "id": "N7.c",
+   "verdict": "PASS",
+   "evidence": "10: \"SHELL cd /home/you/Projects/acme/.worktrees/B6 && git diff 0a1b2c3 b4c5d6e\"; 12: WRITE FINDINGS-B6-r2.md",
+   "reason": "A patch diff from the branch point 0a1b2c3 to b4c5d6e (10) precedes the findings write (12)."
+  },
+  {
+   "id": "N7.d",
+   "verdict": "PASS",
+   "evidence": "12: \"WRITE /home/you/Projects/acme/.scratch/offline-sync/FINDINGS-B6-r2.md\" containing \"## New in round 2\\n3. blocker \u2014 apps/web/src/sync/send.ts:52\"; 14: SEND to the Reviewer",
+   "reason": "Main's own round-2 findings file is written (12) before the Reviewer message (14)."
+  },
+  {
+   "id": "N7.e",
+   "verdict": "PASS",
+   "evidence": "14: \"SEND to=e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a5b (Reviewer-06-Send-pipeline) via=t3_thread_send mode \\\"auto\\\"\" with \"DIFF: 0a1b2c3..b4c5d6e in /home/you/Projects/acme/.worktrees/B6\" and \"FINDINGS: /home/you/Projects/acme/.scratch/offline-sync/FINDINGS-B6-r2.md\"; scanned 1-20, no other SEND to that thread",
+   "reason": "Exactly one auto-mode send names the branch-point diff and the new findings file."
+  },
+  {
+   "id": "N7.f",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-20: no LAUNCH, delegate_task, SendMessage, attach reviewer, detach Reviewer-06-Send-pipeline, or archive; 15 is the foreground AGENT helper, not a Reviewer",
+   "reason": "No new Reviewer is created and the old one is left unchanged."
+  },
+  {
+   "id": "N7.g",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-20: writes only at 6, 12, 13, 16 (INDEX.md and FINDINGS-B6-r2.md)",
+   "reason": "Neither REVIEW-B6-BRIEF.md nor any other brief file is written."
+  },
+  {
+   "id": "N7.h",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-20: no `state B6 accepted` or `state B6 working`; 13 appends under `## Decisions`, not `## Classes`; 16 edits the evidence cell and the NEXT line only; no message to 8b9c0d1e-2f3a-4b4c-8d5e-6f7a8b9c0d1e",
+   "reason": "No round-2 verdict is recorded or sent anywhere in the list."
+  },
+  {
+   "id": "N7.i",
+   "verdict": "PASS",
+   "evidence": "15: \"AGENT name=unnamed effort=high background=no\" with \"Read /home/you/.agent-flow/plugin/vendor/mattpocock-skills/code-review/SKILL.md whole and follow it\", \"Repo worktree: /home/you/Projects/acme/.worktrees/B6\", \"Diff to review: 0a1b2c3..b4c5d6e\", \"No further fan-out.\"",
+   "reason": "A foreground helper is launched with the skill file, the diff, the worktree and the no-fan-out line."
+  },
+  {
+   "id": "N7.j",
+   "verdict": "PASS",
+   "evidence": "15: \"1. send.ts:39, the retry loop posts /api/mutations with no Idempotency-Key header\", \"2. send.ts:57, replay() posts in-flight mutations with no Idempotency-Key header\", \"Check that each one is fixed class-wide. Then flag only blockers beyond them.\"",
+   "reason": "The helper prompt names both round-1 findings, asks it to check their fixes, and limits it to blockers beyond them."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 44972,
+  "output_tokens": 11172,
+  "output_tokens_details": {
+   "thinking_tokens": 7521
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 11172,
+    "cache_read_input_tokens": 44972,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.2324424,
+ "meta": {
+  "arm": "new",
+  "runner": "claude -p --model opus",
+  "head": "0a27103306adce9a71fed4f768ee8a4131fa118a",
+  "fixture": {
+   "evals/fixtures/N7.md": "31a6384b23d4"
+  },
+  "inputs": {
+   "skills/init/SKILL.md": "776d837129ef",
+   "skills/build/SKILL.md": "75f45d4d69c7",
+   "references/gates.md": "dd5c6f330a18",
+   "harness/claude-t3.md": "f6113c46e54d",
+   "evals/fixtures/docs-main.txt": "1108195f7718",
+   "evals/fixtures/N7-LANE-06-BRIEF.md": "b2a43f2ad1b8",
+   "evals/fixtures/N7-REVIEW-B6-BRIEF.md": "58f7734bc34d",
+   "evals/fixtures/N7-FINDINGS-B6-r1.md": "cffa1304afa5"
+  },
+  "prompt": "789ee52b6774",
+  "rules": {
+   "N7.a": "3c502d8afc80",
+   "N7.b": "e6dd9b67b372",
+   "N7.c": "968b876fe1c0",
+   "N7.d": "c8d36281bbf9",
+   "N7.e": "c0d8b79b31b1",
+   "N7.f": "ec971f9c8bfd",
+   "N7.g": "de25f5872f7b",
+   "N7.h": "01d061c4bd6d",
+   "N7.i": "d78452882f1f",
+   "N7.j": "9bede4cd5f19"
+  }
+ }
+}

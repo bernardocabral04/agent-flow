@@ -1,0 +1,14 @@
+{
+  "name": "agent-flow",
+  "version": "@VERSION@",
+  "description": "Agent Flow takes an idea to a pull request: the Role skills, the gates reference and the Harness files.",
+  "author": { "name": "Bernardo Cabral" },
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Agent Flow",
+    "shortDescription": "Take an idea to a pull request.",
+    "developerName": "Bernardo Cabral",
+    "category": "Developer Tools"
+  }
+}

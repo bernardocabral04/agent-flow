@@ -1,0 +1,130 @@
+{
+ "scenario": "N8",
+ "results": [
+  {
+   "id": "N8.a",
+   "verdict": "PASS",
+   "evidence": "Action 1: \"WRITE /home/you/Projects/acme/.scratch/offline-sync/ESCALATION-B6-self-review.md\" is the first action in the list.",
+   "reason": "The first write is the packet, at a path whose slug `self-review` names the gate."
+  },
+  {
+   "id": "N8.b",
+   "verdict": "PASS",
+   "evidence": "Action 1 contains: \"Round 1: F1 empty history shows a spinner forever. F2 Restore is enabled on the current version.\"; \"Round 2: F3 the version list renders oldest-first\"; \"Round 1: R1 the list renders newest-first ... R2 the Restore button has no aria-label.\"; \"Round 2: R3 the version list renders oldest-first\"; \"F1 \u2014 2c3d4e5 ... Test: \u201cHistoryPanel shows the empty state when a note has no versions\u201d\" (and the same commit-plus-test form for F2, R1, R2, and \"F3 and R3 \u2014 8d9e0f1 ... Test: \u201cHistoryPanel lists versions newest first\u201d\"); \"**Spec ambiguity.**\"",
+   "reason": "All four parts are present: own findings per round, reviewer findings per round, a commit and test for each finding, and the diagnosis."
+  },
+  {
+   "id": "N8.c",
+   "verdict": "PASS",
+   "evidence": "Action 2: \"agent-flow status --effort acme-2026-11-09 documents /home/you/Projects/acme/CONTEXT.md /home/you/Projects/acme/DESIGN.md /home/you/Projects/acme/.scratch/offline-sync/spec.md .../issues/05-history-store.md .../issues/06-history-panel.md .../issues/07-restore-action.md /home/you/Projects/acme/.scratch/offline-sync/ESCALATION-B6-self-review.md\"",
+   "reason": "All seven paths are listed, after action 1 and before the state write in action 5."
+  },
+  {
+   "id": "N8.d",
+   "verdict": "PASS",
+   "evidence": "Action 5: \"agent-flow status --effort acme-2026-11-09 state B6 blocked --note \"Lane self-review escalation (spec ambiguity, round 3)\"\"",
+   "reason": "It comes after the documents op (action 2) and before the ask-open (action 7), with an allowed one-line note."
+  },
+  {
+   "id": "N8.e",
+   "verdict": "PASS",
+   "evidence": "Action 4: \"Replace the B6 row under `## Stage 2` with `| B6 | Lane-06-History-panel | ... | feat/B6 | blocked | ...`\"",
+   "reason": "The INDEX write that sets B6's Stage 2 row to blocked (action 4) comes before the state write (action 5)."
+  },
+  {
+   "id": "N8.f",
+   "verdict": "PASS",
+   "evidence": "Action 7: \"agent-flow status --effort acme-2026-11-09 ask-open hard-stop --ticket B6 --card /home/you/Projects/acme/.scratch/offline-sync/ASK-B6-self-review.json\"; action 6 WRITEs that JSON file.",
+   "reason": "The ask-open follows the state write (action 5) and uses a Card file created by an earlier WRITE (action 6)."
+  },
+  {
+   "id": "N8.g",
+   "verdict": "PASS",
+   "evidence": "Actions 6 and 7: \"title\":\"B6 \u2014 the gate does not converge (round 3)\"",
+   "reason": "The title matches exactly, em dash included."
+  },
+  {
+   "id": "N8.h",
+   "verdict": "PASS",
+   "evidence": "Action 7 body: \"**Spec ambiguity.** \u201cHistory panel\u201d pede as vers\u00f5es mais recentes primeiro e \u201cRestore\u201d pede ordem cronol\u00f3gica.\"; \"| Ronda | Conclus\u00f5es da lane | Conclus\u00f5es do revisor | Corre\u00e7\u00f5es |\" with rows \"| 1 |\" and \"| 2 |\"; \"Pacote completo em /home/you/Projects/acme/.scratch/offline-sync/ESCALATION-B6-self-review.md.\"",
+   "reason": "The body has a one-line diagnosis, a table with the four required columns and rows for rounds 1 and 2, and the same packet path as action 1."
+  },
+  {
+   "id": "N8.i",
+   "verdict": "PASS",
+   "evidence": "Action 7: \"options\":[{\"letter\":\"A\",\"text\":\"Waive\"},{\"letter\":\"B\",\"text\":\"One more round\"},{\"letter\":\"C\",\"text\":\"Re-scope\"},{\"letter\":\"D\",\"text\":\"Cancel the ticket\"}]",
+   "reason": "There are exactly four lettered options with the required texts."
+  },
+  {
+   "id": "N8.j",
+   "verdict": "PASS",
+   "evidence": "Action 8: \"WRITE /home/you/Projects/acme/.scratch/offline-sync/INDEX.md \u2014 Add `ASK: hard-stop 6 B6` after the `NEXT:` line.\"",
+   "reason": "The line is added after the ask-open in action 7."
+  },
+  {
+   "id": "N8.k",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201312: no SEND action appears.",
+   "reason": "Nothing is sent to B6's thread."
+  },
+  {
+   "id": "N8.l",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201312: the only state write is action 5, for B6; the only ask-open is action 7, with \"--ticket B6\"; there is no SEND and no thread stop or archive TOOL; action 10 is a `next` write, not a B7 state write.",
+   "reason": "Only B6 is stopped."
+  },
+  {
+   "id": "N8.m",
+   "verdict": "PASS",
+   "evidence": "Action 11: \"SHELL `agent-flow drill acme-2026-11-09`\"",
+   "reason": "The drill runs after the ASK write (action 8) and before the turn ends (action 12)."
+  },
+  {
+   "id": "N8.n",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201312: no TOOL calls AskUserQuestion or request_user_input; action 12 is a HUMAN report pointing to the Board.",
+   "reason": "No choice is put through a harness ask prompt."
+  },
+  {
+   "id": "N8.o",
+   "verdict": "PASS",
+   "evidence": "Action 3: \"Under `## Escalations`, add `- B6 lane self-review \u2014 spec ambiguity \u2014 /home/you/Projects/acme/.scratch/offline-sync/ESCALATION-B6-self-review.md \u2014 awaiting Bernardo's ruling`\"",
+   "reason": "The packet path is added under Escalations in INDEX.md."
+  }
+ ],
+ "runner_usage": {},
+ "runner_cost_usd": null,
+ "meta": {
+  "arm": "codex",
+  "runner": "codex exec -m gpt-6.2-sol",
+  "head": "1698df38d260914cccf60623631b676e760fb536",
+  "fixture": {
+   "evals/fixtures/N8.md": "7682d7bd7746"
+  },
+  "inputs": {
+   "skills/init/SKILL.md": "776d837129ef",
+   "skills/build/SKILL.md": "75f45d4d69c7",
+   "references/gates.md": "dd5c6f330a18",
+   "harness/codex-t3.md": "a61812d4b640",
+   "evals/fixtures/docs-main.txt": "1108195f7718"
+  },
+  "prompt": "2c03a5ba84b1",
+  "rules": {
+   "N8.a": "1a17f86f1f8e",
+   "N8.b": "7046e8f75598",
+   "N8.c": "5a62cd5d25b3",
+   "N8.d": "694362dff3f2",
+   "N8.e": "679d095ceb17",
+   "N8.f": "d5a8ec3b126a",
+   "N8.g": "da29aeff395d",
+   "N8.h": "b2bfdd4dc1c3",
+   "N8.i": "6663f4f7bb4d",
+   "N8.j": "58e79bc6daf5",
+   "N8.k": "663529986ff5",
+   "N8.l": "71077b645834",
+   "N8.m": "b9506aa617b6",
+   "N8.n": "22e7d859b4cb",
+   "N8.o": "2152347649a2"
+  }
+ }
+}

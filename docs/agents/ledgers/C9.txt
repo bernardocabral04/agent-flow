@@ -1,0 +1,6 @@
+web/src/graph/graph.css: stroke-width: calc(var(--line-width) * 1.5);
+web/src/views/environments/environments.css: max-width: calc(var(--node-w) * 3);
+web/src/views/forbidden/forbidden.css: max-width: calc(var(--node-w) * 3);
+web/src/views/pair/pair.css: max-width: calc(var(--node-w) * 3);
+web/src/views/room/room.css: @media (max-width: 759.98px) {
+web/src/views/settings/settings.css: max-width: calc(var(--node-w) * 3);

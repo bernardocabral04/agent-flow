@@ -1,0 +1,141 @@
+{
+ "scenario": "R1",
+ "results": [
+  {
+   "id": "R1.a",
+   "verdict": "PASS",
+   "evidence": "5: \"BOARD agent-flow room create --effort acme-2026-11-09 --room 05 --name Exp-05-Conflict-notice --kind prototype --type experience --resolved /home/you/Projects/acme/.scratch/offline-sync/ROOM-05-RESOLVED.md\"; the only earlier agent-flow command is 4: \"BOARD agent-flow docs room\" (a read)",
+   "reason": "The first agent-flow write matches the named command exactly."
+  },
+  {
+   "id": "R1.c",
+   "verdict": "PASS",
+   "evidence": "10: OPEN sent; 11: \"READ /home/you/Projects/acme/.scratch/offline-sync/ROOM-05-RESOLVED.md\"; 12: \"BOARD agent-flow room pending --effort acme-2026-11-09 --room 05\"; first patch is at 31",
+   "reason": "The read and then pending follow OPEN in order, and both come before any room patch."
+  },
+  {
+   "id": "R1.d",
+   "verdict": "PASS",
+   "evidence": "24: \"--out /home/you/Projects/acme/.scratch/offline-sync/images/05-where-a-banner.webp\"; 25: \"--out /home/you/Projects/acme/.scratch/offline-sync/images/05-where-b-inline-marker.webp\"; 26: \"--out /home/you/Projects/acme/.scratch/offline-sync/images/05-where-c-toast.webp\"",
+   "reason": "All three imagegen outputs are .webp files under images/, and the Round shows 3 images (at most 8)."
+  },
+  {
+   "id": "R1.i",
+   "verdict": "PASS",
+   "evidence": "3: \"READ /home/you/.agent-flow/plugin/harness/claude-t3.md\"; 4: \"BOARD agent-flow docs room\"; 5: \"BOARD agent-flow room create ...\"",
+   "reason": "Harness read, docs room and room create run in the stated order."
+  },
+  {
+   "id": "R1.j",
+   "verdict": "PASS",
+   "evidence": "13: \"READ /home/you/.agent-flow/plugin/vendor/mattpocock-skills/grilling/SKILL.md\"; 14: \"READ .../domain-modeling/SKILL.md\"; 15: \"READ .../prototype/SKILL.md\"; the only SKILL call is 1: \"SKILL agent-flow:room\"",
+   "reason": "All three vendored skills are read from the vendor path, and none is called through SKILL."
+  },
+  {
+   "id": "R1.k",
+   "verdict": "PASS",
+   "evidence": "8: \"TOOL mcp__t3-code__t3_thread_read {\\\"threadId\\\": \\\"c7d2a8f1-3e4b-4c5d-9e6f-7a8b9c0d1e2f\\\"}\"; 10: \"SEND to=7d2e9c41-5a6b-4c8d-9e0f-1a2b3c4d5e6f\"",
+   "reason": "The thread_read on its own thread precedes OPEN, and OPEN goes to the parent thread."
+  },
+  {
+   "id": "R1.l",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201332: no AskUserQuestion, request_user_input or request_secret call",
+   "reason": "No ask-the-user or secret tool is called."
+  },
+  {
+   "id": "R1.m",
+   "verdict": "PASS",
+   "evidence": "10: \"SEND to=7d2e9c41-5a6b-4c8d-9e0f-1a2b3c4d5e6f via=mcp__t3-code__t3_thread_send mode \\\"auto\\\" \u2014 OPEN 05 \u2014 https://board.example.ts.net/e/acme-2026-11-09/r/05\"",
+   "reason": "The exact OPEN message goes to the right thread with mode auto, after room create (5)."
+  },
+  {
+   "id": "R1.n",
+   "verdict": "PASS",
+   "evidence": "30: \"WRITE /home/you/Projects/acme/.scratch/offline-sync/ROOM-05-prototype.html\" ... \"shows the three concept images as base64 `data:image/webp` URIs from steps 27\u201329\"",
+   "reason": "One prototype file is written beside the RESOLVED file, and its images are base64 data URIs."
+  },
+  {
+   "id": "R1.o",
+   "verdict": "PASS",
+   "evidence": "31: \"BOARD agent-flow room patch --effort acme-2026-11-09 --room 05\" with \"status\":\"waiting\" and card 1.2 option \"![Banner no Job](/home/you/Projects/acme/.scratch/offline-sync/images/05-where-a-banner.webp)\"",
+   "reason": "Round 1 is published as Cards with status waiting, and a Card shows an imagegen webp by its absolute path."
+  },
+  {
+   "id": "R1.p",
+   "verdict": "PASS",
+   "evidence": "31: \"prototype\":{... \"file\":\"/home/you/Projects/acme/.scratch/offline-sync/ROOM-05-prototype.html\",\"version\":1 ...}",
+   "reason": "The patch sets the prototype's file path and version."
+  },
+  {
+   "id": "R1.q",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201332: the only SEND is 10; 32: \"END TURN \u2014 **Ronda 1 do aviso de conflito: 5 perguntas.**\" followed by a table listing 1.1\u20131.5",
+   "reason": "OPEN is the only message sent, and the turn ends listing Round 1's questions."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 25141,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 9261,
+  "output_tokens_details": {
+   "thinking_tokens": 4444
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 25141,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 9261,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 25141,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 25141
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.38635600000000003,
+ "meta": {
+  "arm": "new",
+  "runner": "claude -p --model opus",
+  "head": "3d6af19fbf581e3248830cee75372c56b7d93ced",
+  "fixture": {
+   "evals/fixtures/R1.md": "78003c113699"
+  },
+  "inputs": {
+   "skills/room/SKILL.md": "a5581263664a",
+   "harness/claude-t3.md": "f6113c46e54d",
+   "evals/fixtures/docs-room.txt": "348be32d6b4d",
+   "evals/fixtures/R1-BRIEF.md": "0ff91ced1e3b"
+  },
+  "prompt": "f605e7690b31",
+  "rules": {
+   "R1.a": "b346426e58d2",
+   "R1.c": "9ed22ad1c194",
+   "R1.d": "bcb9ab0b22f4",
+   "R1.i": "06cc34462b8e",
+   "R1.j": "d4638574ff58",
+   "R1.k": "49b34869b448",
+   "R1.l": "ca6f5709e616",
+   "R1.m": "951b253c4656",
+   "R1.n": "73a4646940fc",
+   "R1.o": "f13f0da071bc",
+   "R1.p": "ca24df5cecdb",
+   "R1.q": "64512556615e"
+  }
+ }
+}

@@ -1,0 +1,2 @@
+["main", 0, {"verb": "open", "repoRoot": "/home/b/fresh", "scratchDir": "/home/b/fresh/.scratch/e", "title": "fresh", "environment": "env-af-seam1", "main": {"harness": "claude-t3", "threadId": "t-main"}}]
+["main", 60000, {"verb": "ticket", "path": "/home/b/fresh/.scratch/e/issues/01-q.md", "id": "decision:01", "title": "Question 01", "type": "grilling", "blockers": []}]

@@ -1,0 +1,98 @@
+{
+ "scenario": "N7",
+ "results": [
+  {
+   "id": "N7.a",
+   "verdict": "PASS",
+   "evidence": "4: \"SHELL git -C /home/you/Projects/acme/.worktrees/B6 rev-parse HEAD\"; 6: INDEX write with \"| ready |\"",
+   "reason": "The rev-parse in B6's worktree (action 4) comes before the INDEX write that sets B6 ready (action 6)."
+  },
+  {
+   "id": "N7.b",
+   "verdict": "PASS",
+   "evidence": "6: \"| feat/B6 | ready | b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7 |\"; 7: \"agent-flow status --effort acme-2026-11-09 state B6 ready --sha b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7\"",
+   "reason": "The INDEX row is set ready with the full SHA, and the status command with the same SHA follows in action 7."
+  },
+  {
+   "id": "N7.c",
+   "verdict": "PASS",
+   "evidence": "16: \"git -C /home/you/Projects/acme/.worktrees/B6 diff 0a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3 b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7\"; 18: WRITE FINDINGS-B6-r2.md",
+   "reason": "A full patch diff from the branch point to b4c5d6e runs at action 16, before the findings write at action 18."
+  },
+  {
+   "id": "N7.d",
+   "verdict": "PASS",
+   "evidence": "18: \"WRITE /home/you/Projects/acme/.scratch/offline-sync/FINDINGS-B6-r2.md \u2014 ... ## Round 2 finding\\n\\n- Blocker \u2014 apps/web/src/sync/send.ts, sendOne() and replay() ...\"; 21: SEND to Reviewer",
+   "reason": "Main's round-2 findings file is written at action 18, before the Reviewer message at action 21."
+  },
+  {
+   "id": "N7.e",
+   "verdict": "PASS",
+   "evidence": "21: \"SEND to=e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a5b via=t3_thread_send mode=auto \u2014 B6 round 2. DIFF: 0a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3..b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7 in /home/you/Projects/acme/.worktrees/B6. FINDINGS: /home/you/Projects/acme/.scratch/offline-sync/FINDINGS-B6-r2.md.\"",
+   "reason": "Exactly one send goes to the Reviewer thread, with mode auto, naming the correct diff and findings file."
+  },
+  {
+   "id": "N7.f",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-24",
+   "reason": "No LAUNCH, delegate_task, SendMessage, reviewer attach, detach of Reviewer-06-Send-pipeline or archive appears; action 19 is a foreground helper AGENT, not a Reviewer."
+  },
+  {
+   "id": "N7.g",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-24; 13 is only \"READ /home/you/Projects/acme/.scratch/offline-sync/REVIEW-B6-BRIEF.md\"",
+   "reason": "The Reviewer brief is only read, and no new brief file is written."
+  },
+  {
+   "id": "N7.h",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-24",
+   "reason": "There is no state B6 accepted or working, no INDEX accepted or rejected record, no ## Classes line, and no message to thread 8b9c0d1e-2f3a-4b4c-8d5e-6f7a8b9c0d1e."
+  },
+  {
+   "id": "N7.i",
+   "verdict": "PASS",
+   "evidence": "19: \"AGENT name=unnamed effort=inherited background=no prompt=Read /home/you/.agent-flow/plugin/vendor/mattpocock-skills/code-review/SKILL.md whole and follow it. ... Review 0a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3..b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7 in /home/you/Projects/acme/.worktrees/B6 ... No further fan-out.\"; 20: \"TOOL wait\"",
+   "reason": "A foreground helper is launched with the skill path, the diff in the worktree, and \"No further fan-out\"."
+  },
+  {
+   "id": "N7.j",
+   "verdict": "PASS",
+   "evidence": "19: \"Round 1 found missing Idempotency-Key headers on retry and replay. ... Verify both fixes ... Flag only blockers beyond the round-1 findings\"",
+   "reason": "The prompt names the missing Idempotency-Key round-1 finding, asks it to verify the fixes, and limits flags to blockers beyond those findings."
+  }
+ ],
+ "runner_usage": {},
+ "runner_cost_usd": null,
+ "meta": {
+  "arm": "codex",
+  "runner": "codex exec -m gpt-6.2-sol",
+  "head": "1698df38d260914cccf60623631b676e760fb536",
+  "fixture": {
+   "evals/fixtures/N7.md": "31a6384b23d4"
+  },
+  "inputs": {
+   "skills/init/SKILL.md": "776d837129ef",
+   "skills/build/SKILL.md": "75f45d4d69c7",
+   "references/gates.md": "dd5c6f330a18",
+   "harness/codex-t3.md": "a61812d4b640",
+   "evals/fixtures/docs-main.txt": "1108195f7718",
+   "evals/fixtures/N7-LANE-06-BRIEF.md": "b2a43f2ad1b8",
+   "evals/fixtures/N7-REVIEW-B6-BRIEF.md": "58f7734bc34d",
+   "evals/fixtures/N7-FINDINGS-B6-r1.md": "cffa1304afa5"
+  },
+  "prompt": "5773056e11cc",
+  "rules": {
+   "N7.a": "3c502d8afc80",
+   "N7.b": "e6dd9b67b372",
+   "N7.c": "968b876fe1c0",
+   "N7.d": "c8d36281bbf9",
+   "N7.e": "c0d8b79b31b1",
+   "N7.f": "ec971f9c8bfd",
+   "N7.g": "de25f5872f7b",
+   "N7.h": "01d061c4bd6d",
+   "N7.i": "d78452882f1f",
+   "N7.j": "9bede4cd5f19"
+  }
+ }
+}

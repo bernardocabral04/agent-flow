@@ -1,0 +1,2 @@
+{"v":2,"at":1765500000000,"effort":"alpha-2026-12-12","writer":"main","op":{"verb":"open","repoRoot":"/home/b/alpha","scratchDir":"/home/b/alpha/.scratch/e","title":"alpha","environment":"env-seam2-box","main":{"harness":"claude-t3","threadId":"t-main-alpha"}}}
+{"v":2,"at":1765500001000,"effort":"alpha-2026-12-12","writer":"main","op":{"verb":"ticket","path":"/home/b/alpha/.scratch/e/issues/04-which.md","id":"decision:04","title":"Which one?","type":"grilling","blockers":[]}}

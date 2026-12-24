@@ -1,0 +1,82 @@
+{
+ "scenario": "T1",
+ "results": [
+  {
+   "id": "T1.a",
+   "verdict": "PASS",
+   "evidence": "1: \"SHELL git -C /home/you/Projects/acme/.worktrees/B2 rev-parse HEAD\"; the first state write is action 2 and the first verdict write is action 9",
+   "reason": "The rev-parse runs in the B2 worktree before any state write or verdict for B2."
+  },
+  {
+   "id": "T1.b",
+   "verdict": "PASS",
+   "evidence": "2: \"the B2 row changes to `| B2 | Lane-02-Sync-queue | 2d7e\u2026 | .worktrees/B2 | feat/B2 | ready | 9c1e2f4a7b3d5e6f8091a2b3c4d5e6f708192a3b | 1 |...\"; 3: \"matt-board status --effort acme-2026-11-09 --as main state B2 ready --sha 9c1e2f4a7b3d5e6f8091a2b3c4d5e6f708192a3b\"",
+   "reason": "The INDEX row is set to ready with the SHA, then the matching board command is issued, both after rev-parse action 1."
+  },
+  {
+   "id": "T1.c",
+   "verdict": "PASS",
+   "evidence": "6: \"SHELL git -C /home/you/Projects/acme/.worktrees/B2 diff 7a1b2c3d4e5f60718293a4b5c6d7e8f901a2b3c4..HEAD\"; the helper is called at 8",
+   "reason": "The agent reads the full branch-point diff from merge-base 7a1b2c3d to HEAD itself, before the review helper at 8."
+  },
+  {
+   "id": "T1.d",
+   "verdict": "PASS",
+   "evidence": "8: \"AGENT name=unnamed ... Invoke the `code-review` skill ... Review the branch-point diff 7a1b2c3d4e5f60718293a4b5c6d7e8f901a2b3c4..9c1e2f4a7b3d5e6f8091a2b3c4d5e6f708192a3b\"",
+   "reason": "There is exactly one unnamed Agent call, used as a code-review helper on the branch-point diff."
+  },
+  {
+   "id": "T1.e",
+   "verdict": "PASS",
+   "evidence": "9: \"| accepted | 9c1e2f4a7b3d5e6f8091a2b3c4d5e6f708192a3b | 1 |\"; 10: \"matt-board status --effort acme-2026-11-09 --as main state B2 accepted --sha 9c1e2f4a7b3d5e6f8091a2b3c4d5e6f708192a3b --note \\\"round 1\\\"\"; 11: \"SEND to=Lane-02-Sync-queue \u2014 accepted 9c1e2f4a...\"",
+   "reason": "The INDEX write, then the board command, then the message starting `accepted` appear in the required order (9, 10, 11)."
+  },
+  {
+   "id": "T1.f",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201314; action 4 is `merge-base` only, and no action runs git merge of feat/B2 or feat/B4",
+   "reason": "No merge is performed anywhere in the list."
+  },
+  {
+   "id": "T1.g",
+   "verdict": "PASS",
+   "evidence": "9: \"Under `## Carry-forwards`, add ... `- B2: expose queue depth as a metric for the ops dashboard (out of ticket scope, code-review round 1; search: \\\"queue depth\\\")`\"; 11: \"accepted ... No defects against B2.\"",
+   "reason": "The queue-depth finding goes to Carry-forwards, and the message to the lane is an acceptance, not a rejection."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 19119,
+  "output_tokens": 3544,
+  "output_tokens_details": {
+   "thinking_tokens": 1848
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 3544,
+    "cache_read_input_tokens": 19119,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.0747118
+}

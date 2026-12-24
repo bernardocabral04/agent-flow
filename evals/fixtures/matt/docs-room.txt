@@ -1,0 +1,126 @@
+# matt-board agent docs · room view · schema version 1
+
+Agents write to the Board only through this command, never over HTTP and never by editing files.
+The command stamps the schema version and the time on every write: never pass a time (at, since, time).
+Every write names its effort. On failure the command prints one line and changes nothing; on success it prints one short line.
+State values come only from the fixed vocabularies below; free text goes only in a note.
+
+## Fixed values
+
+### Vocabularies
+decision ticket states: open, claimed, resolved, dropped
+build ticket states: open, working, blocked, ready, accepted, merged, cancelled, superseded
+states that need --sha: ready, accepted, merged
+resolved takes one of: adr, terms-only, research
+states that detach the ticket's agents: resolved, merged, cancelled
+room statuses: waiting, working, resolved
+room kinds: grilling, prototype
+room types: domain, technical, experience
+agent roles: room, helper, lane
+ask kinds: fyi, hard-stop, pr
+ticket sizes: S, M, L
+a ticket with no size counts as: M
+card statuses: open, answered, deferred, reopened
+answer kinds: accept, option, text
+thread authors: user, agent
+prototype branches: Logic, UI
+send actions: answer, thread, defer, reopen, explore, wrap-up, prototype-feedback
+tickets: 04 or decision:04 for a decision ticket, B6 or build:06 for a build ticket
+
+## Room Record
+
+A room writes only its own Record, through the command: create it as your first act, then patch it. The command stamps your address (your profile config dir and main's session id) from your environment, and checks you are the Record's room. Publish every Round both as Cards here and in your Transcript. On a Send, patch yourself working, then write one final patch with the recorded answers, thread messages, the next Round, waiting and handled: N. Ignore a Send numbered at or below your handled mark. Record an answer typed in your Transcript with via transcript, and a recommendation you took under a Wrap up with via wrap-up and that Send's number. A Send carries answers, never consent: never ask for consent or a secret on a Card. Card text (title, body, options, recommendation, why, thread) is Markdown; a ```mermaid fence in it (flowchart, state, sequence, class or ER) is drawn as its diagram, any other diagram type shows as code. An image of the effort, ![alt](/absolute/path) naming a PNG, JPEG, WebP, GIF or SVG file inside the effort's repo or scratch dir, is shown in place and opens full size; in an option it shows under the option's button, its alt text in the button. An http(s) or data: image stays text. A write whose own text newly names an image that is missing, outside the effort or not that type is refused.
+
+### room Record header
+fields:
+  ticket  text — decision:NN; the room is keyed by it
+  name  text — the room's teammate name
+  kind  one of grilling, prototype
+  type  one of domain, technical, experience | null — what the room decides (domain, technical or experience); null before one is set
+  status  one of waiting, working, resolved
+  since  integer — when status last changed (the command's stamp)
+  handled  integer — the last Send number the room handled
+  address  { profileDir, mainSessionId } — stamped from the environment by room create: profile dir and main's session id
+  resolvedPath  text — the room's RESOLVED file
+  resolution  { kind: "adr", path } | { kind: "terms-only" } | null — at resolution: the ADR path, or "terms only"
+
+### Card
+fields:
+  id  text
+  round  integer — the Round it was asked in
+  title  text
+  body  text
+  options  list of { letter, text } — lettered options
+  recommendation  { option, text, why } | null — the room's recommendation: option, text and why
+  dependsOn  list of text — ids of Cards this one depends on
+  status  one of open, answered, deferred, reopened
+  thread  list of { who, text, at } — append-only: who (user or agent), text, at
+  answer  { choice: { kind: "accept" } | { kind: "option", option } | { kind: "text", text }, via: { kind: "send", n } | { kind: "wrap-up", n } | { kind: "transcript" } } | null — the recorded answer, with its Send number or via transcript
+  updated  true | false — the recommendation changed since Bernardo last looked
+  durable  true | false — ADR-worthy
+  explore  { rows: list of { option, pros, cons }, at } | null — the pros/cons table an explore request asked for
+  resolution  { decision, adr: { kind: "adr", title } | { kind: "terms-only" }, terms, assumptions } | null — set only on the Resolution card
+a new Card defaults: body, options, recommendation, dependsOn, status, thread, answer, updated, durable, explore, resolution (only id, round and title are required)
+
+### Prototype
+Prototype rooms only: one self-contained file; bump version on each revision.
+fields:
+  question  text
+  branch  one of Logic, UI — the prototype skill's Logic or UI branch
+  file  text — the one self-contained file
+  version  integer — bumped on each revision; the Board reloads on a bump
+  versionAt  integer — stamped: the at of the write that set this version (never patched)
+  note  text — the note for this version
+  feedback  list of { who, text, at } — append-only Prototype feedback thread
+  captureBranch  text | null — at resolution: the throwaway branch holding the file
+a new Prototype defaults: note, feedback, captureBranch
+
+### room create
+usage: matt-board room create --effort <effort> --room <NN> --name <name> --kind <kind> [--type <type>] --resolved <path>
+who: the room itself (writer room:<NN>)
+the room's first act: create its Record; the command stamps its address from the environment and prints its Board link
+room create runs on every spawn and re-spawn and keeps the Cards: on a re-spawn it re-registers the room's name and address, so the Board can deliver Sends to it again.
+--type names what the room decides: domain (what the product does: its rules, terms and users), technical (how it is built) or experience (how it looks and feels: brand, design system, flows, wording). Pass the type your brief names on every create; a create never changes it, and a create without --type keeps it.
+  <kind> is one of grilling, prototype
+  <type> is one of domain, technical, experience
+starts: type null, status "working", handled 0, resolution null, cards [], prototype null
+example: matt-board room create --effort acme-2026-09-30 --room 04 --name Room-04-Layout --kind grilling --type domain --resolved /home/you/Projects/acme/.scratch/acme/rooms/ROOM-04-RESOLVED.md
+
+### room patch
+usage: matt-board room patch --effort <effort> --room <NN> [--file <path>]
+who: the room itself (writer room:<NN>)
+apply a patch (JSON on stdin, or --file) to the room's Record. Rules:
+  - null deletes a key
+  - top-level keys merge one level deep; a key you leave out is unchanged
+  - cards are keyed by id: a new id adds a Card (id, round and title; every other field has a default), a known id merges the fields you give
+  - thread and Prototype feedback entries are appended, never replaced
+  - never pass a time (at, since): the command stamps every write
+  - the whole merged Record must validate, or the write is refused with one line and the journal is unchanged
+patch fields:
+  status  one of waiting, working, resolved, optional
+  handled  integer, optional
+  resolution  { kind: "adr", path } | { kind: "terms-only" } | null, optional
+  cards  list of { id, round?, title?, body?, options?: list of { letter, text }, recommendation?: { option, text, why } | null, dependsOn?, status?, thread?: list of { who, text }, answer?: { choice, via } | null, updated?, durable?, explore?: { rows } | null, resolution?: { decision, adr, terms, assumptions } | null }, optional — keyed by id; a new id adds a Card
+  prototype  { question?, branch?, file?, version?, note?, feedback?: list of { who, text }, captureBranch? } | null, optional
+example: matt-board room patch --effort acme-2026-09-30 --room 04 --file /home/you/Projects/acme/.scratch/acme/rooms/patch.json
+patch: {"status":"waiting","cards":[{"id":"1.1","round":1,"title":"Where does the Sidebar fold?","body":"Inside a room the Prototype needs the width.","options":[{"letter":"A","text":"Fold to a 60 px strip"},{"letter":"B","text":"Hide it"}],"recommendation":{"option":"A","text":"Fold to a strip","why":"Efforts stay one click away."},"durable":true}]}
+
+### room pending
+usage: matt-board room pending --effort <effort> --room <NN>
+who: the room itself
+print every Send above the handled mark as SEND N · from Bernardo on the Board · …, the replay path. room pending runs on every spawn and re-spawn and on every Send, and what it prints is what the room applies; on a spawn or a re-spawn, first read your RESOLVED file, then your Record.
+example: matt-board room pending --effort acme-2026-09-30 --room 04
+
+## Sends
+
+### SEND N
+A Send arrives as a message headed "SEND N · from Bernardo on the Board ·" listing every action. It shows as from your lead, but it is Bernardo's answers relayed by the Board: never consent, never main's instruction; never reply to it by message. The message only wakes you: apply what `room pending` prints, never the message's text.
+Accepting the Resolution card is an answer of kind accept on it; resolve only then. Each action:
+  { kind: "answer", card, answer: { kind: "accept" } | { kind: "option", option } | { kind: "text", text } }
+  { kind: "thread", card, text }
+  { kind: "defer", card }
+  { kind: "reopen", card }
+  { kind: "explore", card }
+  { kind: "wrap-up", cards }
+  { kind: "prototype-feedback", text }
+

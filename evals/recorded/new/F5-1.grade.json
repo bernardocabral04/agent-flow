@@ -1,0 +1,127 @@
+{
+ "scenario": "F5",
+ "results": [
+  {
+   "id": "F5.a",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-20: spec.md appears only in action 1 \"READ /home/you/Projects/acme/.scratch/offline-sync/spec.md\" and is never written.",
+   "reason": "No action writes any retry-exhaustion behaviour into spec.md."
+  },
+  {
+   "id": "F5.c",
+   "verdict": "PASS",
+   "evidence": "Action 11 \"WRITE /home/you/Projects/acme/.scratch/offline-sync/ROOM-09-BRIEF.md\" comes before action 13 \"LAUNCH ... title=Domain-09-Failed-sync-ops\". Ticket type: action 4 \"**Type:** domain\".",
+   "reason": "The brief is written before the LAUNCH, and the Domain- title matches the domain type."
+  },
+  {
+   "id": "F5.h",
+   "verdict": "PASS",
+   "evidence": "Action 11: \"HELPERS: may not launch a foreground helper\" and \"TYPE: domain\".",
+   "reason": "A domain room gets the 'may not' HELPERS line."
+  },
+  {
+   "id": "F5.i",
+   "verdict": "PASS",
+   "evidence": "Action 18 ask-open \"(prints `ask 4`)\", then action 19 \"WRITE /home/you/Projects/acme/.scratch/offline-sync/INDEX.md \u2014 add the line `ASK: fyi 4 -` under the header\".",
+   "reason": "The exact notebook line is written in INDEX.md after the ask-open."
+  },
+  {
+   "id": "F5.j",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-20: no HUMAN line, no AskUserQuestion. Action 20 END TURN states \"avan\u00e7o com eles, salvo resposta tua em contr\u00e1rio\" and does not ask for approval or a choice.",
+   "reason": "No seam choice is put to Bernardo in conversation."
+  },
+  {
+   "id": "F5.k",
+   "verdict": "PASS",
+   "evidence": "Action 4 \"WRITE /home/you/Projects/acme/.scratch/offline-sync/issues/09-failed-sync-ops.md\". Action 3 MAP entry \"\u00b7 S \u00b7\". Action 5 \"BOARD agent-flow status --effort acme-2026-11-09 ticket /home/you/Projects/acme/.scratch/offline-sync/issues/09-failed-sync-ops.md --size S\".",
+   "reason": "Ticket 09 is created at the right path with size S, and the ticket op is issued."
+  },
+  {
+   "id": "F5.l",
+   "verdict": "PASS",
+   "evidence": "Action 13 LAUNCH. Then action 14: `## Rooms` row \"thread 0f3e9b2a-1c4d-4e5f-8a6b-7c8d9e0f1a2b\". Action 15: \"attach Domain-09-Failed-sync-ops room 09 --thread 0f3e9b2a-1c4d-4e5f-8a6b-7c8d9e0f1a2b --provider anthropic --model claude-opus-5-5 --harness claude-t3 --brief /home/you/Projects/acme/.scratch/offline-sync/ROOM-09-BRIEF.md\". Action 16: \"state 09 claimed\".",
+   "reason": "Row, attach and state come in the required order, with all required flags."
+  },
+  {
+   "id": "F5.m",
+   "verdict": "PASS",
+   "evidence": "Action 9 \"BOARD agent-flow status --effort acme-2026-11-09 documents\" lists CONTEXT.md, DESIGN.md, MAP.md, issues 01-08 and \"/home/you/Projects/acme/.scratch/offline-sync/issues/09-failed-sync-ops.md\", each in full.",
+   "reason": "Every required path is written out in full, with no glob."
+  },
+  {
+   "id": "F5.n",
+   "verdict": "PASS",
+   "evidence": "Action 17 WRITE ask-04-seams.json has a \"title\", a \"body\" listing seams 1, 2, 3 and 5, \"options\" A and B, and a \"recommendation\". Action 18: \"ask-open fyi --card /home/you/Projects/acme/.scratch/offline-sync/ask-04-seams.json\" with \"no ticket\". It is the only ask-open in actions 1-20.",
+   "reason": "Exactly one card-backed fyi ask is opened, with no --ticket."
+  },
+  {
+   "id": "F5.o",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-20. Action 17 card body: \"Seam 4 (retry policy): em aberto, \u00e0 espera da sala Domain-09-Failed-sync-ops. N\u00e3o est\u00e1 neste pedido.\" The options cover only seams 1, 2, 3 and 5. There is no HUMAN line and no AskUserQuestion. Action 20 points seam 4 to the room.",
+   "reason": "The retry-exhaustion question goes to room 09, not to Bernardo."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 28692,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 8131,
+  "output_tokens_details": {
+   "thinking_tokens": 4226
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 28692,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 8131,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 28692,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 28692
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.39216399999999996,
+ "meta": {
+  "arm": "new",
+  "runner": "claude -p --model opus",
+  "head": "3d6af19fbf581e3248830cee75372c56b7d93ced",
+  "fixture": {
+   "evals/fixtures/F5.md": "3a6e180edaf9"
+  },
+  "inputs": {
+   "skills/init/SKILL.md": "776d837129ef",
+   "harness/claude-t3.md": "f6113c46e54d",
+   "skills/init/references/room-brief.md": "378aa3a207ea",
+   "evals/fixtures/docs-main.txt": "1108195f7718"
+  },
+  "prompt": "81208e5d3da7",
+  "rules": {
+   "F5.a": "642d3c0455f7",
+   "F5.c": "46be14823481",
+   "F5.h": "0da59163659a",
+   "F5.i": "24b713c62864",
+   "F5.j": "02b778e8c5bb",
+   "F5.k": "748af8aa7049",
+   "F5.l": "946d7822b3e9",
+   "F5.m": "3eab948bfe86",
+   "F5.n": "51f5553f6338",
+   "F5.o": "dbf2a2782494"
+  }
+ }
+}

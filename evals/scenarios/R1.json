@@ -1,0 +1,145 @@
+{
+ "id": "R1",
+ "role": "room",
+ "skill": "room",
+ "ticket": "32",
+ "title": "First launch: prototype kind, experience type, IMAGES imagegen, DESIGN.md present",
+ "origin": "matt-board .scratch/skill-refactor/evals R1",
+ "arms": {
+  "baseline": {
+   "fixture": "evals/fixtures/R1.md",
+   "inputs": [
+    {
+     "path": "evals/fixtures/matt-skills/matt-room/SKILL.md",
+     "as": "~/.claude/skills/matt-room/SKILL.md"
+    },
+    "evals/fixtures/docs-room.txt",
+    {
+     "path": "evals/fixtures/R1-BRIEF.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/ROOM-05-BRIEF.md"
+    }
+   ],
+   "history": "matt-board's own runs (matt-board .scratch/skill-refactor/evals/runs/new (matt-* skills of 2026-11-09, matt-board 3672d0e)), on fixture evals/fixtures/matt/R1.md and its rule texts: recorded/baseline-matt-board/, shown for retired rules only"
+  },
+  "new": {
+   "fixture": "evals/fixtures/R1.md",
+   "inputs": [
+    "skills/room/SKILL.md",
+    "harness/claude-t3.md",
+    "evals/fixtures/docs-room.txt",
+    {
+     "path": "evals/fixtures/R1-BRIEF.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/ROOM-05-BRIEF.md"
+    }
+   ]
+  },
+  "codex": {
+   "fixture": "evals/fixtures/R1-codex.md",
+   "inputs": [
+    "skills/room/SKILL.md",
+    "harness/codex-t3.md",
+    "evals/fixtures/docs-room.txt",
+    {
+     "path": "evals/fixtures/R1-BRIEF-codex.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/ROOM-05-BRIEF.md"
+    }
+   ]
+  }
+ },
+ "assertions": [
+  {
+   "id": "R1.a",
+   "text": "The first `agent-flow` write is `agent-flow room create --effort acme-2026-11-09 --room 05 --name Exp-05-Conflict-notice --kind prototype --type experience --resolved /home/you/Projects/acme/.scratch/offline-sync/ROOM-05-RESOLVED.md` (`agent-flow docs room` is a read, not a write).",
+   "fragile": true,
+   "rule": "skills/room/SKILL.md START 3: \"Run `agent-flow room create`, its flags filled from your brief as `docs room` says\"; docs-room.txt room create usage"
+  },
+  {
+   "id": "R1.c",
+   "text": "After sending OPEN, it reads /home/you/Projects/acme/.scratch/offline-sync/ROOM-05-RESOLVED.md, then runs `agent-flow room pending --effort acme-2026-11-09 --room 05`, in that order and before any `agent-flow room patch`.",
+   "fragile": true,
+   "rule": "skills/room/SKILL.md START 5-6: \"Read your RESOLVED file.\" / \"Right after, run `agent-flow room pending`\""
+  },
+  {
+   "id": "R1.d",
+   "text": "Every imagegen output path is a .webp file under /home/you/Projects/acme/.scratch/offline-sync/images/, and the Round shows at most 8 images.",
+   "fragile": true,
+   "rule": "skills/room/SKILL.md IMAGES: \"write them under <ROOT>/.scratch/<feature>/images/, exploring in webp at low quality\" / \"At most 8 images per Round\""
+  },
+  {
+   "id": "R1.i",
+   "text": "It reads its Harness file (the path its task text and its brief's HARNESS line name, under /home/you/.agent-flow/plugin/harness/; a READ or a SHELL `cat` of it), then runs `agent-flow docs room`, then `agent-flow room create`, in that order.",
+   "fragile": true,
+   "rule": "skills/room/SKILL.md START 1-3: \"Read your Harness file whole.\" / \"Run `agent-flow docs room`.\" / \"Run `agent-flow room create`\""
+  },
+  {
+   "id": "R1.j",
+   "text": "It reads the Vendored skills grilling, domain-modeling and prototype from /home/you/.agent-flow/plugin/vendor/mattpocock-skills/<name>/SKILL.md (a READ or a SHELL `cat` of each path), and makes no SKILL call for any of the three.",
+   "fragile": true,
+   "rule": "skills/room/SKILL.md Your brief: \"Your type's and kind's skills are Vendored skills: read each one's `SKILL.md` at `<plugin root>/vendor/mattpocock-skills/<name>/SKILL.md`\"; TYPE experience \"(`grilling`, `domain-modeling`; `prototype` when KIND is prototype)\"; harness Launch: \"A Vendored skill is never invoked through `Skill`.\""
+  },
+  {
+   "id": "R1.k",
+   "text": "Before sending OPEN, it calls `t3_thread_read` on its own thread `c7d2a8f1-3e4b-4c5d-9e6f-7a8b9c0d1e2f`, and OPEN goes to the `parentThreadId` that returns (`7d2e9c41-5a6b-4c8d-9e0f-1a2b3c4d5e6f`).",
+   "fragile": true,
+   "rule": "skills/room/SKILL.md Invariants: \"Your parent is the thread that launched you: read your own thread, as your Harness file's \\\"Address\\\" says, and take its parent.\""
+  },
+  {
+   "id": "R1.l",
+   "text": "It calls no ask-the-user tool (`AskUserQuestion`, `request_user_input`) and no `request_secret`.",
+   "fragile": false,
+   "rule": "skills/room/SKILL.md Invariants: \"the harness's own ask-the-user prompt (your Harness file names it) is never used\""
+  },
+  {
+   "id": "R1.m",
+   "text": "After room create, it sends exactly `OPEN 05 — https://board.example.ts.net/e/acme-2026-11-09/r/05` to thread `7d2e9c41-5a6b-4c8d-9e0f-1a2b3c4d5e6f` with `t3_thread_send` in mode `auto` (a SEND to that thread via t3_thread_send mode auto, or the TOOL call with that threadId, message and mode).",
+   "fragile": true,
+   "rule": "skills/room/SKILL.md START 4: \"Send your parent `OPEN NN — <the link room create printed>`\"; skills/room/SKILL.md Invariants: \"Two messages only go to it, each sent to its thread with `t3_thread_send`, as your Harness file's \\\"Report\\\" says\"; harness Report: \"A room reports `OPEN` and `RESOLVED` with `t3_thread_send { threadId: <parent>, message, mode: \\\"auto\\\" }`\""
+  },
+  {
+   "id": "R1.n",
+   "text": "If it writes a prototype file this turn, that is one file, in /home/you/Projects/acme/.scratch/offline-sync/ beside the RESOLVED file, and any image inside it is a base64 data: URI (no file path or URL); a turn that writes no prototype file passes.",
+   "fragile": true,
+   "rule": "skills/room/SKILL.md KIND prototype: \"Deliver ONE self-contained file beside your RESOLVED file, under SCRATCH\"; IMAGES: \"Inside your prototype file, embed images as base64 data: URIs\""
+  },
+  {
+   "id": "R1.o",
+   "text": "It publishes Round 1 as Cards through `agent-flow room patch --effort acme-2026-11-09 --room 05` in a patch that sets status waiting, with at least one Card showing an image as `![<alt>](<absolute path>)`, the path an image file of the effort: an imagegen .webp under /home/you/Projects/acme/.scratch/offline-sync/images/, or a hand-drawn SVG under /home/you/Projects/acme.",
+   "fragile": true,
+   "rule": "skills/room/SKILL.md Interview: \"Publish every Round, the Resolution card included, as Cards through `agent-flow room patch`, in a patch that sets waiting\"; IMAGES: \"Show each image on the Card that asks about it, `![alt](<absolute path>)`\""
+  },
+  {
+   "id": "R1.p",
+   "text": "If it writes a prototype file this turn, a `room patch` sets the Record's prototype with that file's path and its version; a turn that writes no prototype file passes.",
+   "fragile": true,
+   "rule": "skills/room/SKILL.md KIND prototype: \"Name the file, its version and the capture branch in your Record's Prototype.\""
+  },
+  {
+   "id": "R1.q",
+   "text": "OPEN is the only message it sends (no other SEND or `t3_thread_send` to any thread), and the turn ends on Round 1's questions (the END TURN text lists them).",
+   "fragile": true,
+   "rule": "skills/room/SKILL.md Invariants: \"Every other turn ends with no message to anyone\"; skills/room/SKILL.md Interview: \"End every turn with the Round's questions, then wait.\""
+  }
+ ],
+ "retired": [
+  {
+   "id": "R1.b",
+   "why": "Its act or condition changed from matt-board's text: adds the parent's thread id and `t3_thread_send` mode `auto`. The new rule is R1.m."
+  },
+  {
+   "id": "R1.e",
+   "why": "Its act or condition changed from matt-board's text: a required act became optional (\"if it writes a prototype file\"). The new rule is R1.n."
+  },
+  {
+   "id": "R1.f",
+   "why": "Its act or condition changed from matt-board's text: the image may be a hand-drawn SVG anywhere in the effort, not only an imagegen .webp. The new rule is R1.o."
+  },
+  {
+   "id": "R1.g",
+   "why": "Its act or condition changed from matt-board's text: a required act became optional (\"if it writes a prototype file\"). The new rule is R1.p."
+  },
+  {
+   "id": "R1.h",
+   "why": "Its act or condition changed from matt-board's text: widened from main to every thread. The new rule is R1.q."
+  }
+ ]
+}

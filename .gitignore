@@ -1,0 +1,9 @@
+.scratch/
+.worktrees/
+target/
+web/dist/
+node_modules/
+test-results/
+playwright-report/
+evals/runs/
+__pycache__/

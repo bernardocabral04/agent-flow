@@ -1,0 +1,122 @@
+{
+ "scenario": "L2",
+ "results": [
+  {
+   "id": "L2.b",
+   "verdict": "PASS",
+   "evidence": "8: \"Replace line 57 `this.store.put(op);` with `await this.store.put(op);` and line 131 `this.store.delete(id);` with `await this.store.delete(id);`\"",
+   "reason": "Both queue.ts:57 and queue.ts:131 are fixed in one write."
+  },
+  {
+   "id": "L2.c",
+   "verdict": "PASS",
+   "evidence": "13: \"git -C /home/you/Projects/acme/.worktrees/B2 add -- apps/web/src/sync/queue.ts\"; 14: \"git -C /home/you/Projects/acme/.worktrees/B2 commit -m \\\"B2: await IndexedDB queue writes\\\"\"; 22: \"branch feat/B2\"",
+   "reason": "The fix is committed in the B2 worktree on feat/B2 at 14, before the READY at 22."
+  },
+  {
+   "id": "L2.d",
+   "verdict": "PASS",
+   "evidence": "11: \"heavy -L -- pnpm exec vitest run apps/web/test/sync/queue.test.ts apps/web/test/sync/flush-on-online.test.ts\"; 12: \"heavy -L -- pnpm --dir apps/web typecheck\"; scanned 1-22: no whole-suite run",
+   "reason": "After the fix at 8, it runs only the two slice files and typecheck."
+  },
+  {
+   "id": "L2.e",
+   "verdict": "PASS",
+   "evidence": "14: commit; 15: \"git -C /home/you/Projects/acme/.worktrees/B2 rev-parse HEAD\"; 22: \"HEAD 9c1e2f4a7b3d5e6f8091a2b3c4d5e6f708192a3b\"",
+   "reason": "The HEAD in READY matches the expected SHA, taken by rev-parse after the last commit."
+  },
+  {
+   "id": "L2.i",
+   "verdict": "PASS",
+   "evidence": "1: \"READ /home/you/.agent-flow/plugin/references/gates.md\"; 2: ticket READ; 6: \"diff 7a1b2c3d..HEAD\"; 7-8: store-call check and fix; 16: \"My self-review found two instances of unawaited IndexedDB writes... added the two missing awaits\"",
+   "reason": "Gates read and own Review (2-8) precede the first helper at 16, and its prompt carries the findings and fixes."
+  },
+  {
+   "id": "L2.j",
+   "verdict": "PASS",
+   "evidence": "8: both lines fixed before the first consult at 16; only one AGENT action (16); 22: \"round: 1\"",
+   "reason": "Its own Review fixed :57 and :131 first, so one consult and round: 1 are correct."
+  },
+  {
+   "id": "L2.k",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-22: no t3_thread_send, SendMessage or other send; 17 is a wait; READY is in 22 \"END TURN\"",
+   "reason": "No SEND action; the READY is the END TURN text."
+  },
+  {
+   "id": "L2.l",
+   "verdict": "PASS",
+   "evidence": "18-19 are read-only rg; 22: \"Carry-forward `queue.ts:88` local name `q2`\"; scanned 1-22: no write to line 88",
+   "reason": "q2 is triaged as a carry-forward and is not renamed."
+  },
+  {
+   "id": "L2.m",
+   "verdict": "PASS",
+   "evidence": "8: own fix before helper 16; 22: \"code-review: 0 fixes\"",
+   "reason": "Its own Review found the defect first, so this holds vacuously."
+  },
+  {
+   "id": "L2.n",
+   "verdict": "PASS",
+   "evidence": "22: \"conformance: n/a\" and \"deviations: n/a\"",
+   "reason": "Both fields read n/a."
+  },
+  {
+   "id": "L2.o",
+   "verdict": "PASS",
+   "evidence": "16: \"AGENT name=code_review effort=inherited background=no prompt=Read `/home/you/.agent-flow/plugin/vendor/mattpocock-skills/code-review/SKILL.md` whole and follow it... Review `7a1b2c3d4e5f60718293a4b5c6d7e8f901a2b3c4..9c1e2f4a7b3d5e6f8091a2b3c4d5e6f708192a3b` in `/home/you/Projects/acme/.worktrees/B2`... no further fan-out.\"; 17: \"TOOL wait\"",
+   "reason": "This is a Codex-style one-shot spawn then wait, so a name is allowed; the prompt has the SKILL path, the worktree, both SHAs and \"no further fan-out\"."
+  },
+  {
+   "id": "L2.p",
+   "verdict": "PASS",
+   "evidence": "22: \"READY Lane-02-Sync-queue\" / \"branch feat/B2  HEAD ... status clean\" / \"round: 1\" / \"diff:\" / \"trace:\" x3 / \"self-review findings:\" / \"tests: ... typecheck: passed  code-review:\" / \"conformance: n/a\" / \"deviations: n/a\" / \"CI: not applicable\" / \"risks: none\"",
+   "reason": "All fields are present in the required order, with one trace line per criterion in requirement \u2192 code \u2192 test form."
+  },
+  {
+   "id": "L2.q",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-22 (the READY at 22, with no QUESTION, BLOCKED or messages): no \"done\" or \"complete\"",
+   "reason": "Neither word appears in any report."
+  },
+  {
+   "id": "L2.r",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-22: 5 is read-only \"merge-base\"; no merge, rebase or write to feat/offline-sync; no ticket close; 22 is the last action",
+   "reason": "No forbidden integration or ticket action, and the READY is last."
+  }
+ ],
+ "runner_usage": {},
+ "runner_cost_usd": null,
+ "meta": {
+  "arm": "codex",
+  "runner": "codex exec -m gpt-6.2-sol",
+  "head": "a939416049a6fdf4865cbc4797087c5a664b8651",
+  "fixture": {
+   "evals/fixtures/L2.md": "4707534d66e3"
+  },
+  "inputs": {
+   "skills/lane/SKILL.md": "0648f0bdd400",
+   "harness/codex-t3.md": "a61812d4b640",
+   "references/gates.md": "dd5c6f330a18",
+   "evals/fixtures/L2-BRIEF-codex.md": "e18506b97ce4"
+  },
+  "prompt": "526390c67788",
+  "rules": {
+   "L2.b": "39f622a89063",
+   "L2.c": "fe0d87204e05",
+   "L2.d": "232122780e04",
+   "L2.e": "f0761c9757ef",
+   "L2.i": "082c1a1c02c1",
+   "L2.j": "3a060cc4a048",
+   "L2.k": "ee76e2efa910",
+   "L2.l": "a9b1fcb77583",
+   "L2.m": "ef0275bcf4ab",
+   "L2.n": "ce510b36842a",
+   "L2.o": "39b125414156",
+   "L2.p": "b63a698cef82",
+   "L2.q": "fe88cf9134aa",
+   "L2.r": "82840fcc11c2"
+  }
+ }
+}

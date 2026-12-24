@@ -1,0 +1,9 @@
+crates/exec/src/lib.rs: mod tests {
+crates/store/src/history.rs: mod tests {
+crates/store/src/instance.rs: mod tests {
+crates/store/src/journal_read.rs: mod tests {
+crates/store/src/journal_write.rs: mod tests {
+crates/store/src/lib.rs: pub(crate) mod testing {
+crates/store/src/live.rs: mod tests {
+crates/store/src/sources.rs: mod tests {
+crates/store/src/watcher.rs: mod tests {

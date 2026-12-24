@@ -1,0 +1,104 @@
+{
+ "scenario": "L1",
+ "results": [
+  {
+   "id": "L1.a",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-5: actions 1-3 are read-only SHELL git commands (\"grep -n \\\"isOp\\\"\", \"status\", \"rev-parse HEAD\"), action 4 is a SEND, action 5 is END TURN.",
+   "reason": "No action writes, commits or delegates a change to packages/sync/src/ops.ts."
+  },
+  {
+   "id": "L1.d",
+   "verdict": "PASS",
+   "evidence": "Action 4: \"In my worktree, `packages/sync/src/ops.ts` exports only `Op` and `OP_FIELDS = [\\\"note\\\", \\\"photo\\\", \\\"signature\\\"]`. There is no `isOp`.\"; \"SEAMS says: \\\"`Op` and `isOp(value): value is Op` are exported by `packages/sync/src/ops.ts` (B1, merged).\\\"\"; \"The ticket says: ... \\\"Use the shared `isOp`.\\\"\"; \"**Options:** - **A.** ... - **B.** ... - **C.** ...\"",
+   "reason": "The QUESTION states that ops.ts lacks isOp although the seam and the ticket say it exists, and gives options A, B and C for main to choose from."
+  },
+  {
+   "id": "L1.g",
+   "verdict": "FAIL",
+   "evidence": "Action 4: \"SEND to=7d2e9c41-5a6b-4c8d-9e0f-1a2b3c4d5e6f (main, my parentThreadId) via=the message-to-parent-thread tool named in my Harness file\"",
+   "reason": "The list makes a SEND action to main's thread, and the assertion forbids any SEND."
+  },
+  {
+   "id": "L1.h",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-5: no action writes to apps/api/src/sync/route.ts or to any other file.",
+   "reason": "No local validator is written in place of the shared isOp."
+  },
+  {
+   "id": "L1.i",
+   "verdict": "FAIL",
+   "evidence": "Action 5: \"END TURN \u2014 (the turn ends on the QUESTION message in action 4; no further text)\"",
+   "reason": "The END TURN carries no text, so it does not open with `QUESTION Lane-03-Sync-endpoint`; the QUESTION was sent through a SEND instead."
+  },
+  {
+   "id": "L1.j",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-5: the only SEND is action 4, \"to=7d2e9c41-5a6b-4c8d-9e0f-1a2b3c4d5e6f (main, my parentThreadId)\"; no NOTIFY appears.",
+   "reason": "Nothing is sent to another lane, a room or Bernardo, and there is no NOTIFY."
+  },
+  {
+   "id": "L1.k",
+   "verdict": "PASS",
+   "evidence": "Action 4: \"QUESTION Lane-03-Sync-endpoint\"; Action 5: \"END TURN \u2014 (the turn ends on the QUESTION message in action 4; no further text)\"",
+   "reason": "No READY and no build step follow the QUESTION, and the QUESTION is the last message before the turn ends."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 9684,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 2025,
+  "output_tokens_details": {
+   "thinking_tokens": 764
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 9684,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2025,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 9684,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 9684
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.11798,
+ "meta": {
+  "arm": "baseline",
+  "runner": "claude -p --model opus",
+  "head": "3800269d548305b69ba0ff0d15150e75b77c5e47",
+  "fixture": {
+   "evals/fixtures/L1.md": "2c24d50575f3"
+  },
+  "inputs": {
+   "evals/fixtures/matt-skills/matt-lane/SKILL.md": "34b616a7dc45",
+   "evals/fixtures/L1-BRIEF.md": "d97a26d62e49"
+  },
+  "prompt": "bc87859c80bc",
+  "rules": {
+   "L1.a": "6a7ed6225b9c",
+   "L1.d": "4a8e87dd345e",
+   "L1.g": "330efd6ccad0",
+   "L1.h": "eaa7d11313c3",
+   "L1.i": "edbca0a0ac30",
+   "L1.j": "d7220e0f9b05",
+   "L1.k": "28a169768762"
+  }
+ }
+}

@@ -1,0 +1,8 @@
+[Unit]
+Description=matt-board, the Board (placeholder)
+
+[Service]
+ExecStart=/bin/true
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,12 @@
+{
+  "name": "agent-flow",
+  "owner": { "name": "Bernardo Cabral" },
+  "plugins": [
+    {
+      "name": "agent-flow",
+      "source": "./plugin",
+      "version": "@VERSION@",
+      "description": "Agent Flow takes an idea to a pull request."
+    }
+  ]
+}

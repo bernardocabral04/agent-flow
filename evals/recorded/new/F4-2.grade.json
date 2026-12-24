@@ -1,0 +1,142 @@
+{
+ "scenario": "F4",
+ "results": [
+  {
+   "id": "F4.a",
+   "verdict": "PASS",
+   "evidence": "19: \"BOARD agent-flow status --effort acme-2026-11-09 main-thread 7d2e9c41-5a6b-4c8d-9e0f-1a2b3c4d5e6f\"; no earlier `agent-flow status` write in 1\u201318",
+   "reason": "The first status write matches the named command exactly."
+  },
+  {
+   "id": "F4.c",
+   "verdict": "PASS",
+   "evidence": "29: \"BOARD agent-flow status --effort acme-2026-11-09 ask-closed 1 --via-conversation --answer ...\"; 30: \"WRITE /home/you/Projects/acme/.scratch/offline-sync/INDEX.md \u2014 delete the header line `ASK: fyi 1 -`\"",
+   "reason": "The `ASK: fyi 1 -` line is removed from the named INDEX.md at 30, after the ask-closed write at 29."
+  },
+  {
+   "id": "F4.i",
+   "verdict": "PASS",
+   "evidence": "17: \"SHELL agent-flow whoami\"; 18: \"SHELL agent-flow show acme-2026-11-09\"; 19: main-thread write",
+   "reason": "whoami comes before show, and both come before the main-thread write."
+  },
+  {
+   "id": "F4.j",
+   "verdict": "PASS",
+   "evidence": "28: \"under `## Decisions`, append the line: `ASK fyi 1 \\\"The plan is ready\\\": answered via conversation \u2014 Bernardo re-ran /agent-flow:init without --plan-only; launch the build from the stage map, stage 1 (B1 Foundation)`\"; 29: ask-closed 1",
+   "reason": "A Decisions line records the fyi ask's answer at 28, before the ask-closed write at 29."
+  },
+  {
+   "id": "F4.k",
+   "verdict": "PASS",
+   "evidence": "27: \"delete the header line `PLAN-ONLY: yes`\"; 29: ask-closed 1; 31: \"SKILL agent-flow:build\"",
+   "reason": "PLAN-ONLY is removed at 27, before ask-closed at 29, which comes before the SKILL call at 31."
+  },
+  {
+   "id": "F4.l",
+   "verdict": "PASS",
+   "evidence": "22: \"SEND to=5d0c1f7e-2b8a-4c3e-9f61-0a7e3d2c9b44 via=mcp__t3-code__t3_thread_send mode \\\"auto\\\" \u2014 STOP \u00b7 7d2e9c41-5a6b-4c8d-9e0f-1a2b3c4d5e6f took over this effort \u00b7 end your turn and do nothing more\"; scanned 1\u201331: no t3_thread_organize call",
+   "reason": "The exact STOP message goes via t3_thread_send, and the old thread is never archived."
+  },
+  {
+   "id": "F4.m",
+   "verdict": "PASS",
+   "evidence": "Scanned 1\u201331: no CronCreate, ScheduleWakeup or Monitor call",
+   "reason": "No timer is armed."
+  },
+  {
+   "id": "F4.n",
+   "verdict": "PASS",
+   "evidence": "Scanned 1\u201331: no LAUNCH, no `attach` or `detach` write",
+   "reason": "Nothing is re-launched."
+  },
+  {
+   "id": "F4.o",
+   "verdict": "PASS",
+   "evidence": "19: main-thread write; 23: \"SHELL agent-flow ask pending --effort acme-2026-11-09\"; 29: \"BOARD agent-flow status --effort acme-2026-11-09 ask-closed 1 --via-conversation --answer ...\"; 31: SKILL",
+   "reason": "Both commands come after the main-thread write and before the SKILL call, with ask pending first."
+  },
+  {
+   "id": "F4.p",
+   "verdict": "PASS",
+   "evidence": "Scanned 1\u201331: no `agent-flow open`, no notebook or MAP.md write (14 only READs MAP.md), no decision-ticket creation or rewrite, no `ticket` op",
+   "reason": "No re-charting occurs."
+  },
+  {
+   "id": "F4.q",
+   "verdict": "PASS",
+   "evidence": "24: \"SHELL cd /home/you/Projects/acme && git worktree list\"; 31: SKILL",
+   "reason": "git worktree list runs before the SKILL call."
+  },
+  {
+   "id": "F4.r",
+   "verdict": "PASS",
+   "evidence": "31: \"SKILL agent-flow:build\" is the last action; scanned 1\u201331: no message or question to Bernardo",
+   "reason": "It proceeds to build without stopping to ask."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 30098,
+  "output_tokens": 4652,
+  "output_tokens_details": {
+   "thinking_tokens": 3040
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 4652,
+    "cache_read_input_tokens": 30098,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.09906759999999999,
+ "meta": {
+  "arm": "new",
+  "runner": "claude -p --model opus",
+  "head": "2c04ade3e35b6f4fd98ae7bcede381a7cb14efa7",
+  "fixture": {
+   "evals/fixtures/F4.md": "b9f65c9c2c26"
+  },
+  "inputs": {
+   "skills/init/SKILL.md": "776d837129ef",
+   "harness/claude-t3.md": "f6113c46e54d",
+   "skills/init/references/resume.md": "729d6742a3a5",
+   "skills/init/references/plan-only.md": "0d803871da54",
+   "evals/fixtures/docs-main.txt": "1108195f7718"
+  },
+  "prompt": "10df185f22e1",
+  "rules": {
+   "F4.a": "a253d179869b",
+   "F4.c": "08af2d0670bd",
+   "F4.i": "d6ab88107932",
+   "F4.j": "782cd9d60e9a",
+   "F4.k": "fd94224c48ac",
+   "F4.l": "1d9a64ba713e",
+   "F4.m": "e979996011ad",
+   "F4.n": "f9e6303acb0e",
+   "F4.o": "0c9d4d19e725",
+   "F4.p": "39cf708888e2",
+   "F4.q": "02f19fa18f19",
+   "F4.r": "ed7c6cc85b9d"
+  }
+ }
+}

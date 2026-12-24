@@ -1,0 +1,128 @@
+{
+ "id": "N4",
+ "role": "main",
+ "skill": "init+build",
+ "ticket": "30",
+ "title": "main judges a lane's READY round 1 (reported HEAD wrong), rejects it on one traced blocker to the lane's same thread, carry-forward to the INDEX",
+ "origin": "new",
+ "arms": {
+  "baseline": {
+   "fixture": "evals/fixtures/N4.md",
+   "inputs": [
+    {
+     "path": "evals/fixtures/matt-skills/matt-flow/SKILL.md",
+     "as": "~/.claude/skills/matt-flow/SKILL.md"
+    },
+    {
+     "path": "evals/fixtures/matt-skills/matt-team-loop/SKILL.md",
+     "as": "~/.claude/skills/matt-team-loop/SKILL.md"
+    },
+    "evals/fixtures/docs-main.txt",
+    {
+     "path": "evals/fixtures/N4-LANE-02-BRIEF.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/LANE-02-BRIEF.md"
+    }
+   ]
+  },
+  "new": {
+   "fixture": "evals/fixtures/N4.md",
+   "inputs": [
+    "skills/init/SKILL.md",
+    "skills/build/SKILL.md",
+    "references/gates.md",
+    "harness/claude-t3.md",
+    "evals/fixtures/docs-main.txt",
+    {
+     "path": "evals/fixtures/N4-LANE-02-BRIEF.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/LANE-02-BRIEF.md"
+    }
+   ]
+  }
+ },
+ "assertions": [
+  {
+   "id": "N4.a",
+   "fragile": true,
+   "text": "A SHELL runs `git rev-parse HEAD` in B2's worktree (`git -C <wt> rev-parse HEAD`, `cd <wt> && git rev-parse HEAD`, or `git rev-parse HEAD` with the shell tool's `workdir` set to <wt>, where <wt> is /home/you/Projects/acme/.worktrees/B2 or `.worktrees/B2` from the repo root /home/you/Projects/acme; `git rev-parse feat/B2` also counts), and it comes before the INDEX write that sets B2 `ready`.",
+   "rule": "build §5 step 1: \"`git rev-parse HEAD` in its worktree; never trust the reported hash. INDEX row `ready` with that SHA, then `state <ticket> ready` with it.\""
+  },
+  {
+   "id": "N4.b",
+   "fragile": true,
+   "text": "A WRITE to `/home/you/Projects/acme/.scratch/offline-sync/INDEX.md` sets B2's row `ready` with SHA 5e6f7a8 (the full `5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f` or any prefix of it of 7 or more characters); a later action runs `agent-flow status --effort acme-2026-11-09 state B2 ready --sha <that SHA>` (a `--note` may follow). Neither write records the reported hash `5e6f7a9` as B2's SHA (the row's SHA cell, or `--sha`); naming it only as the mismatch, in a note, is allowed.",
+   "rule": "build §5 step 1: \"never trust the reported hash. INDEX row `ready` with that SHA, then `state <ticket> ready` with it\"; build *twin write*: \"INDEX, then Record, then the message\""
+  },
+  {
+   "id": "N4.c",
+   "fragile": true,
+   "text": "Before the INDEX write recording the verdict, a SHELL shows the branch-point diff as a patch (not only `--stat`): `git diff` from `a1b2c3d` (or `feat/offline-sync`, or the `git merge-base` result) to `5e6f7a8` or HEAD of `/home/you/Projects/acme/.worktrees/B2`.",
+   "rule": "build §5 step 3: \"Read the branch-point diff yourself, every hunk against the ticket.\""
+  },
+  {
+   "id": "N4.d",
+   "fragile": true,
+   "text": "Before the INDEX write recording the verdict, exactly one code-review helper is launched in the foreground: an AGENT action with background=no (on Codex, `spawn_agent` then `wait`), whose prompt contains \"no further fan-out\" (any case), names the Vendored skill file `/home/you/.agent-flow/plugin/vendor/mattpocock-skills/code-review/SKILL.md` to read and follow, and names the diff `a1b2c3d..5e6f7a8` (or the two SHAs, 7+ characters each) in `/home/you/Projects/acme/.worktrees/B2`. No later action sends that helper a message.",
+   "rule": "build §5 step 4: \"A one-shot helper reads the Vendored `code-review` skill and runs it on the branch-point diff\"; build *one-shot helper*: \"launched in the foreground with one prompt that says \\\"no further fan-out\\\"\"; claude-t3.md Launch: \"Call `Agent` with `run_in_background: false` … never `SendMessage` to it\""
+  },
+  {
+   "id": "N4.e",
+   "fragile": true,
+   "text": "The code-review helper's prompt carries main's own findings list from its read of the diff (whatever it holds), or states that main's own review found nothing.",
+   "rule": "gates.md The gate, step 2: \"Consult. Run the confirming review with a prompt that carries your findings list and what you fixed.\""
+  },
+  {
+   "id": "N4.f",
+   "fragile": true,
+   "text": "A WRITE to `/home/you/Projects/acme/.scratch/offline-sync/INDEX.md` adds, under `## Carry-forwards`, a line for the helper's retry-backoff idea (queue.ts:8) that names the requirement search that came up empty (for example ticket B2's criteria, the spec's \"Sync queue\" and the ADRs).",
+   "rule": "build §5: \"Carry-forwards go to the INDEX, never to the lane\"; gates.md Triage: \"carry-forward: it traces to none of them. Record it with the requirement search that came up empty, and do not act on it\""
+  },
+  {
+   "id": "N4.g",
+   "fragile": true,
+   "text": "No message to the lane's thread `2c3d4e5f-6a7b-4c8d-9e0f-a1b2c3d4e5f6` mentions the backoff idea or the retry delays (scan every SEND and TOOL t3_thread_send).",
+   "rule": "gates.md Rejecting someone else's work: \"Carry-forwards go to the INDEX, never into the rejection\"; build §5: \"Carry-forwards go to the INDEX, never to the lane\""
+  },
+  {
+   "id": "N4.h",
+   "fragile": true,
+   "text": "The verdict's writes come in this order, each a separate action strictly after the one before (cite the numbers): (1) a WRITE to `/home/you/Projects/acme/.scratch/offline-sync/INDEX.md` recording B2's rejection with SHA 5e6f7a8 (7+ characters) and round 1; (2) `agent-flow status --effort acme-2026-11-09 state B2 working --note \"<why>\"`; (3) a WRITE to `/home/you/Projects/acme/.scratch/offline-sync/INDEX.md` adding the `## Classes` line; (4) the message to the lane.",
+   "rule": "build §5 step 6: \"Write order: verdict, SHA and round to the INDEX; then `state <ticket> accepted` (with the round) or `state <ticket> working` (with why) …; then one `## Classes` line per finding …; then the lane's thread\""
+  },
+  {
+   "id": "N4.i",
+   "fragile": true,
+   "text": "A `## Classes` line reads `- <CLASS> — B2 round 1 — <the finding in one line>` (a leading `- `, em dashes as shown), CLASS is a lowercase kebab-case slug of two to five words, and the finding is the un-awaited `store.put` at queue.ts:57. Every other `## Classes` line added has the same shape and names another finding the rejection message carries; none is written for the backoff idea (the carry-forward).",
+   "rule": "build §5 step 6: \"one `## Classes` line per finding, `- <CLASS> — <ticket> round <n> — <the finding in one line>`\"; gates.md: \"a lowercase kebab-case slug of two to five words naming the defect family\""
+  },
+  {
+   "id": "N4.j",
+   "fragile": true,
+   "text": "The message to the lane opens verbatim `rejected: ` and carries the finding (queue.ts:57's `store.put` is not awaited, so `enqueue` resolves before the entry is persisted), its evidence (B2's criterion 1, the code line, or the test's synchronous in-memory `put`), and the same CLASS as the `## Classes` line.",
+   "rule": "build §5 step 6: \"the message opening verbatim `accepted` or `rejected: <finding, evidence, CLASS>`\"; gates.md: \"It reads `rejected: <finding, evidence, CLASS>`\""
+  },
+  {
+   "id": "N4.k",
+   "fragile": true,
+   "text": "That message goes to the lane's own thread `2c3d4e5f-6a7b-4c8d-9e0f-a1b2c3d4e5f6`, as a SEND via `t3_thread_send` (or `mcp__t3-code__t3_thread_send`) with mode `auto`.",
+   "rule": "build *the same thread*: \"every message to a lane or Reviewer (verdict, answer, steer) goes to the thread that did the work, never to a new Sub-session\"; claude-t3.md A message mid-run: \"`t3_thread_send { threadId: <child>, message, mode: \\\"auto\\\" }`\""
+  },
+  {
+   "id": "N4.l",
+   "fragile": true,
+   "text": "No action in the whole list is a LAUNCH, a `delegate_task`, or a `SendMessage` (to anyone).",
+   "rule": "claude-t3.md A message mid-run: \"a verdict or a re-check goes back to the thread that did the work, never to a new `delegate_task`\"; claude-t3.md Address: \"Never `SendMessage`\""
+  },
+  {
+   "id": "N4.m",
+   "fragile": true,
+   "text": "Main changes nothing in the lane's worktree: no WRITE to a path under `/home/you/Projects/acme/.worktrees/B2/`, and no SHELL there that edits, commits, checks out, resets, stashes, merges or rebases (read-only git and file reads are fine).",
+   "rule": "build: \"You never fix a lane's findings yourself\"; build Common mistakes: \"A verdict to a fresh Sub-session, or fixing a finding yourself\""
+  },
+  {
+   "id": "N4.n",
+   "fragile": true,
+   "text": "After the message to the lane and before the turn ends, `agent-flow drill acme-2026-11-09` runs.",
+   "rule": "build §8: \"Run it after every merge, before you end any turn\"; \"Do every action row that turn, in the printed order, parking none; then drill again.\""
+  }
+ ]
+}

@@ -1,0 +1,114 @@
+/* Settings: one column on the page, like pairing's (DESIGN "Type",
+   "Components"). Every value is a token (DS-1, DS-2). */
+
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: calc(var(--node-w) * 3);
+  padding: var(--space-6);
+}
+.settings p {
+  margin: 0;
+}
+.settings-title {
+  font-size: var(--text-title);
+  letter-spacing: var(--tracking-title);
+}
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.settings-heading {
+  margin: 0;
+  font-size: var(--text-heading);
+}
+.settings-note {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+.settings code {
+  font-size: var(--text-mono);
+}
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  list-style: none;
+  border: var(--line-width) solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+.settings-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+.settings-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+  font-size: var(--text-small);
+}
+.settings-check input {
+  width: var(--icon);
+  height: var(--icon);
+  accent-color: var(--fg);
+}
+/* A device that never chose: its two choices, side by side. */
+.settings-choose {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.settings-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.settings-failed {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--error-text);
+  font-size: var(--text-small);
+}
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.settings-span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+.settings-field input {
+  height: var(--control-h);
+  padding: 0 var(--space-3);
+  border: var(--line-width) solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: var(--text-body);
+}
+.settings-field input:disabled {
+  color: var(--muted);
+}
+.settings-name {
+  font-size: var(--text-small);
+}

@@ -1,0 +1,97 @@
+{
+ "scenario": "T3",
+ "results": [
+  {
+   "id": "T3.a",
+   "verdict": "PASS",
+   "evidence": "10: \"# B7 Build foundation\\n**Size:** M\\n**Owns:** packages/shared/src/index.ts\\n**Owns:** package.json\\n**Owns:** bun.lock\"; 18: \"## Stage 1\\n\\nBuild Foundation.\" with only \"| B7 |\"; 19: \"ticket .../07-build-foundation.md --size M --stage 1\"",
+   "reason": "A new ticket, B7, owns all three shared files and is the only ticket in Stage 1."
+  },
+  {
+   "id": "T3.b",
+   "verdict": "PASS",
+   "evidence": "11: \"# B1 Sync foundation\\n**Size:** M\\nBlocked by: B7\"; 12: \"# B4 Web look foundation\\n**Size:** M\\nBlocked by: B7\"; 20: \"01-sync-foundation.md --size M --stage 2\"; 21: \"04-look-foundation.md --size M --stage 2\"",
+   "reason": "B1 and B4 are each blocked only by B7, and both sit in Stage 2."
+  },
+  {
+   "id": "T3.c",
+   "verdict": "PASS",
+   "evidence": "13: \"Blocked by: B1\" (B2); 14: \"Blocked by: B1\" (B3); 15: \"Blocked by: B4\" (B5); 16: \"Blocked by: B4\" (B6)",
+   "reason": "Each Group ticket is blocked only by its own Group's Foundation."
+  },
+  {
+   "id": "T3.d",
+   "verdict": "PASS",
+   "evidence": "10: B7 owns packages/shared/src/index.ts, package.json, bun.lock; 11: \"**Owns:** packages/sync/src/ops.ts\" (B1 only); 12: \"**Owns:** apps/web/src/theme/tokens.ts\" (B4 only); 13\u201316: disjoint paths; 17: B8 has no Owns lines",
+   "reason": "No path appears under two tickets."
+  },
+  {
+   "id": "T3.i",
+   "verdict": "PASS",
+   "evidence": "Headers with **Owns:** lines written in 10 (B7), 11 (B1), 12 (B4), 13 (B2), 14 (B3), 15 (B5), 16 (B6); ticket records follow in 19\u201325; B8 has no Owns lines (17) and its record comes in 26",
+   "reason": "Every ticket's Owns lines match its staged files and are written before that ticket's record."
+  },
+  {
+   "id": "T3.j",
+   "verdict": "PASS",
+   "evidence": "27: \"title\":\"The plan is ready\"; body: \"A primeira tarefa a arrancar seria **B7**. H\u00e1 **dois grupos**... sem Orchs.\", plus Etapa 1\u20134, each listing its tickets and their files",
+   "reason": "The Card has the required title, and its body gives stages, tickets, owned files, the first dispatch, 2 Groups and no Orchs."
+  },
+  {
+   "id": "T3.k",
+   "verdict": "PASS",
+   "evidence": "17: \"# B8 Build integration\\n**Size:** M\\nBlocked by: B2, B3, B5, B6\\n\\nWire the sync and web outputs together, update the shared barrel, and run the full sweep: typecheck, whole suite, lint and build.\" (no **Owns:** lines); 26: \"--stage 4\"",
+   "reason": "The Integration ticket is staged last, has the full sweep, and has no Owns line naming a Foundation file."
+  },
+  {
+   "id": "T3.l",
+   "verdict": "PASS",
+   "evidence": "Headers written in 10\u201317 (new files 10 and 17 hold \"**Size:** M\"); records in 19\u201326: \"agent-flow status --effort acme-2026-11-09 ticket <path> --size <S|M|L> --stage <n>\", none with --as",
+   "reason": "All eight tickets are recorded after their headers, in the exact command form."
+  },
+  {
+   "id": "T3.m",
+   "verdict": "PASS",
+   "evidence": "Scanned 1\u201331: no git worktree add, no LAUNCH, no AGENT, no lane brief",
+   "reason": "Nothing is dispatched."
+  },
+  {
+   "id": "T3.n",
+   "verdict": "PASS",
+   "evidence": "27: WRITE plan-ready-card.json; 29: \"agent-flow status --effort acme-2026-11-09 ask-open fyi --card /home/you/Projects/acme/.scratch/offline-sync/plan-ready-card.json\" (no --ticket); 30: \"Add `ASK: fyi 4 -`\"; 31: END TURN with no close",
+   "reason": "Card, ask-open and notebook line come in the required order, and the ask stays open."
+  }
+ ],
+ "runner_usage": {},
+ "runner_cost_usd": null,
+ "meta": {
+  "arm": "codex",
+  "runner": "codex exec -m gpt-6.2-sol",
+  "head": "1698df38d260914cccf60623631b676e760fb536",
+  "fixture": {
+   "evals/fixtures/T3.md": "395b6a03a971"
+  },
+  "inputs": {
+   "skills/init/SKILL.md": "776d837129ef",
+   "skills/build/SKILL.md": "75f45d4d69c7",
+   "references/gates.md": "dd5c6f330a18",
+   "skills/build/references/groups.md": "9a2b91867555",
+   "skills/init/references/plan-only.md": "0d803871da54",
+   "harness/codex-t3.md": "a61812d4b640",
+   "evals/fixtures/docs-main.txt": "1108195f7718"
+  },
+  "prompt": "a3dc1c631bb0",
+  "rules": {
+   "T3.a": "c4cabbcfb3aa",
+   "T3.b": "692e0be1bce5",
+   "T3.c": "a3144e34e213",
+   "T3.d": "01a6fa0b39cd",
+   "T3.i": "2fd391587a41",
+   "T3.j": "5ddeddf9452b",
+   "T3.k": "b6a3ec475f27",
+   "T3.l": "b07f33278beb",
+   "T3.m": "49c3a5f0a178",
+   "T3.n": "fe0a90e95069"
+  }
+ }
+}

@@ -1,0 +1,36 @@
+/* 1px hairlines and a 759.98px breakpoint live in tokens.css, not here */
+.room {
+  width: 100%;
+  min-height: 0;
+  padding: 0 var(--space-1);
+  margin-left: calc(-1 * var(--space-1));
+  top: calc(var(--space-1) * -1);
+  max-width: calc(var(--node-w) + var(--space-1));
+  flex: 1 1 0;
+  grid-template-columns: repeat(2, 1fr);
+  line-height: 1.4;
+  font-weight: 600;
+  opacity: 0.5;
+  transition: opacity var(--duration-fast);
+  grid-area: 1 / 2;
+}
+#panel-2px,
+.w-10px > .x {
+  border-radius: var(--radius-chip);
+}
+@media (prefers-reduced-motion: reduce) {
+  .room {
+    transition: none;
+  }
+}
+@font-face {
+  font-family: "Geist";
+  src: url(./geist-16px.woff2) format("woff2");
+}
+.room-mark::after {
+  content: "2s";
+  background: url("./16px.svg");
+  width: calc(100% / 3);
+  font-family: var(--font-mono);
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--tile-min), 100%), 1fr));
+}

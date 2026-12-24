@@ -1,0 +1,2 @@
+VRB-16 crates/cli/src/verbs/drill.rs: not named as verbs::drill in crates/cli/src/main.rs
+VRB-16 crates/cli/src/verbs/eta.rs: no pub const EXAMPLE

@@ -1,0 +1,6 @@
+RS-4 crates/compiler/src/lib.rs: println!("adding {a} and {b}");
+RS-4 crates/compiler/src/lib.rs: dbg!(a + b)
+RS-4 crates/compiler/src/lib.rs: print!("stopping");
+RS-4 crates/compiler/src/lib.rs: eprintln!("stopped");
+RS-4 crates/compiler/src/lib.rs: process::exit(2);
+RS-4 crates/compiler/src/lib.rs: eprint!("after the test module");

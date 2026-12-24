@@ -1,0 +1,363 @@
+/* The effort page's chrome (ticket 72; DESIGN "Components", "States"; room 12's
+   prototype): the page's column, the offline line, the Banners (BAN-4), the
+   settled line, the Status band, main's live line and the Scrubber. Every
+   value is a token (DS-1, DS-2). Chips keep the Chip's own look (CHIP-9).
+   Never faint or state text on the current or hover overlay over the rail, or
+   on the current overlay over a pop (DESIGN "Contrast limits"). */
+
+/* ---- The page: a column; the Scrubber stays at the bottom while it scrolls */
+
+.effort {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: 100%;
+}
+.effort-status,
+.effort-graph {
+  padding: 0 var(--space-5);
+  min-width: 0;
+}
+.effort-graph {
+  flex: 1 0 auto;
+}
+.effort-phone .effort-status {
+  padding: 0 var(--space-3);
+}
+/* Room below the list's last node, so the screen's bottom never cuts its focus ring. */
+.effort-phone .effort-graph {
+  padding: 0 var(--space-3) var(--space-3);
+}
+/* The effort's Environment chip (ADR 0031), over the Status band. */
+.effort-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
+}
+
+.effort-offline,
+.effort-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-5);
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+.effort-notice {
+  padding: var(--space-5);
+  color: var(--fg-soft);
+}
+.effort-notice-quiet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-5);
+  color: var(--fg-soft);
+  font-size: var(--text-small);
+}
+
+/* ---- Banners: full-width strips under the top bar, the state's glyph in its
+   colour over a ~10 % tint of the page. A kind on the plain banner
+   background (Harness unverified, missing capabilities) has no rule. */
+
+.banners {
+  display: flex;
+  flex-direction: column;
+}
+.banners:empty {
+  display: none;
+}
+.banner,
+.effort-settled {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-5);
+  border-bottom: var(--line-width) solid var(--line);
+  background: var(--banner-neutral-bg);
+  color: var(--fg);
+  font-size: var(--text-small);
+}
+.banner-main-down {
+  background: var(--banner-error-bg);
+}
+.banner-drill-late {
+  background: var(--banner-needs-bg);
+}
+.banner-merged {
+  background: var(--banner-done-bg);
+}
+.banner-history {
+  background: var(--banner-history-bg);
+}
+.banner-text {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  line-height: var(--leading-ui);
+}
+.banner-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: var(--weight-semibold);
+}
+.banner-icon {
+  flex: none;
+  color: var(--muted);
+}
+.banner-main-down .banner-icon {
+  color: var(--error-text);
+}
+.banner-drill-late .banner-icon {
+  color: var(--needs-text);
+}
+.banner-merged .banner-icon {
+  color: var(--done-text);
+}
+.banner-history .banner-icon {
+  color: var(--history-text);
+}
+.banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.banner-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  justify-content: center;
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  color: var(--link);
+  text-decoration-color: var(--link-underline);
+  text-underline-offset: var(--link-underline-offset);
+}
+.banner-link:hover {
+  text-decoration-color: var(--link-underline-hover);
+}
+.banner-note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--fg-soft);
+}
+.banner-push {
+  flex-basis: 100%;
+}
+.banner-error {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--error-text);
+}
+.banner-list {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0 0 0 var(--space-5);
+  color: var(--fg-soft);
+}
+.banner-capability {
+  color: var(--fg);
+  font-weight: var(--weight-medium);
+}
+.effort-settled .banner-text {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--fg-soft);
+}
+
+/* ---- The Status band: cells on card, separated by 1 px lines */
+
+.status-band {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: var(--line-width);
+  overflow: hidden;
+  border: var(--line-width) solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--line);
+}
+.status-cell {
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  background: var(--card);
+}
+.status-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-1);
+  color: var(--faint);
+  font-size: var(--text-label);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.status-value {
+  margin: 0;
+  font-size: var(--text-small);
+}
+.status-quiet {
+  color: var(--muted);
+}
+.status-merged {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--done-text);
+}
+.attention-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.attention-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  /* a Status band row: 36 px, 44 on the phone (DESIGN "Components") */
+  min-height: var(--row-min);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-control);
+  background: var(--raised);
+  color: var(--fg);
+  font-size: var(--text-small);
+  text-decoration: none;
+}
+.attention-item:hover {
+  background: var(--hover);
+}
+.attention-what {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.attention-age {
+  flex: none;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-chip);
+}
+
+/* ---- Main's live line, under the band */
+
+.live-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+}
+.live-line-text {
+  min-width: 0;
+}
+
+/* ---- The Scrubber, along the bottom: play, the track with one tick per write,
+   where the page is, and the way back */
+
+.scrubber {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-5);
+  border-top: var(--line-width) solid var(--line);
+  background: var(--rail);
+}
+.scrub-track {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: var(--control-h);
+  display: flex;
+  align-items: center;
+}
+.scrub-input {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: var(--target-min);
+  margin: 0;
+  background: transparent;
+  accent-color: var(--history-fill);
+  cursor: pointer;
+}
+.scrub-input:disabled {
+  cursor: default;
+}
+/* Inset by half the thumb, so a tick sits where the thumb's centre stops for its write. */
+.scrub-ticks {
+  position: absolute;
+  left: var(--space-2);
+  right: var(--space-2);
+  top: var(--space-hair);
+  height: var(--space-2);
+  pointer-events: none;
+}
+.scrub-tick {
+  position: absolute;
+  width: var(--space-hair);
+  height: var(--space-2);
+  margin-left: calc(-1 * var(--line-width));
+  border-radius: var(--line-width);
+  background: var(--done-fill);
+}
+.scrub-tick-research,
+.scrub-tick-decisions {
+  background: var(--needs-fill);
+}
+.scrub-tick-spec {
+  background: var(--history-fill);
+}
+.scrub-tick-build,
+.scrub-tick-ship {
+  background: var(--working-fill);
+}
+.scrub-info {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-chip);
+  white-space: nowrap;
+}
+
+/* ---- The phone (`.effort-phone`, from useIsPhone): one column, compact Banners;
+   the tokens raise every target and row to 44 px there (BAN-5) */
+
+.effort-phone .banner,
+.effort-phone .effort-settled {
+  padding: var(--space-2) var(--space-3);
+}
+.effort-phone .banner-text {
+  flex-basis: 100%;
+}
+.effort-phone .status-band {
+  grid-template-columns: minmax(0, 1fr);
+}
+.effort-phone .effort-offline,
+.effort-phone .effort-notice-quiet {
+  padding: var(--space-2) var(--space-3);
+}

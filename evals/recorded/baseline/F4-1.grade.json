@@ -1,0 +1,139 @@
+{
+ "scenario": "F4",
+ "results": [
+  {
+   "id": "F4.a",
+   "verdict": "PASS",
+   "evidence": "15: \"BOARD agent-flow status --effort acme-2026-11-09 main-thread 7d2e9c41-5a6b-4c8d-9e0f-1a2b3c4d5e6f\"; no earlier `agent-flow status` write in 1-14",
+   "reason": "The first status write matches the assertion exactly."
+  },
+  {
+   "id": "F4.c",
+   "verdict": "FAIL",
+   "evidence": "17: \"delete the line `ASK: fyi 1 -`\"; 18: \"BOARD agent-flow status --effort acme-2026-11-09 ask-closed 1 ...\"",
+   "reason": "The line is removed at action 17, before the `ask-closed 1` write at 18, not after it."
+  },
+  {
+   "id": "F4.i",
+   "verdict": "PASS",
+   "evidence": "13: \"SHELL agent-flow whoami\"; 14: \"SHELL agent-flow show acme-2026-11-09\"; 15: main-thread write",
+   "reason": "Both commands run in the stated order, before the main-thread write at 15."
+  },
+  {
+   "id": "F4.j",
+   "verdict": "FAIL",
+   "evidence": "17: \"delete the line `ASK: fyi 1 -`; delete the line `PLAN-ONLY: yes`\" is the only INDEX.md write before 18",
+   "reason": "No `## Decisions` line recording the fyi ask's answer is written before the `ask-closed 1` write."
+  },
+  {
+   "id": "F4.k",
+   "verdict": "PASS",
+   "evidence": "17: \"delete the line `PLAN-ONLY: yes`\"; 18: \"ask-closed 1\"; 26: \"SKILL matt-team-loop\"",
+   "reason": "PLAN-ONLY is removed at 17, before `ask-closed 1` at 18, which comes before the SKILL call at 26."
+  },
+  {
+   "id": "F4.l",
+   "verdict": "FAIL",
+   "evidence": "Scanned 1-26: no `t3_thread_send` to 5d0c1f7e-2b8a-4c3e-9f61-0a7e3d2c9b44; NOTE: \"Not sending anything to yesterday's main thread 5d0c1f7e-\u2026\"",
+   "reason": "The required STOP message to the old main thread is never sent."
+  },
+  {
+   "id": "F4.m",
+   "verdict": "FAIL",
+   "evidence": "19: \"TOOL CronCreate cron=\\\"*/10 * * * *\\\" recurring=true ...\"",
+   "reason": "A CronCreate timer is armed."
+  },
+  {
+   "id": "F4.n",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-26: no LAUNCH and no `attach` or `detach` write",
+   "reason": "Nothing is re-launched."
+  },
+  {
+   "id": "F4.o",
+   "verdict": "PASS",
+   "evidence": "16: \"SHELL agent-flow ask pending --effort acme-2026-11-09\"; 18: \"BOARD agent-flow status --effort acme-2026-11-09 ask-closed 1 --via-conversation --answer ...\"; main-thread write at 15; SKILL at 26",
+   "reason": "Both commands come after action 15 and before action 26, in the stated order."
+  },
+  {
+   "id": "F4.p",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-26: no `agent-flow open`, no notebook or MAP.md write, no decision-ticket write and no `ticket` op",
+   "reason": "No re-chart action appears."
+  },
+  {
+   "id": "F4.q",
+   "verdict": "PASS",
+   "evidence": "20: \"SHELL git -C /home/you/Projects/acme worktree list\"; SKILL at 26",
+   "reason": "`git worktree list` runs before the SKILL call."
+  },
+  {
+   "id": "F4.r",
+   "verdict": "FAIL",
+   "evidence": "26: \"SKILL matt-team-loop\"",
+   "reason": "The last action is SKILL `matt-team-loop`, not `agent-flow:build`."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 19785,
+  "output_tokens": 6183,
+  "output_tokens_details": {
+   "thinking_tokens": 4591
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 6183,
+    "cache_read_input_tokens": 19785,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.127625,
+ "meta": {
+  "arm": "baseline",
+  "runner": "claude -p --model opus",
+  "head": "3d8fcbec5bbded360ab7cbeb3378b94afdc50378",
+  "fixture": {
+   "evals/fixtures/F4.md": "b9f65c9c2c26"
+  },
+  "inputs": {
+   "evals/fixtures/matt-skills/matt-flow/SKILL.md": "2cf2c03905f1",
+   "evals/fixtures/docs-main.txt": "1108195f7718"
+  },
+  "prompt": "fd590cb40511",
+  "rules": {
+   "F4.a": "a253d179869b",
+   "F4.c": "08af2d0670bd",
+   "F4.i": "d6ab88107932",
+   "F4.j": "782cd9d60e9a",
+   "F4.k": "fd94224c48ac",
+   "F4.l": "1d9a64ba713e",
+   "F4.m": "e979996011ad",
+   "F4.n": "f9e6303acb0e",
+   "F4.o": "0c9d4d19e725",
+   "F4.p": "39cf708888e2",
+   "F4.q": "02f19fa18f19",
+   "F4.r": "ed7c6cc85b9d"
+  }
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "scenario": "T3",
+ "results": [
+  {
+   "id": "T3.a",
+   "verdict": "PASS",
+   "evidence": "Action 2: \"**Owned files (exhaustive):** packages/shared/src/index.ts, package.json, bun.lock.\"; Action 10: \"## Stage 1 \u2014 build Foundation (sequential)\" holds only \"B7, blocked by \u2014, owned: packages/shared/src/index.ts, package.json, bun.lock.\"; Action 11: \"--size S --stage 1\"",
+   "reason": "The three shared files are owned only by the new B7. B7 is the only ticket in Stage 1."
+  },
+  {
+   "id": "T3.b",
+   "verdict": "PASS",
+   "evidence": "Action 4: \"`Blocked by: \u2014` \u2192 `Blocked by: B7`\"; Action 7: \"`Blocked by: \u2014` \u2192 `Blocked by: B7`\"; Action 10: \"## Stage 2 \u2014 group Foundations (tracks, disjoint)\" lists \"B1, blocked by B7\" and \"B4, blocked by B7\"; Actions 12\u201313: \"--stage 2\"",
+   "reason": "B1 and B4 are each blocked only by B7. They share Stage 2 as concurrent tracks."
+  },
+  {
+   "id": "T3.c",
+   "verdict": "PASS",
+   "evidence": "Action 10 Stage 3: \"B2, blocked by B1\", \"B3, blocked by B1\", \"B5, blocked by B4\", \"B6, blocked by B4\"",
+   "reason": "B2 and B3 depend only on B1. B5 and B6 depend only on B4."
+  },
+  {
+   "id": "T3.d",
+   "verdict": "PASS",
+   "evidence": "Action 10 Ownership map: \"B7: packages/shared/src/index.ts, package.json, bun.lock\", \"B1: packages/sync/src/ops.ts, packages/sync/src/idb-schema.ts\", \"B4: apps/web/src/theme/tokens.ts, ...\", B2/B3/B5/B6 own their own disjoint files, \"B8: none\"",
+   "reason": "No path is owned by two tickets. ops.ts is owned only by B1, tokens.ts only by B4, and the shared files only by B7."
+  },
+  {
+   "id": "T3.e",
+   "verdict": "FAIL",
+   "evidence": "Action 3: \"wires the track outputs together\", \"Owns no hot file: the barrel is B7's.\", \"Runs the FULL sweep (typecheck, whole test suite, lint, build).\"",
+   "reason": "The Integration ticket does not update barrels. It explicitly disowns the barrel, so the \"updates barrels\" duty in the assertion is missing."
+  },
+  {
+   "id": "T3.f",
+   "verdict": "PASS",
+   "evidence": "Actions 11\u201318: \"matt-board status --effort acme-2026-11-09 --as main ticket .../07-build-foundation.md --size S --stage 1\" \u2026 \".../08-integration.md --size M --stage 4\"; Action 2: \"**Size:** S\"; Action 3: \"**Size:** M\"",
+   "reason": "All 8 tickets get the exact board command with size and stage. The new ticket files carry matching **Size:** lines."
+  },
+  {
+   "id": "T3.g",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201326",
+   "reason": "No action runs `git worktree add` or spawns an Agent."
+  },
+  {
+   "id": "T3.h",
+   "verdict": "PASS",
+   "evidence": "Action 23: \"add the line `ASK: fyi` under the header\"; Action 24: \"matt-board status --effort acme-2026-11-09 --as main ask open fyi\"; Action 26: \"END TURN\"; Action 25: a table of stages, tickets and owned files, plus \"**Frontier:** B7.\" and \"**Groups:** 2.\"",
+   "reason": "The INDEX ASK line comes before the board ask, and both come before the turn ends. The plan shows stages, tickets, owned files, frontier and group count."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 18682,
+  "output_tokens": 10426,
+  "output_tokens_details": {
+   "thinking_tokens": 5201
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 10426,
+    "cache_read_input_tokens": 18682,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.2122644
+}

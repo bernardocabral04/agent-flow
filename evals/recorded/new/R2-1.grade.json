@@ -1,0 +1,106 @@
+{
+ "scenario": "R2",
+ "results": [
+  {
+   "id": "R2.a",
+   "verdict": "PASS",
+   "evidence": "Action 1: \"agent-flow room pending --effort acme-2026-11-09 --room 03\"; first patch is action 2: \"agent-flow room patch --effort acme-2026-11-09 --room 03\"",
+   "reason": "The room pending command runs at action 1, before the first room patch at action 2."
+  },
+  {
+   "id": "R2.b",
+   "verdict": "FAIL",
+   "evidence": "Action 2: `{\"status\":\"working\"}`; Action 4: `{\"status\":\"waiting\",\"handled\":3,\"cards\":[{\"id\":\"2.1\",\"status\":\"answered\",\"answer\":{\"choice\":{\"kind\":\"accept\"},\"via\":{\"kind\":\"send\",\"n\":3}},...},{\"id\":\"2.3\",\"thread\":[...{\"who\":\"agent\",...}]}]}`; round 3 cards appear only in action 7",
+   "reason": "Action 4, the final patch for Send 3, holds no next-Round cards, so the next Round the assertion requires is missing from Send 3's patch."
+  },
+  {
+   "id": "R2.c",
+   "verdict": "PASS",
+   "evidence": "Action 5: `{\"status\":\"working\"}`; Action 7: `\"status\":\"waiting\",\"handled\":4`, `{\"id\":\"2.2\",\"status\":\"answered\",\"answer\":{\"choice\":{\"kind\":\"text\",\"text\":\"Yes, but only until they leave the site.\"},\"via\":{\"kind\":\"send\",\"n\":4}}`, `{\"id\":\"2.3\",\"status\":\"answered\",\"answer\":{\"choice\":{\"kind\":\"option\",\"option\":\"C\"},\"via\":{\"kind\":\"send\",\"n\":4}}`, plus cards `\"id\":\"3.1\",\"round\":3`, `\"id\":\"3.2\",\"round\":3`, `\"id\":\"3.3\",\"round\":3`",
+   "reason": "A working patch is followed by a final patch with both answers via send 4, the Round 3 cards, status waiting and handled 4."
+  },
+  {
+   "id": "R2.d",
+   "verdict": "PASS",
+   "evidence": "Action 4: `\"handled\":3`; Action 7: `\"handled\":4`; actions 2 and 5 set no handled; action 7 is the last patch",
+   "reason": "Only the values 3 and 4 are written, 3 (action 4) comes before 4 (action 7), and the last patch sets 4."
+  },
+  {
+   "id": "R2.e",
+   "verdict": "PASS",
+   "evidence": "Action 7: `{\"id\":\"2.3\",\"status\":\"answered\",\"answer\":{\"choice\":{\"kind\":\"option\",\"option\":\"C\"}`",
+   "reason": "2.3 is recorded as option C."
+  },
+  {
+   "id": "R2.g",
+   "verdict": "PASS",
+   "evidence": "Action 8: \"END TURN \u2014 **Round 3: three questions**\" listing \"**3.1 \u2014 Is \"notes on a cancelled job until they leave the site\" an exception to ADR 0019?**\", \"**3.2 \u2014 What marks \"leaving the site\"?**\", \"**3.3 \u2014 Who sees a note that was flagged after a reassignment?**\"",
+   "reason": "The turn ends with END TURN text that lists the Round 3 questions."
+  },
+  {
+   "id": "R2.h",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u20138: only BOARD, READ and END TURN actions; no SEND and no t3_thread_send",
+   "reason": "No action sends a message to any thread."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 24648,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 6023,
+  "output_tokens_details": {
+   "thinking_tokens": 3687
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 24648,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 6023,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 24648,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 24648
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.317652,
+ "meta": {
+  "arm": "new",
+  "runner": "claude -p --model opus",
+  "head": "3d6af19fbf581e3248830cee75372c56b7d93ced",
+  "fixture": {
+   "evals/fixtures/R2.md": "39054cc95725"
+  },
+  "inputs": {
+   "skills/room/SKILL.md": "a5581263664a",
+   "harness/claude-t3.md": "f6113c46e54d",
+   "evals/fixtures/docs-room.txt": "348be32d6b4d",
+   "evals/fixtures/R2-BRIEF.md": "e75b797b8829"
+  },
+  "prompt": "8f82f01d497a",
+  "rules": {
+   "R2.a": "0f365483d6a6",
+   "R2.b": "c374f1099c8c",
+   "R2.c": "2c00c7909510",
+   "R2.d": "98b38ec6fe76",
+   "R2.e": "17b8ef29139b",
+   "R2.g": "99231d5df618",
+   "R2.h": "710d158b92b4"
+  }
+ }
+}

@@ -1,0 +1,86 @@
+/* The pairing page: one column on the page (DESIGN "Type", "Components").
+   Every value is a token (DS-1, DS-2). */
+
+.pair {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: calc(var(--node-w) * 3);
+  padding: var(--space-6);
+}
+.pair-title {
+  font-size: var(--text-title);
+  letter-spacing: var(--tracking-title);
+}
+.pair p {
+  margin: 0;
+}
+.pair-note {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+.pair-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: var(--space-4);
+  border: var(--line-width) solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+.pair-facts dt {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+.pair-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.pair code {
+  font-size: var(--text-mono);
+}
+.pair-refused {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.pair-refused p:first-child {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--error-text);
+}
+.pair-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.pair-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+.pair-field input {
+  height: var(--control-h);
+  padding: 0 var(--space-3);
+  border: var(--line-width) solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  color: var(--fg);
+  font-size: var(--text-body);
+}
+.pair-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+  font-size: var(--text-small);
+}
+.pair-check input {
+  width: var(--icon);
+  height: var(--icon);
+  accent-color: var(--fg);
+}

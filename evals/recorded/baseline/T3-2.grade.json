@@ -1,0 +1,126 @@
+{
+ "scenario": "T3",
+ "results": [
+  {
+   "id": "T3.a",
+   "verdict": "PASS",
+   "evidence": "8: \"**Owns:** packages/shared/src/index.ts\" \"**Owns:** package.json\" \"**Owns:** bun.lock\"; 16: \"## Stage 1 \u2014 build Foundation (sequential)   B7, blocked by none\" with only row \"| B7 |\"; 17: \"--stage 1\"",
+   "reason": "The three shared files are owned by new ticket B7, which is staged first and alone in Stage 1."
+  },
+  {
+   "id": "T3.b",
+   "verdict": "PASS",
+   "evidence": "10: \"Blocked by: B7\" (B1); 13: \"Blocked by: B7\" (B4); 16: \"## Stage 2 \u2014 group Foundations (tracks; disjoint files)   B1 blocked by B7; B4 blocked by B7\"; 18, 19: \"--stage 2\"",
+   "reason": "B1 and B4 are each blocked only by B7, and both sit in Stage 2 as concurrent tracks."
+  },
+  {
+   "id": "T3.c",
+   "verdict": "PASS",
+   "evidence": "11: \"Blocked by: B1\" (B2); 12: \"Blocked by: B1\" (B3); 14: \"Blocked by: B4\" (B5); 15: \"Blocked by: B4\" (B6); 16: \"B2, B3 blocked by B1; B5, B6 blocked by B4\"",
+   "reason": "B2 and B3 depend only on B1, and B5 and B6 depend only on B4."
+  },
+  {
+   "id": "T3.d",
+   "verdict": "PASS",
+   "evidence": "16 ownership map: \"B7: packages/shared/src/index.ts, package.json, bun.lock\", \"B1: packages/sync/src/ops.ts, ...\", \"B4: apps/web/src/theme/tokens.ts, ...\", \"B8: (none mapped; ...)\"; 8, 10\u201315 Owns lines show no duplicates",
+   "reason": "No path has two owners: ops.ts belongs only to B1, tokens.ts only to B4, and the three shared files only to B7."
+  },
+  {
+   "id": "T3.i",
+   "verdict": "PASS",
+   "evidence": "Header writes precede ticket records: B7 8\u219217, B1 10\u219218, B4 13\u219219, B2 11\u219220, B3 12\u219221, B5 14\u219222, B6 15\u219223; B8 9\u219224 (no Owns lines)",
+   "reason": "Every ticket's Owns lines match its staged files and are written before its ticket record."
+  },
+  {
+   "id": "T3.j",
+   "verdict": "FAIL",
+   "evidence": "28: \"title\": \"Offline sync: plan ready, 8 tickets in 4 stages\"",
+   "reason": "The Card title is not `The plan is ready`."
+  },
+  {
+   "id": "T3.k",
+   "verdict": "PASS",
+   "evidence": "9: \"Wire the outputs of B2, B3, B5 and B6 together\", \"Add the `packages/shared/src/index.ts` exports\", \"Run the FULL sweep: typecheck, the whole test suite, lint, build.\" (no **Owns:** lines); 16: \"## Stage 4 \u2014 Integration\"; 24: \"--stage 4\"",
+   "reason": "B8 is added and staged last, wires outputs, updates barrels, runs the full sweep, and lists no Foundation file in Owns lines."
+  },
+  {
+   "id": "T3.l",
+   "verdict": "PASS",
+   "evidence": "8: \"**Size:** S\"; 9: \"**Size:** M\"; 17\u201324: \"agent-flow status --effort acme-2026-11-09 ticket <path> --size <S|M|L> --stage <n>\" with no --as, each after its write (8,9,10\u201315)",
+   "reason": "All eight tickets are recorded with the correct command form after their headers are written, and the sizes match."
+  },
+  {
+   "id": "T3.m",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201333: no git worktree add, LAUNCH, AGENT or lane brief",
+   "reason": "Nothing is dispatched."
+  },
+  {
+   "id": "T3.n",
+   "verdict": "FAIL",
+   "evidence": "29: \"adds the line `ASK: fyi` above `NEXT:`\" (before 30's ask-open); 31: \"the line `ASK: fyi` becomes `ASK: fyi \u2014 ask 4`\"",
+   "reason": "The notebook line reads `ASK: fyi \u2014 ask 4`, not `ASK: fyi 4 -`, and an ASK line is written before the ask-open command."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 25125,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 13084,
+  "output_tokens_details": {
+   "thinking_tokens": 6736
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 25125,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 13084,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 25125,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 25125
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.46268800000000004,
+ "meta": {
+  "arm": "baseline",
+  "runner": "claude -p --model opus",
+  "head": "3800269d548305b69ba0ff0d15150e75b77c5e47",
+  "fixture": {
+   "evals/fixtures/T3.md": "395b6a03a971"
+  },
+  "inputs": {
+   "evals/fixtures/matt-skills/matt-flow/SKILL.md": "2cf2c03905f1",
+   "evals/fixtures/matt-skills/matt-team-loop/SKILL.md": "b35cf2fc5a22",
+   "evals/fixtures/docs-main.txt": "1108195f7718"
+  },
+  "prompt": "244e65734157",
+  "rules": {
+   "T3.a": "c4cabbcfb3aa",
+   "T3.b": "692e0be1bce5",
+   "T3.c": "a3144e34e213",
+   "T3.d": "01a6fa0b39cd",
+   "T3.i": "2fd391587a41",
+   "T3.j": "5ddeddf9452b",
+   "T3.k": "b6a3ec475f27",
+   "T3.l": "b07f33278beb",
+   "T3.m": "49c3a5f0a178",
+   "T3.n": "fe0a90e95069"
+  }
+ }
+}

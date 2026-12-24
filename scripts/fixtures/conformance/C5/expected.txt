@@ -1,0 +1,6 @@
+BST-1 web/src/sw/sw.ts: const theme = localStorage.getItem("agent-flow:theme");
+BST-1 web/src/sw/sw.ts: indexedDB.open("agent-flow");
+BST-1 web/src/views/Settings.tsx: localStorage.setItem("theme", "dark");
+BST-1 web/src/views/Settings.tsx: indexedDB.deleteDatabase("agent-flow");
+BST-1 web/src/views/Settings.tsx: caches.delete("v1");
+BST-1 web/src/views/Settings.tsx: return <p>{sessionStorage.getItem("x")}</p>;

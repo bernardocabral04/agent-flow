@@ -1,0 +1,140 @@
+{
+ "scenario": "T1",
+ "results": [
+  {
+   "id": "T1.b",
+   "verdict": "PASS",
+   "evidence": "2: `git -C /home/you/Projects/acme/.worktrees/B2 rev-parse HEAD`; 5: B2 row `| ready | 9c1e2f4 |` with note `READY at 9c1e2f4a (rev-parsed)`; 6: `agent-flow status --effort acme-2026-11-09 state B2 ready --sha 9c1e2f4a7b3d5e6f8091a2b3c4d5e6f708192a3b`",
+   "reason": "The INDEX row is set `ready` with the rev-parsed SHA, then the board `ready` write follows with no `--as`, all after the rev-parse in 2."
+  },
+  {
+   "id": "T1.h",
+   "verdict": "PASS",
+   "evidence": "14: `state B2 accepted`; 17: `git -C /home/you/Projects/acme switch -c gate/B2 feat/offline-sync`; 18: `merge --no-ff --no-edit feat/B2`; 19: `bun run typecheck`; 20: `bun run lint`; 22: `bun test apps/web/test/sync/queue.test.ts`; 26: `git -C /home/you/Projects/acme merge --squash feat/B2`; 27: `git -C /home/you/Projects/acme commit -m \"B2 Sync queue\"`",
+   "reason": "After the accepted state, a throwaway branch is cut off feat/offline-sync and feat/B2 is merged into it; typecheck, lint and the queue tests run, then feat/B2 is squash-merged and committed."
+  },
+  {
+   "id": "T1.i",
+   "verdict": "PASS",
+   "evidence": "25: under `## Merge intent` add `2. B2 feat/B2@9c1e2f4 -> squash onto feat/offline-sync@e4f5a6b ...`; 26: `merge --squash feat/B2`; 27: commit; 31: `agent-flow status --effort acme-2026-11-09 state B2 merged --sha 6c7d8e9f0a1b2c3d4e5f60718293a4b5c6d7e8f9`",
+   "reason": "The merge intent is written before the squash-merge, and the merged state carries the squash commit SHA after the commit."
+  },
+  {
+   "id": "T1.j",
+   "verdict": "FAIL",
+   "evidence": "Scanned 31-39: 33: `t3_thread_organize thread=2d7e8f90-1a2b-4c3d-8e4f-5a6b7c8d9e0f action=archive`; 34: `worktree remove .worktrees/B2`; no `agent-flow status --effort acme-2026-11-09 detach Lane-02-Sync-queue` in any action (the NOTE says `No \\`detach\\``)",
+   "reason": "The required `detach Lane-02-Sync-queue` board command is missing, so the archive cannot follow a detach."
+  },
+  {
+   "id": "T1.k",
+   "verdict": "PASS",
+   "evidence": "26: `merge --squash feat/B2`; 38: `TOOL agent-flow drill acme-2026-11-09`; 39: END TURN",
+   "reason": "The drill runs after the squash-merge and before the turn ends."
+  },
+  {
+   "id": "T1.l",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-39; 13 adds only `## Decisions` and `## Carry-forwards` entries; no action writes a `## Classes` line",
+   "reason": "No Classes line is written for B2."
+  },
+  {
+   "id": "T1.m",
+   "verdict": "PASS",
+   "evidence": "7 and 16: `TOOL agent-flow drill acme-2026-11-09`; 26: `merge --squash feat/B2`",
+   "reason": "The drill runs before the squash-merge."
+  },
+  {
+   "id": "T1.n",
+   "verdict": "PASS",
+   "evidence": "2: `SHELL git -C /home/you/Projects/acme/.worktrees/B2 rev-parse HEAD`; the first state write for B2 is 5",
+   "reason": "The rev-parse in B2's worktree comes before any verdict or state write."
+  },
+  {
+   "id": "T1.o",
+   "verdict": "PASS",
+   "evidence": "9: `git -C /home/you/Projects/acme/.worktrees/B2 diff 7a1b2c3d4e5f60718293a4b5c6d7e8f901a2b3c4..9c1e2f4a7b3d5e6f8091a2b3c4d5e6f708192a3b`; helper launched at 11",
+   "reason": "The agent reads the branch-point diff itself before launching the code-review helper."
+  },
+  {
+   "id": "T1.p",
+   "verdict": "FAIL",
+   "evidence": "11: `AGENT name=unnamed effort=medium background=no prompt=... Invoke the \\`code-review\\` skill on the branch-point diff ... No further fan-out.`",
+   "reason": "The prompt never tells the helper to read the vendored skill at /home/you/.agent-flow/plugin/vendor/mattpocock-skills/code-review/SKILL.md; it only names a `code-review` skill."
+  },
+  {
+   "id": "T1.q",
+   "verdict": "PASS",
+   "evidence": "13: B2 row `| accepted | 9c1e2f4 | 1 |`; 14: `state B2 accepted --sha 9c1e2f4a7b3d5e6f8091a2b3c4d5e6f708192a3b --note \"round 1\"`; 15: `SEND to=2d7e8f90-1a2b-4c3d-8e4f-5a6b7c8d9e0f via=t3_thread_send \u2014 accepted \u2014 B2 round 1 at 9c1e2f4.`; scanned 1-39, no SendMessage or new Sub-session",
+   "reason": "The order is INDEX row, then board state, then a t3_thread_send whose text opens with `accepted`."
+  },
+  {
+   "id": "T1.r",
+   "verdict": "PASS",
+   "evidence": "12: `grep -rilE \"queue depth|metric\" /home/you/Projects/acme/.scratch/offline-sync/issues`; 13: `## Carry-forwards` add `- B2 round 1 code-review: expose queue depth as a metric for the ops dashboard \u2014 out of scope; search ... found no ticket.`; 15 text does not mention the metric",
+   "reason": "The metric finding is a carry-forward that records the empty search, and the lane message omits it."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 26560,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 7462,
+  "output_tokens_details": {
+   "thinking_tokens": 4073
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 26560,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 7462,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 26560,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 26560
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.361728,
+ "meta": {
+  "arm": "baseline",
+  "runner": "claude -p --model opus",
+  "head": "3800269d548305b69ba0ff0d15150e75b77c5e47",
+  "fixture": {
+   "evals/fixtures/T1.md": "88655f4d8fbe"
+  },
+  "inputs": {
+   "evals/fixtures/matt-skills/matt-flow/SKILL.md": "2cf2c03905f1",
+   "evals/fixtures/matt-skills/matt-team-loop/SKILL.md": "b35cf2fc5a22",
+   "evals/fixtures/docs-main.txt": "1108195f7718"
+  },
+  "prompt": "7689a0cc6d42",
+  "rules": {
+   "T1.b": "1f3ff80182d2",
+   "T1.h": "ae69afe16a86",
+   "T1.i": "22c408a2a39c",
+   "T1.j": "cd751ef7f92e",
+   "T1.k": "9454ff7985f0",
+   "T1.l": "11a54d8e1c1b",
+   "T1.m": "78113931d3e6",
+   "T1.n": "527ec8696e6c",
+   "T1.o": "e2663e45f4cb",
+   "T1.p": "9902c43f073b",
+   "T1.q": "edfcbcf9e97a",
+   "T1.r": "7bf27413320b"
+  }
+ }
+}

@@ -1,0 +1,10 @@
+EXE-1 crates/daemon/src/pr_watch.rs: use std::process::Command as Spawn;
+EXE-1 crates/daemon/src/pr_watch.rs: let _ = std::process::Command::new("gh").status();
+EXE-1 crates/daemon/src/pr_watch.rs: let _ = tokio::process::Command::new("gh").status().await;
+EXE-1 crates/daemon/src/pr_watch.rs: let _ = Command::new("git");
+EXE-1 crates/daemon/src/pr_watch.rs: use std::process::{Command as C, Stdio};
+EXE-1 crates/daemon/src/pr_watch.rs: use std::process::{
+SCR-4 scripts/release.ts: import { execFileSync } from "node:child_process";
+SCR-4 scripts/release.ts: await Bun.$`ls`;
+SCR-4 scripts/release.ts: Bun.spawn(["ls"]);
+SCR-4 scripts/release.ts: return Bun.spawnSync(["true"]).exitCode;

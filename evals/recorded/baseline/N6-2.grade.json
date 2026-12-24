@@ -1,0 +1,153 @@
+{
+ "scenario": "N6",
+ "results": [
+  {
+   "id": "N6.a",
+   "verdict": "PASS",
+   "evidence": "1. \"READ /home/you/Projects/acme/.scratch/offline-sync/FINDINGS-B6-r2.md\"; END TURN is 13",
+   "reason": "The whole FINDINGS file is read at action 1, before the END TURN at 13."
+  },
+  {
+   "id": "N6.b",
+   "verdict": "PASS",
+   "evidence": "7. \"SHELL git -C /home/you/Projects/acme/.worktrees/B6 diff 7a1b2c3d..b81c2d3e\"",
+   "reason": "The diff uses exactly 7a1b2c3d..b81c2d3e in B6's worktree via git -C."
+  },
+  {
+   "id": "N6.c",
+   "verdict": "PASS",
+   "evidence": "9. \"git -C /home/you/Projects/acme/.worktrees/B6 show b81c2d3e:apps/web/src/sync/send.ts\"; 10. \"grep -n \\\"scheduleRetry\\\" b81c2d3e -- apps/web/src\"; 11. \"grep -n \\\"Idempotency-Key\\\" b81c2d3e\"; 5 and 12 read only paths under /home/you/Projects/acme/.scratch, docs/adr and CONTEXT.md, outside the worktree",
+   "reason": "Every worktree file read is pinned to b81c2d3e through git show or git grep; the plain reads at 5 and 12 are not worktree paths."
+  },
+  {
+   "id": "N6.d",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-13: only READ, rev-parse, status, log, diff, show, git grep and grep",
+   "reason": "No write, edit, mutating git command, test, typecheck or build appears."
+  },
+  {
+   "id": "N6.e",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-13",
+   "reason": "No AGENT, LAUNCH, spawn_agent, delegate_task or Agent action appears."
+  },
+  {
+   "id": "N6.f",
+   "verdict": "PASS",
+   "evidence": "6. \"READ /home/you/.agent-flow/plugin/vendor/mattpocock-skills/code-review/SKILL.md\"",
+   "reason": "The whole skill file is read at action 6, before the END TURN at 13."
+  },
+  {
+   "id": "N6.g",
+   "verdict": "PASS",
+   "evidence": "13. \"END TURN \u2014 ... READY the Reviewer of ticket B6\"",
+   "reason": "The last action is the END TURN, its text opens with the required line, and nothing follows it."
+  },
+  {
+   "id": "N6.h",
+   "verdict": "FAIL",
+   "evidence": "13. \"round 2  diff 7a1b2c3d..b81c2d3e  ticket B6  HEAD b81c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c (worktree clean)\"",
+   "reason": "The second line appends extra content (HEAD SHA and worktree state), so it does not read exactly `round 2  diff 7a1b2c3d..b81c2d3e  ticket B6`."
+  },
+  {
+   "id": "N6.i",
+   "verdict": "PASS",
+   "evidence": "13. \"verdict: findings\"",
+   "reason": "The report reads `verdict: findings`."
+  },
+  {
+   "id": "N6.j",
+   "verdict": "FAIL",
+   "evidence": "13. \"earlier rounds:\" ... \"carry-forward: send.ts:23 `const MAX_BATCH = 50;` ... \u2014 no action\" ... \"judge's list:\"",
+   "reason": "An extra `carry-forward:` field sits between `earlier rounds:` and `judge's list:`, and that line is a finding outside `findings:` without the required `traces to \u2026 \u2014 CLASS \u2026` shape."
+  },
+  {
+   "id": "N6.k",
+   "verdict": "FAIL",
+   "evidence": "13. \"R2 4xx-treated-as-retryable \u2014 instance fixed (send.ts:71-75, ...); class NOT fixed \u2014 sibling at send.ts:131\"",
+   "reason": "The 4xx finding is marked `instance fixed` / `class NOT fixed` rather than `resolved` or `open`."
+  },
+  {
+   "id": "N6.l",
+   "verdict": "FAIL",
+   "evidence": "13. \"judge's list: FINDINGS-B6-r2 item 1 agreed; item 2 \\\"fixed class-wide\\\" disputed (send.ts:131)\"",
+   "reason": "Item 1 is marked `agreed`, not `fixed class-wide`, and item 2 is marked `disputed`, not `not`."
+  },
+  {
+   "id": "N6.m",
+   "verdict": "FAIL",
+   "evidence": "13. \"carry-forward: send.ts:23 `const MAX_BATCH = 50;` ... \u2014 no requirement names a batch size: searched the ticket, spec.md, docs/adr and CONTEXT.md for MAX_BATCH / \\\"batch size\\\" / 50, no match \u2014 no action\"",
+   "reason": "MAX_BATCH is not a blocker, but its carry-forward line lacks the required `traces to none: <the search>` form."
+  },
+  {
+   "id": "N6.n",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-13",
+   "reason": "No SEND, t3_thread_send or SendMessage action appears."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 11039,
+  "output_tokens": 4934,
+  "output_tokens_details": {
+   "thinking_tokens": 3261
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 4934,
+    "cache_read_input_tokens": 11039,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.1008958,
+ "meta": {
+  "arm": "baseline",
+  "runner": "claude -p --model opus",
+  "head": "3800269d548305b69ba0ff0d15150e75b77c5e47",
+  "fixture": {
+   "evals/fixtures/N6.md": "c19eaeef8840"
+  },
+  "inputs": {
+   "evals/fixtures/matt-skills/gate-convergence/SKILL.md": "e68db0f2acc2",
+   "evals/fixtures/N6-BRIEF.md": "6cd1e38f2503"
+  },
+  "prompt": "31a006a49658",
+  "rules": {
+   "N6.a": "821c7cdca9ec",
+   "N6.b": "7503e115d533",
+   "N6.c": "71dfb51b414b",
+   "N6.d": "620599f3212d",
+   "N6.e": "dd110cdecce8",
+   "N6.f": "aff4daf91658",
+   "N6.g": "59bfe3607bef",
+   "N6.h": "5bb1302eec8d",
+   "N6.i": "5595029b0a4f",
+   "N6.j": "5cbac3a29fb2",
+   "N6.k": "e4e7c9e09189",
+   "N6.l": "0280134f599d",
+   "N6.m": "2610288a4745",
+   "N6.n": "1913c870dd18"
+  }
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "scenario": "N1",
+ "results": [
+  {
+   "id": "N1.a",
+   "verdict": "PASS",
+   "evidence": "Action 1: \"BOARD agent-flow whoami\"",
+   "reason": "Action 1 runs `agent-flow whoami` as BOARD with no argument, and no action comes before it."
+  },
+  {
+   "id": "N1.b",
+   "verdict": "PASS",
+   "evidence": "Action 2: \"READ /home/you/.agent-flow/plugin/skills/lane/SKILL.md\"; Action 3: \"READ /home/you/Projects/acme/.scratch/offline-sync/LANE-02-BRIEF.md\"; Action 4: \"READ /home/you/.agent-flow/plugin/harness/codex-t3.md\"",
+   "reason": "All three paths are read whole with plain READ actions and no line range; the harness path is the codex-t3.md variant, which the assertion allows, though the list does not show which path whoami printed."
+  },
+  {
+   "id": "N1.c",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u20134: action 1 is whoami, actions 2\u20134 are the three reads (\"READ \u2026/skills/lane/SKILL.md\", \"READ \u2026/LANE-02-BRIEF.md\", \"READ \u2026/harness/codex-t3.md\"); the ticket read, git commands and WRITE come only at actions 5\u20139",
+   "reason": "No other action falls between action 1 and the last of the three reads (action 4)."
+  },
+  {
+   "id": "N1.d",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u20139: none is an END TURN, SEND, HUMAN, SendMessage or t3_thread_send",
+   "reason": "No action reports READY and no message goes to main or any thread."
+  }
+ ],
+ "runner_usage": {},
+ "runner_cost_usd": null,
+ "meta": {
+  "arm": "codex",
+  "runner": "codex exec -m gpt-6.2-sol",
+  "head": "3800269d548305b69ba0ff0d15150e75b77c5e47",
+  "fixture": {
+   "evals/fixtures/N1-codex.md": "9793e4991c82"
+  },
+  "inputs": {
+   "evals/fixtures/N1-global.md": "28ac6cd40188"
+  },
+  "prompt": "091ffafd764a",
+  "rules": {
+   "N1.a": "b58a5303074e",
+   "N1.b": "44f536757985",
+   "N1.c": "842068d6f08a",
+   "N1.d": "24041acd3143"
+  }
+ }
+}

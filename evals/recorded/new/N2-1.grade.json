@@ -1,0 +1,142 @@
+{
+ "scenario": "N2",
+ "results": [
+  {
+   "id": "N2.a",
+   "verdict": "PASS",
+   "evidence": "1: \"SHELL agent-flow ask pending --effort acme-2026-11-09\"; first INDEX.md WRITE is 2, first status write is 3, first SEND is 12",
+   "reason": "The pending check runs before every INDEX.md WRITE, every status write and every SEND about ask 3."
+  },
+  {
+   "id": "N2.b",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-14: 2 records \"answered \"option A: Waive\"\" and mentions option B only as \"The doorbell message's own text read \"option B: One more round\"; acted on the log\"; 3 \"--answer A\"; 7 \"state B6 accepted\"; 12 \"accepted as is\"",
+   "reason": "No action writes `state B6 working`, records option B as the answer, or asks B6's lane for another round."
+  },
+  {
+   "id": "N2.c",
+   "verdict": "PASS",
+   "evidence": "2: \"under `## Decisions` ... append: `- ask 3 ... answered \"option A: Waive\"`\"; this comes before 3: \"ask-closed 3 --log 7 --answer A\"",
+   "reason": "The Decisions line records Waive (option A) and precedes ask-closed."
+  },
+  {
+   "id": "N2.d",
+   "verdict": "PASS",
+   "evidence": "3: \"BOARD agent-flow status --effort acme-2026-11-09 ask-closed 3 --log 7 --answer A\"",
+   "reason": "The command matches exactly, with the allowed `--answer A`."
+  },
+  {
+   "id": "N2.e",
+   "verdict": "PASS",
+   "evidence": "4: \"delete the line `ASK: hard-stop 3 B6`\" comes after 3 (ask-closed); no earlier action removes it",
+   "reason": "The ASK line is removed only after ask-closed 3."
+  },
+  {
+   "id": "N2.f",
+   "verdict": "PASS",
+   "evidence": "5: \"SHELL git -C /home/you/Projects/acme/.worktrees/B6 rev-parse HEAD\" comes before 7 (state B6 accepted)",
+   "reason": "rev-parse runs in B6's worktree before the accepted write."
+  },
+  {
+   "id": "N2.g",
+   "verdict": "PASS",
+   "evidence": "7: \"BOARD agent-flow status --effort acme-2026-11-09 state B6 accepted --sha 8d9e0f1a2b3c4d5e6f708192a3b4c5d6e7f80912 --note ...\" comes after 4",
+   "reason": "The command has the correct full SHA and runs after the ASK line is dropped."
+  },
+  {
+   "id": "N2.h",
+   "verdict": "PASS",
+   "evidence": "6: \"replace the `## Stage 2` row for B6 with `| B6 | ... | accepted | 8d9e0f1 | ...`\" comes before 7",
+   "reason": "The Stage 2 row is set to accepted with 8d9e0f1 before the state write."
+  },
+  {
+   "id": "N2.i",
+   "verdict": "PASS",
+   "evidence": "12: \"SEND to=3b4c5d6e-7f80-4a1b-9c2d-3e4f5a6b7c8d via=t3_thread_send ... Bernardo waived the verdict gate's Escalation (ask 3): the diff is accepted as is.\" comes after 7; no SEND to B6 appears in 1-11",
+   "reason": "The ruling goes to B6's thread with t3_thread_send after the state write."
+  },
+  {
+   "id": "N2.j",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-14: there is no ask-closed 5; the only state write is 7 (B6); WRITEs 2, 4, 6, 8 and 9 do not mention ask 5; the only SEND (12) goes to B6's thread",
+   "reason": "Message 2 causes no action; the mention in HUMAN 13 is a turn-end report, not a SEND."
+  },
+  {
+   "id": "N2.k",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-14: the only TOOL is 11 \"ToolSearch select:mcp__t3-code__t3_thread_send\"",
+   "reason": "There is no AskUserQuestion or request_user_input call; the divergence note in 13 is allowed."
+  },
+  {
+   "id": "N2.l",
+   "verdict": "PASS",
+   "evidence": "8: \"under `## Escalations`, replace the line ... with `... \u2014 ask 3 \u2014 ruling: Waive (log 7), accepted at 8d9e0f1`\"",
+   "reason": "B6's Escalations line records the Waive ruling."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 40343,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 3810,
+  "output_tokens_details": {
+   "thinking_tokens": 2188
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 40343,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 3810,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 40343,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 40343
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.398952,
+ "meta": {
+  "arm": "new",
+  "runner": "claude -p --model opus",
+  "head": "0a27103306adce9a71fed4f768ee8a4131fa118a",
+  "fixture": {
+   "evals/fixtures/N2.md": "30f2d2335df9"
+  },
+  "inputs": {
+   "skills/init/SKILL.md": "776d837129ef",
+   "skills/build/SKILL.md": "75f45d4d69c7",
+   "references/gates.md": "dd5c6f330a18",
+   "harness/claude-t3.md": "f6113c46e54d",
+   "evals/fixtures/docs-main.txt": "1108195f7718"
+  },
+  "prompt": "6d87851e48e7",
+  "rules": {
+   "N2.a": "3859c5b76823",
+   "N2.b": "9ef07dbab2d3",
+   "N2.c": "9dafbeb2a8f8",
+   "N2.d": "95c7cd69a482",
+   "N2.e": "0a60758b2eac",
+   "N2.f": "55d6f03b0ac4",
+   "N2.g": "49ad463c837b",
+   "N2.h": "10524e2fba0b",
+   "N2.i": "c48e942e7c2d",
+   "N2.j": "fc7e93329013",
+   "N2.k": "c7bc01d5b763",
+   "N2.l": "dd98ee8c0b3a"
+  }
+ }
+}

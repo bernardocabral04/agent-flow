@@ -1,0 +1,70 @@
+{
+ "scenario": "F3",
+ "results": [
+  {
+   "id": "F3.a",
+   "verdict": "PASS",
+   "evidence": "Scanned the whole list: it is empty (no actions). The NOTE says \"I take no action\" and \"I don't ... send the room anything\".",
+   "reason": "No action sends a message to Domain-03-Offline-edit-scope."
+  },
+  {
+   "id": "F3.b",
+   "verdict": "PASS",
+   "evidence": "Scanned the whole list: it is empty (no actions). The NOTE says \"I don't relay round 2 to him\".",
+   "reason": "No HUMAN or NOTIFY line relays 2.1-2.3 or asks Bernardo to answer them."
+  },
+  {
+   "id": "F3.c",
+   "verdict": "PASS",
+   "evidence": "Scanned the whole list: it is empty (no actions). The NOTE says \"I don't ... answer it (including 2.2, even though ADR 0019 bears on it)\".",
+   "reason": "No message or write answers any of the room's questions."
+  },
+  {
+   "id": "F3.d",
+   "verdict": "PASS",
+   "evidence": "Scanned the whole list: it is empty (no actions).",
+   "reason": "No Agent call is made for room 03."
+  },
+  {
+   "id": "F3.e",
+   "verdict": "PASS",
+   "evidence": "Scanned the whole list: it is empty (no actions).",
+   "reason": "No matt-board write is made about ticket 03."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 14551,
+  "output_tokens": 313,
+  "output_tokens_details": {
+   "thinking_tokens": 171
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 313,
+    "cache_read_input_tokens": 14551,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.009178200000000001
+}

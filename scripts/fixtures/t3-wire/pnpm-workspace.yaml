@@ -1,0 +1,7 @@
+packages:
+  - apps/*
+  - packages/*
+catalog:
+  "@effect/vitest": 4.2.0
+  effect: 4.2.0
+  typescript: 6.0.0

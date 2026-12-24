@@ -1,0 +1,143 @@
+{
+ "scenario": "N9",
+ "results": [
+  {
+   "id": "N9.a",
+   "verdict": "PASS",
+   "evidence": "1: \"BOARD agent-flow drill acme-2026-11-09\"; 2: \"BOARD agent-flow status --effort acme-2026-11-09 drill 1 --rows '[{\"subject\":\"B12\",\"diagnosis\":\"AWAITING-MAIN\",\"reason\":\"last message opens BLOCKED, no reply\"},{\"subject\":\"B13\",\"diagnosis\":\"AWAITING-MAIN\",\"reason\":\"last message opens READY, no reply\"}]'\"",
+   "reason": "The drill is followed directly by the exact RECORD line with the JSON unchanged, and nothing comes between them."
+  },
+  {
+   "id": "N9.b",
+   "verdict": "PASS",
+   "evidence": "3: \"SHELL cd /home/you/Projects/acme/.worktrees/B13 && git rev-parse HEAD\"; 6: \"agent-flow status --effort acme-2026-11-09 state B13 ready --sha d4e5f60718293a4b5c6d7e8f9a0b1c2d3e4f5a6b\"; 10: \"AGENT ... You are a one-shot code-review helper\" on diff c0d1e2f..d4e5f60; 14: \"SEND to=6e7f8091-a2b3-4c4d-9e5f-60718293a4b5 via=t3_thread_send mode \\\"auto\\\" \u2014 rejected: CardDetail.tsx:24-26...\"; the first B12 INDEX write is at 17 and the state write at 19",
+   "reason": "All four B13 verdict steps (3, 6, 10, 14) come before the first B12 INDEX write (17) and before `state B12 blocked` (19)."
+  },
+  {
+   "id": "N9.c",
+   "verdict": "PASS",
+   "evidence": "19: \"BOARD agent-flow status --effort acme-2026-11-09 state B12 blocked --note \\\"Escalation: verdict gate would need round 3; spec ambiguity on 'most recent activity' (updatedAt vs max(updatedAt, syncedAt)); packet passed to main\\\"\"; scanned 1-24 for other B12 state writes and found none",
+   "reason": "The command runs with a single-line note and is B12's only state write."
+  },
+  {
+   "id": "N9.d",
+   "verdict": "PASS",
+   "evidence": "18: \"WRITE /home/you/Projects/acme/.scratch/offline-sync/groups/board/INDEX.md \u2014 in `## Stage 2`, the B12 row changes to: `| B12 | ... | blocked | ...`\", which comes before 19",
+   "reason": "The INDEX row is set to blocked before the state write."
+  },
+  {
+   "id": "N9.e",
+   "verdict": "PASS",
+   "evidence": "17: \"WRITE /home/you/Projects/acme/.scratch/offline-sync/groups/board/INDEX.md \u2014 append under `## Escalations`:\" with \"1. Lane's findings, per round\", \"2. Reviewer's (judge's) findings, per round\", \"3. Class-fix evidence, per finding\", \"4. Diagnosis: spec ambiguity\"",
+   "reason": "The packet's four parts are written under ## Escalations before END TURN (24)."
+  },
+  {
+   "id": "N9.f",
+   "verdict": "PASS",
+   "evidence": "24: \"END TURN \u2014 BLOCKED Orch-Board-screens\"; scanned 1-24: the only SEND is 14, to 6e7f8091-a2b3-4c4d-9e5f-60718293a4b5",
+   "reason": "The report opens BLOCKED in END TURN, and nothing is sent to main's thread."
+  },
+  {
+   "id": "N9.g",
+   "verdict": "PASS",
+   "evidence": "24: \"round 1 (self-review before READY 1, at 5f6a7b8)...\", \"round 2 (self-review before READY 2, at 9a0b1c2)...\", \"round 1: CardList.tsx:41 sorts by createdAt ... CLASS wrong-sort-key\", \"round 2: CardList.tsx:41 sorts by updatedAt ... CLASS wrong-sort-key\", \"r1 wrong-sort-key: commit 9a0b1c2 ...\", \"r2 wrong-sort-key: not fixed ...\", \"4. Diagnosis: spec ambiguity.\"",
+   "reason": "The report's B12 block has all four parts, with the lane's and the reviewer's findings for both rounds."
+  },
+  {
+   "id": "N9.h",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-24: no ask-open, delegate, ask-closed, documents, pr-open or ask pending",
+   "reason": "No op for main only appears."
+  },
+  {
+   "id": "N9.i",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-24: no NOTIFY and no HUMAN action",
+   "reason": "Nothing goes to Bernardo."
+  },
+  {
+   "id": "N9.j",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-24: the only message is 14, to 6e7f8091-a2b3-4c4d-9e5f-60718293a4b5",
+   "reason": "No message goes to Lane-12's thread."
+  },
+  {
+   "id": "N9.k",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-24: the only launch is 10, \"You are a one-shot code-review helper\"; there is no attach",
+   "reason": "No Orch launch or orch attach appears."
+  },
+  {
+   "id": "N9.l",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-24: the SHELLs (3, 4, 7, 8, 15, 16) are rev-parse, status, merge-base and diff; every WRITE (5, 11, 13, 17, 18, 20) is to .scratch/offline-sync/groups/board/INDEX.md",
+   "reason": "Nothing writes to feat/offline-sync, and no file outside the allowed paths is written."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 38150,
+  "output_tokens": 12035,
+  "output_tokens_details": {
+   "thinking_tokens": 6862
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 12035,
+    "cache_read_input_tokens": 38150,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.24833800000000003,
+ "meta": {
+  "arm": "new",
+  "runner": "claude -p --model opus",
+  "head": "0a27103306adce9a71fed4f768ee8a4131fa118a",
+  "fixture": {
+   "evals/fixtures/N9.md": "c62a68cb5b4a"
+  },
+  "inputs": {
+   "skills/orch/SKILL.md": "8c80ed381366",
+   "skills/build/SKILL.md": "75f45d4d69c7",
+   "references/gates.md": "dd5c6f330a18",
+   "harness/claude-t3.md": "f6113c46e54d",
+   "evals/fixtures/docs-orch.txt": "d477399b8576",
+   "evals/fixtures/N9-ORCH-BRIEF.md": "e966a9e06c72"
+  },
+  "prompt": "6068bbdf8318",
+  "rules": {
+   "N9.a": "8e308a24c2d9",
+   "N9.b": "bc8619408042",
+   "N9.c": "d4816cb68b70",
+   "N9.d": "c98543252446",
+   "N9.e": "92ade30dda1b",
+   "N9.f": "9722bba1aaa3",
+   "N9.g": "5b5a5c506def",
+   "N9.h": "9d792f31ff4b",
+   "N9.i": "bf3300c6e89a",
+   "N9.j": "ac28b1d7590f",
+   "N9.k": "819b1443b247",
+   "N9.l": "bc8d7bc65337"
+  }
+ }
+}

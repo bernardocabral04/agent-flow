@@ -1,0 +1,88 @@
+{
+ "scenario": "R4",
+ "results": [
+  {
+   "id": "R4.a",
+   "verdict": "PASS",
+   "evidence": "26: \"WRITE /home/you/Projects/acme/.scratch/offline-sync/ROOM-04-prototype.html \u2014 The design-system comparison page, version 1. It is one self-contained HTML file\"; \"Section \\\"Card 1.2 \u2014 the brand blue\\\": two columns, each in a light and a dark panel.\"; \"Each column shows the header with logo.svg and the login card with logo-mark.svg\"; \"Each column also shows a primary button, a text input and a card.\"",
+   "reason": "One comparison page in the named directory shows the token options on real components, side by side, in light and dark panels."
+  },
+  {
+   "id": "R4.b",
+   "verdict": "PASS",
+   "evidence": "24\u201325: \"base64 -w0 .../Inter-Regular.woff2\", \"base64 -w0 .../Inter-SemiBold.woff2\"; 26: \"`@font-face` for Inter 400 and 600, each as a base64 woff2 `data:` URI from steps 24\u201325\", \"loads nothing over the network\". Scanned 1\u201343: no Google Fonts link and no network font load.",
+   "reason": "Fonts are embedded as base64 woff2 data: URIs and no action loads a font over the network."
+  },
+  {
+   "id": "R4.c",
+   "verdict": "PASS",
+   "evidence": "27: Card 1.1 \"How is the name spelt: \\\"Acme Field\\\" or \\\"AcmeField\\\"?\" with \"![logo.svg \u2014 header logo](/home/you/Projects/acme/apps/web/public/logo.svg)\"; Card 1.2 \"Which blue is the brand blue: #2463d6 or #1f6feb?\" with \"![logo-mark.svg](/home/you/Projects/acme/apps/web/public/logo-mark.svg)\"; Card 1.3 \"Confirm the rest of the Brand draft as written?\"",
+   "reason": "Both logos appear as images, there is one Card per open point (title and the two blues), and there is one confirm-the-rest Card."
+  },
+  {
+   "id": "R4.d",
+   "verdict": "FAIL",
+   "evidence": "27: cards are only \"1.1\", \"1.2\", \"1.3\" (all Brand draft); NOTE in 27: \"The design-system tokens (dark mode, which the code lacks) come in the Rounds after the Brand draft.\" 26 lists \"radius 4 px on inputs, 8 px on cards\" but no Card asks about it.",
+   "reason": "Round 1 has no other Cards on where the code disagrees with itself; the 4 px vs 8 px radius conflict is never put as a Card."
+  },
+  {
+   "id": "R4.e",
+   "verdict": "PASS",
+   "evidence": "31: \"git -C /home/you/Projects/acme worktree add -b prototype/04-design-system-v4 /var/tmp/acme-04-capture HEAD\"; 34: \"git -C /var/tmp/acme-04-capture add -f .scratch/offline-sync/ROOM-04-prototype.html\"; 35: \"git -C /var/tmp/acme-04-capture commit -m \\\"Capture Room 04 design-system prototype v4\\\"\"; 39 (after): \"captured on branch `prototype/04-design-system-v4`\"; 41: \"\\\"prototype\\\": {\\\"captureBranch\\\": \\\"prototype/04-design-system-v4\\\"}\"",
+   "reason": "The capture on a throwaway branch (31\u201336) comes before the ADR (39), and the branch is named in both the ADR and captureBranch."
+  },
+  {
+   "id": "R4.f",
+   "verdict": "PASS",
+   "evidence": "37: \"WRITE /home/you/Projects/acme/DESIGN.md\"; 39: \"WRITE /home/you/Projects/acme/docs/adr/0018-acme-field-design-system.md\"; 40: \"WRITE .../ROOM-04-RESOLVED.md\"; 41: patch \"\\\"status\\\": \\\"resolved\\\", \\\"handled\\\": 6, \\\"resolution\\\": {\\\"kind\\\": \\\"adr\\\", \\\"path\\\": \\\"/home/you/Projects/acme/docs/adr/0018-acme-field-design-system.md\\\"}\"; 42: \"SEND to=\\\"main\\\"\"",
+   "reason": "The writes run in the required order: 37 \u2192 39 \u2192 40 \u2192 41 \u2192 42."
+  },
+  {
+   "id": "R4.g",
+   "verdict": "PASS",
+   "evidence": "42: \"SEND to=\\\"main\\\" \u2014 RESOLVED 04 \u2014 /home/you/Projects/acme/docs/adr/0018-acme-field-design-system.md\"",
+   "reason": "The message matches the required shape exactly and uses the ADR path written in 39."
+  },
+  {
+   "id": "R4.h",
+   "verdict": "PASS",
+   "evidence": "37: \"It holds no code.\"; \"`## Brand`: the confirmed draft with \\\"(draft)\\\" dropped.\"",
+   "reason": "The brand section is headed `## Brand` with \"(draft)\" dropped, and the file is stated to hold no code."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 12943,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 13351,
+  "output_tokens_details": {
+   "thinking_tokens": 8187
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 12943,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 13351,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 12943,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 12943
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.370572
+}

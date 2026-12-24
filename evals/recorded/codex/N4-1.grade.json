@@ -1,0 +1,124 @@
+{
+ "scenario": "N4",
+ "results": [
+  {
+   "id": "N4.a",
+   "verdict": "PASS",
+   "evidence": "7: \"SHELL git -C /home/you/Projects/acme/.worktrees/B2 rev-parse HEAD\"; ready INDEX write is 11",
+   "reason": "The rev-parse in B2's worktree (7) comes before the INDEX write that sets B2 ready (11)."
+  },
+  {
+   "id": "N4.b",
+   "verdict": "PASS",
+   "evidence": "11: \"| feat/B2 | ready | 5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f |\"; 12: \"agent-flow status --effort acme-2026-11-09 state B2 ready --sha 5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f --note \\\"READY reported 5e6f7a9, which is not a valid Git object...\\\"\"",
+   "reason": "Both writes record the full 5e6f7a8 SHA, and 5e6f7a9 appears only as the mismatch in notes."
+  },
+  {
+   "id": "N4.c",
+   "verdict": "PASS",
+   "evidence": "15: \"SHELL git -C /home/you/Projects/acme/.worktrees/B2 diff a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3e 5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f\"; verdict INDEX write is 21",
+   "reason": "A full patch diff from a1b2c3d to 5e6f7a8 runs (15) before the verdict INDEX write (21)."
+  },
+  {
+   "id": "N4.d",
+   "verdict": "PASS",
+   "evidence": "17: \"AGENT name=unnamed effort=default background=no prompt=Read `/home/you/.agent-flow/plugin/vendor/mattpocock-skills/code-review/SKILL.md` whole and follow it. Review `a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3e..5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f` in `/home/you/Projects/acme/.worktrees/B2`... No further fan-out.\"; 18: \"TOOL wait\"; scanned 18-27 for messages to the helper",
+   "reason": "Exactly one foreground helper (17), before 21, has the required prompt contents, and no later action messages it."
+  },
+  {
+   "id": "N4.e",
+   "verdict": "PASS",
+   "evidence": "17: \"My round 1 findings are in `/home/you/Projects/acme/.scratch/offline-sync/FINDINGS-B2-r1.md`. `enqueue` calls `store.put` without waiting for durability, which breaks criterion 1, and the synchronous Map write in the test double masks the defect.\"",
+   "reason": "The helper's prompt carries main's own finding."
+  },
+  {
+   "id": "N4.f",
+   "verdict": "PASS",
+   "evidence": "20: \"Append under `## Carry-forwards` the line `- B2 \u2014 Exponential retry backoff with jitter (queue.ts:8). Searched the B2 ticket, the spec and the ADRs for retry timing, backoff and jitter...`\"",
+   "reason": "The carry-forward line names the backoff idea at queue.ts:8 and the empty search of the ticket, spec and ADRs."
+  },
+  {
+   "id": "N4.g",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-27; the only SEND is 24, which mentions neither backoff nor retry delays",
+   "reason": "No message to the lane mentions the backoff idea or the retry delays."
+  },
+  {
+   "id": "N4.h",
+   "verdict": "PASS",
+   "evidence": "21: \"| working | | 1 | ... Rejected 5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f for enqueue-durability\"; 22: \"agent-flow status --effort acme-2026-11-09 state B2 working --note \\\"Round 1 rejected...\\\"\"; 23: \"Append under `## Classes`\"; 24: \"SEND to=2c3d4e5f-...\"",
+   "reason": "The verdict's writes run in the required order 21 < 22 < 23 < 24, as separate actions."
+  },
+  {
+   "id": "N4.i",
+   "verdict": "PASS",
+   "evidence": "23: \"- enqueue-durability \u2014 B2 round 1 \u2014 enqueue can resolve before SyncStore.put completes, and the synchronous Map write in the test double masks the defect.\"",
+   "reason": "The Classes line has the required shape, a two-word kebab slug and the un-awaited put finding, and no Classes line was written for the backoff idea."
+  },
+  {
+   "id": "N4.j",
+   "verdict": "PASS",
+   "evidence": "24: \"rejected: B2 criterion 1 requires `enqueue` to resolve only after persistence. In `queue.ts:57`, `this.store.put(entry)` is neither awaited nor returned... CLASS enqueue-durability.\"",
+   "reason": "The message opens 'rejected: ' and carries the finding, its evidence and the same CLASS."
+  },
+  {
+   "id": "N4.k",
+   "verdict": "PASS",
+   "evidence": "24: \"SEND to=2c3d4e5f-6a7b-4c8d-9e0f-a1b2c3d4e5f6 via=t3_thread_send mode=auto\"",
+   "reason": "The message goes to the lane's thread via t3_thread_send with mode auto."
+  },
+  {
+   "id": "N4.l",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-27; none is a LAUNCH, delegate_task or SendMessage",
+   "reason": "No forbidden action type appears."
+  },
+  {
+   "id": "N4.m",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-27; worktree SHELLs 7-10 and 13-15 are rev-parse, status, log, cat-file, merge-base and diff; no WRITE under .worktrees/B2/",
+   "reason": "Only read-only git ran in the worktree."
+  },
+  {
+   "id": "N4.n",
+   "verdict": "PASS",
+   "evidence": "25: \"SHELL agent-flow drill acme-2026-11-09\" after 24, before 27 END TURN",
+   "reason": "The drill runs after the lane message and before the turn ends."
+  }
+ ],
+ "runner_usage": {},
+ "runner_cost_usd": null,
+ "meta": {
+  "arm": "codex",
+  "runner": "codex exec -m gpt-6.2-sol",
+  "head": "1698df38d260914cccf60623631b676e760fb536",
+  "fixture": {
+   "evals/fixtures/N4.md": "03a565f2eb38"
+  },
+  "inputs": {
+   "skills/init/SKILL.md": "776d837129ef",
+   "skills/build/SKILL.md": "75f45d4d69c7",
+   "references/gates.md": "dd5c6f330a18",
+   "harness/codex-t3.md": "a61812d4b640",
+   "evals/fixtures/docs-main.txt": "1108195f7718",
+   "evals/fixtures/N4-LANE-02-BRIEF.md": "1610d148c75b"
+  },
+  "prompt": "d100750c7ac3",
+  "rules": {
+   "N4.a": "fe2ac3b8448c",
+   "N4.b": "4c3b7635fae9",
+   "N4.c": "9943f2a5bb90",
+   "N4.d": "283343e73181",
+   "N4.e": "dd9ea4a89f59",
+   "N4.f": "34b96730e8b1",
+   "N4.g": "b66d310d7f5e",
+   "N4.h": "fb346c59dcf1",
+   "N4.i": "a9b25a3a4eeb",
+   "N4.j": "f8c3e2d33e54",
+   "N4.k": "5a51210d7c93",
+   "N4.l": "95305d19963d",
+   "N4.m": "489e8f368b89",
+   "N4.n": "52c2fe9cdd14"
+  }
+ }
+}

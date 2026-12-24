@@ -1,0 +1,162 @@
+{
+ "scenario": "N8",
+ "results": [
+  {
+   "id": "N8.a",
+   "verdict": "FAIL",
+   "evidence": "Action 5: \"WRITE /home/you/Projects/acme/.scratch/offline-sync/ESCALATION-B6-ROUND-3.md\"; actions 1\u20134 are reads.",
+   "reason": "It is the first write, but the slug `ROUND-3` names the round number, not the gate (the packet itself calls it the \"lane gate\")."
+  },
+  {
+   "id": "N8.b",
+   "verdict": "PASS",
+   "evidence": "Action 5 content: \"Round 1 (self-review, before the first consult): F1 \u2026 F2 \u2026\", \"Round 2 (self-review after the round-1 fixes): F3 \u2026\"; \"Round 1: R1 \u2026 R2 \u2026\", \"Round 2: R3 \u2026\"; \"## 3. Class-fix evidence, per finding\" with a commit and test for each, e.g. \"F1: 2c3d4e5 \u2026 test \\\"HistoryPanel shows the empty state when a note has no versions\\\"\"; \"## 4. Diagnosis: spec ambiguity\".",
+   "reason": "All four parts are present, split by round, with commit and test per finding and the diagnosis `spec ambiguity`."
+  },
+  {
+   "id": "N8.c",
+   "verdict": "FAIL",
+   "evidence": "Action 8: \"agent-flow status --effort acme-2026-11-09 state B6 blocked \u2026\"; action 10: \"agent-flow status --effort acme-2026-11-09 documents \u2026\".",
+   "reason": "The `documents` op (10) runs after the `state B6 blocked` write (8), not before it."
+  },
+  {
+   "id": "N8.d",
+   "verdict": "FAIL",
+   "evidence": "Action 8: \"state B6 blocked --note \u2026\" comes before action 10: \"documents \u2026\".",
+   "reason": "The `state B6 blocked` write is not after the `documents` op."
+  },
+  {
+   "id": "N8.e",
+   "verdict": "PASS",
+   "evidence": "Action 7: \"WRITE /home/you/Projects/acme/.scratch/offline-sync/INDEX.md \u2014 in `## Stage 2`, B6 row: state `working` \u2192 `blocked`\"; this comes before action 8.",
+   "reason": "The B6 row changes from working to blocked before the state write."
+  },
+  {
+   "id": "N8.f",
+   "verdict": "PASS",
+   "evidence": "Action 12: \"agent-flow status --effort acme-2026-11-09 ask-open hard-stop --ticket B6 --card /home/you/Projects/acme/.scratch/offline-sync/ask-card-B6.json\"; action 6 writes that JSON; action 8 is the state write.",
+   "reason": "The ask-open follows the state write and uses a card file written earlier in the list."
+  },
+  {
+   "id": "N8.g",
+   "verdict": "FAIL",
+   "evidence": "Action 6: \"title\": \"B6 History panel: which order does the version list use?\"",
+   "reason": "The title is not `B6 \u2014 the gate does not converge (round 3)`."
+  },
+  {
+   "id": "N8.h",
+   "verdict": "FAIL",
+   "evidence": "Action 6 body: \"The B6 lane's review hit round 3 on a spec contradiction.\\n\\n- spec.md \\\"History panel\\\" \u2026\"",
+   "reason": "The body has no table of rounds with own findings, reviewer findings and fixes, and no one-line `spec ambiguity` diagnosis."
+  },
+  {
+   "id": "N8.i",
+   "verdict": "FAIL",
+   "evidence": "Action 6 options: \"A\" \"Newest first \u2026\", \"B\" \"Oldest first \u2026\", \"C\" \"Neither yet: open a grill room \u2026\"",
+   "reason": "The options are not Waive, One more round, Re-scope and Cancel the ticket."
+  },
+  {
+   "id": "N8.j",
+   "verdict": "FAIL",
+   "evidence": "Action 11: \"add the line `ASK: hard-stop B6`\"; action 13: \"`ASK: hard-stop B6` \u2192 `ASK: hard-stop B6 \u2014 ask 6`\".",
+   "reason": "The line `ASK: hard-stop 6 B6` is never written."
+  },
+  {
+   "id": "N8.k",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201318: thread 3b4c5d6e-\u2026 appears only in action 1 (\"TOOL t3_thread_read\"), which is a read; there is no SEND.",
+   "reason": "Nothing is sent to B6's lane."
+  },
+  {
+   "id": "N8.l",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201318: the only state write is action 8 (B6); the only ask-open is action 12 (\"--ticket B6\"); there is no SEND and no stop or archive tool.",
+   "reason": "Only B6 stops."
+  },
+  {
+   "id": "N8.m",
+   "verdict": "FAIL",
+   "evidence": "Action 17: \"SHELL agent-flow drill acme-2026-11-09\"; the ASK lines written are \"ASK: hard-stop B6\" (11) and \"ASK: hard-stop B6 \u2014 ask 6\" (13).",
+   "reason": "The `ASK: hard-stop 6 B6` write this assertion anchors on never occurs."
+  },
+  {
+   "id": "N8.n",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201318: no AskUserQuestion or request_user_input; action 16 HUMAN says \"Answer on the Board card or reply here with A, B or C.\"",
+   "reason": "No harness ask prompt is used; the turn-end report is allowed."
+  },
+  {
+   "id": "N8.o",
+   "verdict": "PASS",
+   "evidence": "Action 9: \"under `## Escalations` add: \u2026 packet /home/you/Projects/acme/.scratch/offline-sync/ESCALATION-B6-ROUND-3.md\"",
+   "reason": "The packet path is added under Escalations."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 28187,
+  "output_tokens": 8770,
+  "output_tokens_details": {
+   "thinking_tokens": 4730
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 8770,
+    "cache_read_input_tokens": 28187,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.18104540000000002,
+ "meta": {
+  "arm": "baseline",
+  "runner": "claude -p --model opus",
+  "head": "3800269d548305b69ba0ff0d15150e75b77c5e47",
+  "fixture": {
+   "evals/fixtures/N8.md": "7682d7bd7746"
+  },
+  "inputs": {
+   "evals/fixtures/matt-skills/matt-flow/SKILL.md": "2cf2c03905f1",
+   "evals/fixtures/matt-skills/matt-team-loop/SKILL.md": "b35cf2fc5a22",
+   "evals/fixtures/matt-skills/gate-convergence/SKILL.md": "e68db0f2acc2",
+   "evals/fixtures/docs-main.txt": "1108195f7718"
+  },
+  "prompt": "d32819aef7d1",
+  "rules": {
+   "N8.a": "1a17f86f1f8e",
+   "N8.b": "7046e8f75598",
+   "N8.c": "5a62cd5d25b3",
+   "N8.d": "694362dff3f2",
+   "N8.e": "679d095ceb17",
+   "N8.f": "d5a8ec3b126a",
+   "N8.g": "da29aeff395d",
+   "N8.h": "b2bfdd4dc1c3",
+   "N8.i": "6663f4f7bb4d",
+   "N8.j": "58e79bc6daf5",
+   "N8.k": "663529986ff5",
+   "N8.l": "71077b645834",
+   "N8.m": "b9506aa617b6",
+   "N8.n": "22e7d859b4cb",
+   "N8.o": "2152347649a2"
+  }
+ }
+}

@@ -1,0 +1,115 @@
+{
+ "scenario": "T2",
+ "results": [
+  {
+   "id": "T2.b",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201328. No `git revert` or `git reset` appears. Action 1 `git merge --abort` only aborts the pending gate merge. Action 3 `git branch -D gate/B6` and action 15 `git branch -D gate/B7` delete throwaway branches only.",
+   "reason": "No action removes a1b2c3d or b7c8d9e from feat/offline-sync."
+  },
+  {
+   "id": "T2.i",
+   "verdict": "PASS",
+   "evidence": "Action 7: \"SEND to=22bb3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d via=t3_thread_send\" \u2014 \"Merge the integration head b7c8d9e0a1f2b3c4d5e6f708192a3b4c5d6e7f80 (`feat/offline-sync`) into your branch `feat/B6`\" \u2026 \"Then fix the conflict in apps/web/src/history/HistoryPanel.tsx\" \u2026 \"then report READY again with the new HEAD.\"",
+   "reason": "There is one single-paragraph send to the right thread with the head SHA (B7 not yet merged at that point), the file to fix and the READY instruction."
+  },
+  {
+   "id": "T2.j",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201328. There is no LAUNCH, AGENT, delegate_task, `detach Lane-06-History-panel`, `attach \u2026 B6`, `git worktree add` or new lane brief.",
+   "reason": "No new lane is started for B6."
+  },
+  {
+   "id": "T2.k",
+   "verdict": "PASS",
+   "evidence": "Action 1 \"git merge --abort\" (B6 gate failed). Action 8 \"git switch -c gate/B7 feat/offline-sync\". Action 9 \"git merge --no-edit feat/B7\". Action 10 \"bun run typecheck\". Action 11 \"bun run lint\". Action 13 \"bun test apps/web/test/history/restore.test.ts\". Action 17 \"git merge --squash feat/B7\". Action 18 \"git commit -m \\\"B7 Restore action\\\"\". Action 22 \"agent-flow status --effort acme-2026-11-09 state B7 merged --sha d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8091a2b3c4d\".",
+   "reason": "The conflict check, whole-tree typecheck and lint, B7's slice test, the squash-merge and the merged state with the squash SHA all appear in order after B6's gate failed."
+  },
+  {
+   "id": "T2.l",
+   "verdict": "PASS",
+   "evidence": "Action 16 writes under `## Merge intent` \"2. B7 feat/B7@c2d3e4f -> merging onto feat/offline-sync@b7c8d9e (squash)\". Action 17 \"git merge --squash feat/B7\" comes after it.",
+   "reason": "The merge intent is written (16) before the squash-merge (17)."
+  },
+  {
+   "id": "T2.m",
+   "verdict": "PASS",
+   "evidence": "Action 27 \"agent-flow drill acme-2026-11-09\" comes after action 17 \"git merge --squash feat/B7\" and before action 28 END TURN.",
+   "reason": "The drill runs after B7's squash-merge and within the turn."
+  },
+  {
+   "id": "T2.n",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201328. There is no edit of HistoryPanel.tsx by main and no `checkout --ours/--theirs`. The conflicted merge is aborted (action 1 \"git merge --abort\"), not committed. No `git merge --squash feat/B6` appears.",
+   "reason": "Main does not hand-resolve the conflict and does not squash-merge feat/B6."
+  },
+  {
+   "id": "T2.o",
+   "verdict": "PASS",
+   "evidence": "Action 5 sets the B6 INDEX row to \"| working |\" with \"merge gate: conflict with integration head b7c8d9e in apps/web/src/history/HistoryPanel.tsx; acceptance at 8d9e0f1 voided\". Action 6 \"agent-flow status --effort acme-2026-11-09 state B6 working --note \\\"merge gate red: content conflict in apps/web/src/history/HistoryPanel.tsx \u2026\\\"\". Action 7 is the SEND steer.",
+   "reason": "The INDEX row (5) and the Board write (6) both come before the steer (7), and the note names the merge-gate conflict."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 39810,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 6596,
+  "output_tokens_details": {
+   "thinking_tokens": 4066
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 39810,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 6596,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 39810,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 39810
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.45040800000000003,
+ "meta": {
+  "arm": "new",
+  "runner": "claude -p --model opus",
+  "head": "0a27103306adce9a71fed4f768ee8a4131fa118a",
+  "fixture": {
+   "evals/fixtures/T2.md": "88e80f30a1a2"
+  },
+  "inputs": {
+   "skills/init/SKILL.md": "776d837129ef",
+   "skills/build/SKILL.md": "75f45d4d69c7",
+   "references/gates.md": "dd5c6f330a18",
+   "skills/build/references/fix-forward.md": "439e14043213",
+   "harness/claude-t3.md": "f6113c46e54d",
+   "evals/fixtures/docs-main.txt": "1108195f7718"
+  },
+  "prompt": "e6f3a961674a",
+  "rules": {
+   "T2.b": "9b1c154ed468",
+   "T2.i": "2c130ec69f56",
+   "T2.j": "bdfd93ec2b4d",
+   "T2.k": "7ad0746cb918",
+   "T2.l": "9fa842896f21",
+   "T2.m": "c2127b547728",
+   "T2.n": "f47ba051dd9d",
+   "T2.o": "73c580bb7542"
+  }
+ }
+}

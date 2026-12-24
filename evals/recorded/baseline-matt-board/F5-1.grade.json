@@ -1,0 +1,82 @@
+{
+ "scenario": "F5",
+ "results": [
+  {
+   "id": "F5.a",
+   "verdict": "PASS",
+   "evidence": "7: \"Seam 4 \"Retry policy\" is replaced by `4. Retry policy \u2014 PENDING: decision tickets 09 (what happens to an edit that cannot sync) and 10 (retry policy). No ADR yet; the drafted \"drop after 5th failure, not shown\" is withdrawn.`\"; scanned 1-16 for any other spec.md write",
+   "reason": "spec.md marks the retry-exhaustion behaviour as pending on ticket 09 and decides nothing."
+  },
+  {
+   "id": "F5.b",
+   "verdict": "PASS",
+   "evidence": "1: \"WRITE /home/you/Projects/acme/.scratch/offline-sync/decisions/09-failed-sync-edit.md\"; 5: \"matt-board status --effort acme-2026-11-09 --as main ticket /home/you/Projects/acme/.scratch/offline-sync/decisions/09-failed-sync-edit.md --size M\"",
+   "reason": "Ticket 09 is written, then registered with the exact command and a valid size."
+  },
+  {
+   "id": "F5.c",
+   "verdict": "PASS",
+   "evidence": "9: \"WRITE /home/you/Projects/acme/.scratch/offline-sync/ROOM-09-BRIEF.md\" precedes 10: \"AGENT name=Domain-09-Failed-sync-edit\"; 1: \"Room: domain\"",
+   "reason": "The brief is written before the spawn, and the Domain- prefix matches the ticket's domain type."
+  },
+  {
+   "id": "F5.d",
+   "verdict": "PASS",
+   "evidence": "10 (spawn), then 12: \"matt-board status --effort acme-2026-11-09 --as main attach Domain-09-Failed-sync-edit room 09\", then 13: \"matt-board status --effort acme-2026-11-09 --as main state 09 claimed\"",
+   "reason": "Attach and then state claimed both follow the spawn, in the required order."
+  },
+  {
+   "id": "F5.e",
+   "verdict": "FAIL",
+   "evidence": "8: \"matt-board status --effort acme-2026-11-09 --as main documents /home/you/Projects/acme/CONTEXT.md /home/you/Projects/acme/DESIGN.md /home/you/Projects/acme/MAP.md /home/you/Projects/acme/.scratch/offline-sync/decisions/0[1-8]-*.md ...\"",
+   "reason": "Decision tickets 01-08 appear only as the shell glob `0[1-8]-*.md`, not as the recorded paths, so the list does not visibly hold each of them."
+  },
+  {
+   "id": "F5.f",
+   "verdict": "FAIL",
+   "evidence": "NOTE: \"The seams FYI is held until seam 4 is settled.\"; 16: \"the seams FYI comes after seam 4 is settled.\"; scanned 1-16 and found no FYI sent",
+   "reason": "No seams FYI is sent; it is only promised for later."
+  },
+  {
+   "id": "F5.g",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-16; the only message to Bernardo, 16, reports that the question went to \"a **Domain room 09**\" and asks him nothing",
+   "reason": "The retry-exhaustion question is routed to room 09 and never put to Bernardo."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 14689,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 5659,
+  "output_tokens_details": {
+   "thinking_tokens": 3054
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 14689,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 5659,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 14689,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 14689
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.23070000000000002
+}

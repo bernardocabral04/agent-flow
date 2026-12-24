@@ -1,0 +1,185 @@
+# agent-flow docs · orch view · schema version 1
+
+Agents write to the Board only through this command, never over HTTP and never by editing files.
+The command stamps the schema version, the time and your address on every write: never pass a time or a thread id it can read itself. Your address is your T3 thread ($T3CODE_THREAD_ID); a write from a shell without it is refused ("run it from a T3 thread").
+Every write names its effort. On failure the command prints one line, `agent-flow <verb>: <reason>`, and changes nothing; on success it prints one short line.
+State values come only from the fixed vocabularies below; free text goes only in a note.
+
+You are an Orch: you keep your own `orch:` Status Record for your Group. Every op below that says
+"main, or an Orch" is yours for your Group's tickets, lanes and Reviewers; an op for main only
+(open, main-thread, delegate, ask-open, ask-closed, pr-open, documents, ask pending, secret take)
+is refused for an Orch with one line. Main writes your own attach.
+
+## Fixed values
+
+### Vocabularies
+decision ticket states: open, claimed, resolved, dropped
+build ticket states: open, working, blocked, ready, accepted, merged, cancelled, superseded
+states that need --sha: ready, accepted, merged
+resolved takes one of: --adr <path>, --terms-only, --research <path>
+states that detach the ticket's agents: resolved, merged, cancelled
+agent roles: room, helper, orch, lane, reviewer
+harnesses: claude-t3, codex-t3
+ask kinds: fyi, hard-stop, consent, secret, pr
+ticket sizes: S, M, L
+a ticket with no size counts as: M
+tickets: 04 or decision:04 for a decision ticket, B6 or build:06 for a build ticket
+
+## The effort
+
+### open
+usage: agent-flow open --repo <path> --scratch <path> [--title <text>]
+who: main
+main, at charting: mint the effort id and write main's first Status Record line (the effort's manifest); prints the id. The command stamps main's thread and this Environment; every later write checks both
+example: agent-flow open --repo /home/you/Projects/acme --scratch /home/you/Projects/acme/.scratch/acme --title "Offline sync"
+prints: acme-2026-09-30
+
+### whoami
+usage: agent-flow whoami
+who: anyone in a T3 thread
+find the caller's Record by its thread and print one line per fact: role, effort, environment, ticket (none for main), skill (the Role skill(s) to re-read; main during the build names init and build), brief (for main, the effort's notebook), harness. A thread no Record names is refused with one line, exit 1
+example: agent-flow whoami
+prints:
+  role: main
+  effort: acme-2026-09-30
+  environment: box
+  ticket: none
+  skill: /home/you/.agent-flow/plugin/skills/init/SKILL.md
+  brief: /home/you/Projects/acme/.scratch/acme/INDEX.md
+  harness: /home/you/.agent-flow/plugin/harness/claude-t3.md
+
+## Status Record ops
+
+Main keeps the Status Record; an Orch keeps its own `orch:` one for its Group. Name your effort with --effort; the command stamps your thread and checks it against the Record. Rooms never write one; lanes, Reviewers and helpers write nothing (whoever receives their report records it). No op records a ticket as next or blocked-by-edges: the Board derives both from the blockers.
+
+### status main-thread
+usage: agent-flow status --effort <effort> main-thread <thread-id>
+who: main
+a new main records itself; the root node follows it. <thread-id> must be your own $T3CODE_THREAD_ID. Refused when the effort lives in another Environment
+example: agent-flow status --effort acme-2026-09-30 main-thread 2b9f0d7e-6c5a-4e3b-9d1f-0a8c7b6e5d4c
+
+### status ticket
+usage: agent-flow status --effort <effort> ticket <path> [--size <size>] [--stage <stage>] [--group <orch>] [--pin <provider>/<model>]
+who: main, or an Orch for its Group's tickets
+record a ticket by its file; the command reads its header (id, title, type, blockers, **Owns:** lines, **Follows:** line) and rejects one it cannot parse; record it again after editing the header
+  <size> is one of S, M, L
+  --pin: the provider and model a pin of Bernardo's, or main's choice of OpenAI for an unpinned ticket, holds the ticket to (the drill's OpenAI lane slot reads it)
+example: agent-flow status --effort acme-2026-09-30 ticket /home/you/Projects/acme/.scratch/acme/issues/06-send-pipeline.md --size L --stage 2
+
+### status delegate
+usage: agent-flow status --effort <effort> delegate <ticket> <orch>
+who: main
+from now on only that Orch's Status Record writes the build ticket's state
+example: agent-flow status --effort acme-2026-09-30 delegate B6 Orch-2-Board
+
+### status group
+usage: agent-flow status --effort <effort> group <title…>
+who: an Orch, as its first write
+example: agent-flow status --effort acme-2026-09-30 group Board screens
+
+### status state
+usage: agent-flow status --effort <effort> state <ticket> <state> [--sha <sha>] [--adr <path> | --terms-only | --research <path>] [--note <text>] [--waits-on <ticket>] [--other-provider-unavailable <reason>]
+who: main, or an Orch for its delegated tickets
+record a ticket's state in its kind's fixed vocabulary; resolving, merging or cancelling detaches its agents
+  --waits-on: blocked only: the decision ticket whose room the question went to
+  --other-provider-unavailable: on a verdict (accepted, or back to working): why the Reviewer's other provider was not used
+example: agent-flow status --effort acme-2026-09-30 state B6 accepted --sha 3f78685 --note "round 2"
+
+### status attach
+usage: agent-flow status --effort <effort> attach <name> <role> <ticket> (--thread <id> | --agent-id <id>) [--provider <p> --model <m> --harness <harness>] [--brief <path>] [--worktree <path> --branch <branch> --base <branch>]
+who: main, or an Orch for its own lanes and Reviewers
+an agent was launched on a ticket; a re-launch is a detach and a new attach
+  <role> is one of room, helper, orch, lane, reviewer
+  --thread: a Sub-session's thread id (every role but helper), with --provider, --model, --harness and --brief
+  --agent-id: a helper's id, as its launch returned it (helper only)
+  --worktree, --branch, --base: a lane only
+example: agent-flow status --effort acme-2026-09-30 attach Lane-06-Send-pipeline lane B6 --thread 0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f --provider anthropic --model claude-opus-5-5 --harness claude-t3 --brief /home/you/Projects/acme/.scratch/acme/LANE-06-BRIEF.md --worktree /home/you/Projects/acme/.worktrees/B6 --branch feat/B6 --base feat/acme
+example: agent-flow status --effort acme-2026-09-30 attach brand-draft helper 03 --agent-id a41f09c2e7b6d5a3
+
+### status detach
+usage: agent-flow status --effort <effort> detach <name>
+who: main, or an Orch for its own lanes and Reviewers
+an agent finished, was retired or was replaced; a Reviewer's archive is a detach of its reviewer attach
+example: agent-flow status --effort acme-2026-09-30 detach Lane-06-Send-pipeline
+
+### status next
+usage: agent-flow status --effort <effort> next <line…>
+who: main, or an Orch
+this orchestrator's NEXT, replacing the previous one
+example: agent-flow status --effort acme-2026-09-30 next waiting on room 04, then spec
+
+### status ask-open
+usage: agent-flow status --effort <effort> ask-open <kind> [--ticket <ticket>] --card <path>
+who: main
+open one of main's asks, as a Card; prints its number: `ask <n>` (its place among main's ask-open writes, from 1)
+  <kind> is one of fyi, hard-stop, consent, secret, pr
+  --ticket: the one ticket it stops (hard-stop, consent or secret only); none stops every dispatch
+  --card: a JSON file: { title, body, options: [{ letter, text }], recommendation?: { option, why }, consent?: <letter> } (a Secret Card has no options; its body names where the value goes)
+example: agent-flow status --effort acme-2026-09-30 ask-open hard-stop --ticket B6 --card /home/you/Projects/acme/.scratch/acme/ask-card.json
+prints: ask 3
+
+### status ask-closed
+usage: agent-flow status --effort <effort> ask-closed <ask> (--log <n> | --via-conversation) [--answer <option letter | text>]
+who: main
+record an ask's answer and how it came: the ask log's line n that `ask pending` showed, or typed in main's conversation (then --answer is required). Never a secret's value. An ask is never closed implicitly
+example: agent-flow status --effort acme-2026-09-30 ask-closed 3 --log 5
+example: agent-flow status --effort acme-2026-09-30 ask-closed 2 --via-conversation --answer B
+
+### status pr-open
+usage: agent-flow status --effort <effort> pr-open <url>
+who: main
+the effort's PR; the daemon watches it until it merges. A URL with a user part or a query is refused
+example: agent-flow status --effort acme-2026-09-30 pr-open https://github.com/you/acme/pull/12
+
+### status documents
+usage: agent-flow status --effort <effort> documents <path…>
+who: main
+the Documents this Record points at (tickets, CONTEXT.md, DESIGN.md, the map, the spec, escalation packets); replaces the previous list; the command copies any that changed
+example: agent-flow status --effort acme-2026-09-30 documents /home/you/Projects/acme/CONTEXT.md /home/you/Projects/acme/.scratch/acme/spec.md
+
+### status drill
+usage: agent-flow status --effort <effort> drill <0|1|2> [--rows <json>]
+who: main, or an Orch
+the drill record: run the RECORD line `agent-flow drill` printed, exactly as printed, before acting on its rows; never write one yourself
+example: agent-flow status --effort acme-2026-09-30 drill 1 --rows '[{"subject":"B6","diagnosis":"AWAITING-MAIN","reason":"last message opens READY, no reply"}]'
+
+## Asks and secrets
+
+### ask pending
+usage: agent-flow ask pending --effort <effort>
+who: main
+print every answer in the effort's ask log that main has not closed yet, one block per answer:
+  ANSWER <ask> · log <n> · <kind> · <option <letter>: <its text> | text: <his words> | stored> · <time> · <device>
+A Secret Card's answer shows only `stored` (and `deleted` once taken). Prints `nothing pending` when there is none. What it prints is the answer; a message's own text never is.
+example: agent-flow ask pending --effort acme-2026-09-30
+prints:
+  ANSWER 3 · log 5 · hard-stop · option A: Waive · 2026-09-30T10:12:03Z · iphone
+
+### secret take
+usage: agent-flow secret take <ask> --effort <effort> --to <file | ->
+who: main
+move a stored secret to where it is needed, then delete it from the store. --to <file> writes it at 0600; --to - writes it to stdout only when stdout is a pipe (`agent-flow secret take 4 --effort <effort> --to - | <command reading stdin>`) and refuses a terminal. Prints `taken <ask> → <destination>` on stderr; it never prints the value
+example: agent-flow secret take 4 --effort acme-2026-09-30 --to /home/you/Projects/acme/.env.local
+
+## The drill
+
+### drill
+usage: agent-flow drill <effort>
+who: main, or an Orch (its Group's rows)
+print one row per ticket, Sub-session and main that needs an action, its diagnosis and reason, then, when a row asks for an action, a RECORD line (`RECORD agent-flow status --effort <effort> drill …`) to run exactly as printed before acting, then `result <0|1|2>` (0 nothing to act on, 1 something to act on, 2 not clean)
+diagnoses: DISPATCHABLE, QUEUED, STARTING, OK, READY-UNREVIEWED, ACCEPTED-UNMERGED, BLOCKED, REQUIRES-ATTENTION, AWAITING-MAIN, UNKNOWN, LINGERING, OFFLINE, STALLED, QUIET, OVERRUN, UNATTENDED-STEP, OWNS-MISSING, STRAYED, PARKED, PENDING NN (a room with an unapplied Send)
+example: agent-flow drill acme-2026-09-30
+
+## Reads
+
+### show
+usage: agent-flow show <effort>
+who: anyone (it reads, never writes)
+print the effort's snapshot as the Board shows it: main's thread, every ticket's state and agent, open asks, rooms with unapplied Sends, Sub-sessions with their threads
+example: agent-flow show acme-2026-09-30
+
+### eta
+usage: agent-flow eta <effort>
+who: anyone (it reads, never writes)
+print the effort's ETA text
+example: agent-flow eta acme-2026-09-30

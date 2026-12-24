@@ -1,0 +1,13 @@
+.ask-own {
+  min-width: 1ch;
+  padding: calc(4 * var(--space-1));
+  max-width: calc(var(--node-w) * 3);
+  stroke-width: calc(var(--line-width) * 1.5);
+  height: calc(var(--target-min) / 2);
+  transition: opacity 120ms ease;
+}
+@media (max-width: 759.98px) {
+  .ask-own {
+    padding: 0;
+  }
+}

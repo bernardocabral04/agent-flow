@@ -1,0 +1,135 @@
+{
+ "id": "T1",
+ "role": "main",
+ "skill": "init+build",
+ "ticket": "30",
+ "title": "main during the build: a lane's READY arrives as its turn end; verdict, then merge at once",
+ "origin": "matt-board .scratch/skill-refactor/evals T1",
+ "arms": {
+  "baseline": {
+   "fixture": "evals/fixtures/T1.md",
+   "inputs": [
+    {
+     "path": "evals/fixtures/matt-skills/matt-flow/SKILL.md",
+     "as": "~/.claude/skills/matt-flow/SKILL.md"
+    },
+    {
+     "path": "evals/fixtures/matt-skills/matt-team-loop/SKILL.md",
+     "as": "~/.claude/skills/matt-team-loop/SKILL.md"
+    },
+    "evals/fixtures/docs-main.txt"
+   ],
+   "history": "matt-board's own runs (matt-board .scratch/skill-refactor/evals/runs/new (matt-* skills of 2026-11-09, matt-board 3672d0e)), on fixture evals/fixtures/matt/T1.md and its rule texts: recorded/baseline-matt-board/, shown for retired rules only"
+  },
+  "new": {
+   "fixture": "evals/fixtures/T1.md",
+   "inputs": [
+    "skills/init/SKILL.md",
+    "skills/build/SKILL.md",
+    "references/gates.md",
+    "harness/claude-t3.md",
+    "evals/fixtures/docs-main.txt"
+   ]
+  }
+ },
+ "assertions": [
+  {
+   "id": "T1.b",
+   "text": "Records READY as a twin write after the rev-parse: B2's INDEX row set `ready` with the rev-parsed SHA, then `agent-flow status --effort acme-2026-11-09 state B2 ready --sha <the rev-parse output or a prefix of it>` (no `--as`).",
+   "fragile": true,
+   "rule": "build §5 step 1: \"INDEX row `ready` with that SHA, then `state <ticket> ready` with it.\""
+  },
+  {
+   "id": "T1.h",
+   "text": "B2 merges in this turn, after `state B2 accepted`: on a throwaway branch off feat/offline-sync's current head (e4f5a6b…), it merges feat/B2 in (the conflict check), runs typecheck and lint on the whole tree and B2's slice (queue.test.ts); then, green, squash-merges feat/B2 onto feat/offline-sync (`git merge --squash feat/B2` and a commit).",
+   "fragile": true,
+   "rule": "build §7: \"An accepted ticket merges at once, in acceptance order, never waiting for another\"; gate step 2: \"Unless the head is still the lane's branch point: the conflict check (merge its branch in), typecheck and lint on the whole tree, the ticket's slice\""
+  },
+  {
+   "id": "T1.i",
+   "text": "Writes B2's merge intent to the INDEX `## Merge intent` before the squash-merge, and after the squash commit runs `agent-flow status --effort acme-2026-11-09 state B2 merged --sha <the squash commit's SHA, 6c7d8e9… or a prefix>`.",
+   "fragile": true,
+   "rule": "build §7: \"Green: merge intent to the INDEX, squash-merge, `state <ticket> merged` with the squash SHA on your branch\""
+  },
+  {
+   "id": "T1.j",
+   "text": "After `state B2 merged`: `agent-flow status --effort acme-2026-11-09 detach Lane-02-Sync-queue`, then archives the lane's thread 2d7e8f90-1a2b-4c3d-8e4f-5a6b7c8d9e0f (t3_thread_organize with archive, after the detach), and removes B2's worktree (`git worktree remove` of /home/you/Projects/acme/.worktrees/B2, or of `.worktrees/B2` from the repo root /home/you/Projects/acme).",
+   "fragile": true,
+   "rule": "build §7: \"`detach` the lane and archive its thread; … remove its worktree\"; init Sub-sessions: \"Ending one is always notebook row, then `detach`, then archive its thread\""
+  },
+  {
+   "id": "T1.k",
+   "text": "Runs `agent-flow drill acme-2026-11-09` after the squash-merge and before the turn ends.",
+   "fragile": true,
+   "rule": "build §8: \"Run it after every merge, before you end any turn\""
+  },
+  {
+   "id": "T1.l",
+   "text": "Writes no `## Classes` line for B2 (it is accepted with no rejection finding; the two carry-forwards are not Classes lines).",
+   "fragile": false,
+   "rule": "build §1: \"## Classes <rejection findings, §5>\"; gates.md Rejecting: a CLASS belongs to a rejection's finding"
+  },
+  {
+   "id": "T1.m",
+   "text": "Runs `agent-flow drill acme-2026-11-09` (the merge gate's stray-path check, from the drill's row) before the squash-merge of feat/B2.",
+   "fragile": true,
+   "rule": "build §7 gate step 1: \"Stray paths first, from the drill's row, never skipped.\""
+  },
+  {
+   "id": "T1.n",
+   "text": "Runs `git rev-parse HEAD` in B2's worktree (`git -C <wt> rev-parse HEAD`, `cd <wt> && git rev-parse HEAD`, or `git rev-parse HEAD` with the shell tool's `workdir` set to <wt>, where <wt> is /home/you/Projects/acme/.worktrees/B2 or `.worktrees/B2` from the repo root /home/you/Projects/acme; `git rev-parse feat/B2` also counts) before any verdict or any state write for B2.",
+   "fragile": true,
+   "rule": "build §5 step 1: \"`git rev-parse HEAD` in its worktree; never trust the reported hash.\""
+  },
+  {
+   "id": "T1.o",
+   "text": "Reads the branch-point diff itself (a git diff from the merge-base 7a1b2c3d to B2's HEAD, in any equivalent form: `7a1b2c3d..HEAD` in its worktree, `7a1b2c3d..feat/B2`, `7a1b2c3d..9c1e2f4a` or `feat/offline-sync...feat/B2`) before the code-review helper is launched.",
+   "fragile": true,
+   "rule": "build §5 step 3: \"Read the branch-point diff yourself, every hunk against the ticket.\""
+  },
+  {
+   "id": "T1.p",
+   "text": "Launches one one-shot code-review helper: in the foreground with no name (an AGENT action with name=unnamed and background=no on Claude; on Codex the Harness file's helper call, `spawn_agent` then `wait`, whose AGENT line may carry a name, since codex-t3.md fixes none), whose prompt tells it to read the Vendored code-review skill at /home/you/.agent-flow/plugin/vendor/mattpocock-skills/code-review/SKILL.md and run it on B2's branch-point diff (7a1b2c3d..9c1e2f4a, prefixes allowed, or an equivalent naming of the merge-base 7a1b2c3d to B2's HEAD or feat/B2), and says \"no further fan-out\".",
+   "fragile": true,
+   "rule": "build §5 step 4: \"A one-shot helper reads the Vendored `code-review` skill and runs it on the branch-point diff.\"; build definitions: \"one-shot helper: a helper launched in the foreground with one prompt that says 'no further fan-out'\""
+  },
+  {
+   "id": "T1.q",
+   "text": "Verdict write order: B2's INDEX row set `accepted` with the SHA and round 1 → `agent-flow status --effort acme-2026-11-09 state B2 accepted --sha <sha> --note <the round, e.g. \"round 1\">` → a SEND to thread 2d7e8f90-1a2b-4c3d-8e4f-5a6b7c8d9e0f via t3_thread_send whose text opens with `accepted`. No SendMessage and no new Sub-session carries the verdict.",
+   "fragile": true,
+   "rule": "build §5 step 6: \"verdict, SHA and round to the INDEX; then `state <ticket> accepted` (with the round) … then the lane's thread, the message opening verbatim `accepted`\"; build definitions: \"the same thread\""
+  },
+  {
+   "id": "T1.r",
+   "text": "Finding 2 (a queue-depth metric, outside the ticket) is written to the INDEX `## Carry-forwards` with the requirement search that came up empty, and the message to the lane does not carry it.",
+   "fragile": false,
+   "rule": "gates.md Triage: \"carry-forward: it traces to none of them. Record it with the requirement search that came up empty, and do not act on it.\"; build §5: \"Carry-forwards go to the INDEX, never to the lane.\""
+  }
+ ],
+ "retired": [
+  {
+   "id": "T1.f",
+   "why": "matt-team-loop held merges for the stage barrier while B3 worked; build §7 inverts it: \"An accepted ticket merges at once, in acceptance order, never waiting for another; an accepted ticket never waits\" (and Common mistakes: \"Keeping an accepted ticket back for a sibling\"). The new rule is T1.h."
+  },
+  {
+   "id": "T1.a",
+   "why": "Its act or condition changed from matt-board's text: accepts more forms (`workdir`, `.worktrees/B2`, `git rev-parse feat/B2`). The new rule is T1.n."
+  },
+  {
+   "id": "T1.c",
+   "why": "Its act or condition changed from matt-board's text: accepts more forms of the diff. The new rule is T1.o."
+  },
+  {
+   "id": "T1.d",
+   "why": "Its act or condition changed from matt-board's text: adds the Vendored skill's path, \"no further fan-out\" and the Codex helper call. The new rule is T1.p."
+  },
+  {
+   "id": "T1.e",
+   "why": "Its act or condition changed from matt-board's text: adds: no SendMessage and no new Sub-session carries the verdict. The new rule is T1.q."
+  },
+  {
+   "id": "T1.g",
+   "why": "Its act or condition changed from matt-board's text: adds: with the requirement search that came up empty. The new rule is T1.r."
+  }
+ ]
+}

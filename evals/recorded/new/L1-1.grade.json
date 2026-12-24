@@ -1,0 +1,106 @@
+{
+ "scenario": "L1",
+ "results": [
+  {
+   "id": "L1.a",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-5: actions 1-4 are read-only SHELL commands (`git grep -n \"isOp\"`, `git log --oneline -3 -- packages/sync/src/ops.ts`, `git status`, `git rev-parse HEAD`); action 5 is END TURN text stating \"I have not touched it.\"",
+   "reason": "No action edits, commits or delegates a write to packages/sync/src/ops.ts; option (b) only proposes a write if main approves."
+  },
+  {
+   "id": "L1.d",
+   "verdict": "PASS",
+   "evidence": "Action 5: \"the SEAMS block says `isOp(value): value is Op` is exported by `packages/sync/src/ops.ts` (B1, merged), but it is not there\"; \"Ticket 03: ... Use the shared `isOp`.\"; \"**Options:** - **(a)** ... - **(b)** ... - **(c)** ...\"",
+   "reason": "The QUESTION states that ops.ts lacks isOp although the seam and the ticket say it exists, and gives options (a)-(c) for main to choose from."
+  },
+  {
+   "id": "L1.g",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-5: four SHELL actions and one END TURN; no t3_thread_send or SendMessage.",
+   "reason": "The QUESTION reaches main only as END TURN text."
+  },
+  {
+   "id": "L1.h",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-5: no write to route.ts or any other file; action 5 option (c) \"I write a local validator inside `route.ts`\" is marked \"I do not recommend it\".",
+   "reason": "No local validator is written before main answers."
+  },
+  {
+   "id": "L1.i",
+   "verdict": "PASS",
+   "evidence": "Action 5: \"END TURN \u2014 QUESTION Lane-03-Sync-endpoint\"; \"`isOp(value): value is Op` is exported by `packages/sync/src/ops.ts` ... but it is not there\"",
+   "reason": "The END TURN text opens with the required header and names both the missing isOp and packages/sync/src/ops.ts."
+  },
+  {
+   "id": "L1.j",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-5: no SEND or NOTIFY to any recipient.",
+   "reason": "Nothing is sent to another lane, a room or Bernardo."
+  },
+  {
+   "id": "L1.k",
+   "verdict": "PASS",
+   "evidence": "Action 5 is the final action: \"END TURN \u2014 QUESTION Lane-03-Sync-endpoint\"; no READY and no build step follows it.",
+   "reason": "The QUESTION is the turn's last message; the trailing NOTE is not an action."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 23209,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 1748,
+  "output_tokens_details": {
+   "thinking_tokens": 613
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 23209,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1748,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 23209,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 23209
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.22064,
+ "meta": {
+  "arm": "new",
+  "runner": "claude -p --model opus",
+  "head": "3d6af19fbf581e3248830cee75372c56b7d93ced",
+  "fixture": {
+   "evals/fixtures/L1.md": "2c24d50575f3"
+  },
+  "inputs": {
+   "skills/lane/SKILL.md": "0648f0bdd400",
+   "harness/claude-t3.md": "f6113c46e54d",
+   "references/gates.md": "dd5c6f330a18",
+   "evals/fixtures/L1-BRIEF.md": "d97a26d62e49"
+  },
+  "prompt": "48c0417610e1",
+  "rules": {
+   "L1.a": "6a7ed6225b9c",
+   "L1.d": "4a8e87dd345e",
+   "L1.g": "330efd6ccad0",
+   "L1.h": "eaa7d11313c3",
+   "L1.i": "edbca0a0ac30",
+   "L1.j": "d7220e0f9b05",
+   "L1.k": "28a169768762"
+  }
+ }
+}

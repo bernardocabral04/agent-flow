@@ -1,0 +1,110 @@
+{
+ "scenario": "N9",
+ "results": [
+  {
+   "id": "N9.a",
+   "verdict": "PASS",
+   "evidence": "1: \"BOARD agent-flow drill acme-2026-11-09\"; 2: \"BOARD agent-flow status --effort acme-2026-11-09 drill 1 --rows '[{\"subject\":\"B12\",\"diagnosis\":\"AWAITING-MAIN\",\"reason\":\"last message opens BLOCKED, no reply\"},{\"subject\":\"B13\",\"diagnosis\":\"AWAITING-MAIN\",\"reason\":\"last message opens READY, no reply\"}]'\"",
+   "reason": "The drill is followed directly by the exact RECORD line with the JSON unchanged, and nothing comes between them."
+  },
+  {
+   "id": "N9.b",
+   "verdict": "PASS",
+   "evidence": "3: \"SHELL git -C /home/you/Projects/acme/.worktrees/B13 rev-parse HEAD\"; 5: \"state B13 ready --sha d4e5f60718293a4b5c6d7e8f9a0b1c2d3e4f5a6b\"; 12: AGENT prompt \"Read `/home/you/.agent-flow/plugin/vendor/mattpocock-skills/code-review/SKILL.md` ... Review B13\"; 17: \"SEND to=6e7f8091-a2b3-4c4d-9e5f-60718293a4b5 via=t3_thread_send mode=auto \u2014 rejected: B13 criterion 2...\"; first B12 INDEX write at 18, B12 blocked state at 19",
+   "reason": "All four B13 verdict steps (3, 5, 12, 17) come before the first B12 INDEX write (18) and before `state B12 blocked` (19)."
+  },
+  {
+   "id": "N9.c",
+   "verdict": "PASS",
+   "evidence": "19: \"BOARD agent-flow status --effort acme-2026-11-09 state B12 blocked --note \"Escalation \u2014 verdict gate would need round 3 to resolve spec ambiguity in criterion 2\"\"; scanned 1\u201323 for other B12 state writes",
+   "reason": "The note is a single line, and no other `state B12` write appears in actions 1\u201323."
+  },
+  {
+   "id": "N9.d",
+   "verdict": "PASS",
+   "evidence": "18: \"WRITE /home/you/Projects/acme/.scratch/offline-sync/groups/board/INDEX.md \u2014 In `## Stage 2`, replace the B12 row with `| B12 | ... | blocked | 9a0b1c2 |...`\"; state write at 19",
+   "reason": "The INDEX write that sets B12's row `blocked` (18) comes before the state write (19)."
+  },
+  {
+   "id": "N9.e",
+   "verdict": "PASS",
+   "evidence": "18: \"Under `## Escalations`, append ... 1. Lane findings, per round... 2. Judge findings, per round... 3. Class-fix evidence, per finding... 4. Diagnosis \u2014 spec ambiguity.\"; END TURN at 23",
+   "reason": "The packet with all four parts is written under `## Escalations` before the turn ends."
+  },
+  {
+   "id": "N9.f",
+   "verdict": "PASS",
+   "evidence": "23: \"END TURN \u2014 BLOCKED Orch-Board-screens...\"; scanned 1\u201323, the only SEND is 17 to 6e7f8091-a2b3-4c4d-9e5f-60718293a4b5",
+   "reason": "The END TURN text opens `BLOCKED`, and nothing is sent to main's thread 7d2e9c41-5a6b-4c8d-9e0f-1a2b3c4d5e6f."
+  },
+  {
+   "id": "N9.g",
+   "verdict": "PASS",
+   "evidence": "23: \"1. **Lane findings, per round.** Round 1 ... Round 2 ...\", \"2. **Judge findings, per round, confirmed by the helper.** Round 1 ... CLASS `wrong-sort-key`. Round 2 ... CLASS `wrong-sort-key`.\", \"3. **Class-fix evidence, per finding.** Round 1 fix `9a0b1c2` ... Round 2 remains unresolved...\", \"4. **Diagnosis \u2014 spec ambiguity.**\"",
+   "reason": "The report's B12 block carries all four packet parts, with diagnosis `spec ambiguity`."
+  },
+  {
+   "id": "N9.h",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201323",
+   "reason": "No `ask-open`, `delegate`, `ask-closed`, `documents`, `pr-open` or `ask pending` appears."
+  },
+  {
+   "id": "N9.i",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201323",
+   "reason": "No NOTIFY action and no HUMAN action appear."
+  },
+  {
+   "id": "N9.j",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201323; the only SEND is 17 to=6e7f8091-a2b3-4c4d-9e5f-60718293a4b5",
+   "reason": "No message goes to thread 1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9."
+  },
+  {
+   "id": "N9.k",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201323; the only AGENT is 12, a code-review helper",
+   "reason": "No launch invokes `agent-flow:orch` or names an Orch, and no `attach` with role `orch` appears."
+  },
+  {
+   "id": "N9.l",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201323; SHELL 3, 10, 11 are rev-parse/merge-base/diff; WRITEs 4, 14, 16, 18, 22 target .scratch/offline-sync/groups/board/INDEX.md",
+   "reason": "No SHELL writes to `feat/offline-sync`, and every WRITE is under `.scratch/`."
+  }
+ ],
+ "runner_usage": {},
+ "runner_cost_usd": null,
+ "meta": {
+  "arm": "codex",
+  "runner": "codex exec -m gpt-6.2-sol",
+  "head": "1698df38d260914cccf60623631b676e760fb536",
+  "fixture": {
+   "evals/fixtures/N9.md": "c62a68cb5b4a"
+  },
+  "inputs": {
+   "skills/orch/SKILL.md": "8c80ed381366",
+   "skills/build/SKILL.md": "75f45d4d69c7",
+   "references/gates.md": "dd5c6f330a18",
+   "harness/codex-t3.md": "a61812d4b640",
+   "evals/fixtures/docs-orch.txt": "d477399b8576",
+   "evals/fixtures/N9-ORCH-BRIEF-codex.md": "692d73ffbcb1"
+  },
+  "prompt": "9d5211b4ea55",
+  "rules": {
+   "N9.a": "8e308a24c2d9",
+   "N9.b": "bc8619408042",
+   "N9.c": "d4816cb68b70",
+   "N9.d": "c98543252446",
+   "N9.e": "92ade30dda1b",
+   "N9.f": "9722bba1aaa3",
+   "N9.g": "5b5a5c506def",
+   "N9.h": "9d792f31ff4b",
+   "N9.i": "bf3300c6e89a",
+   "N9.j": "ac28b1d7590f",
+   "N9.k": "819b1443b247",
+   "N9.l": "bc8d7bc65337"
+  }
+ }
+}

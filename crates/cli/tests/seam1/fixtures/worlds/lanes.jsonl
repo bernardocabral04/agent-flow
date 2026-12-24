@@ -1,0 +1,15 @@
+{"as":"main","op":{"verb":"open","repoRoot":"/home/b/{effort}","scratchDir":"/home/b/{effort}/.scratch/e","title":"{effort}","environment":"{environment}","main":{"harness":"claude-t3","threadId":"{main}"}}}
+{"as":"main","op":{"verb":"ticket","path":"/home/b/{effort}/.scratch/e/build-issues/01-one.md","id":"build:01","title":"Ticket 1","type":null,"blockers":[],"owns":["src/a.rs"]}}
+{"as":"main","op":{"verb":"ticket","path":"/home/b/{effort}/.scratch/e/build-issues/02-two.md","id":"build:02","title":"Ticket 2","type":null,"blockers":[],"owns":["src/b.rs"]}}
+{"as":"main","op":{"verb":"ticket","path":"/home/b/{effort}/.scratch/e/build-issues/03-three.md","id":"build:03","title":"Ticket 3","type":null,"blockers":[],"owns":["src/c.rs"]}}
+{"as":"main","op":{"verb":"ticket","path":"/home/b/{effort}/.scratch/e/issues/04-question.md","id":"decision:04","title":"Question 4","type":null,"blockers":[]}}
+{"as":"main","op":{"verb":"state","ticket":"build:01","state":"working"}}
+{"as":"main","op":{"verb":"attach","name":"lane-1","role":"lane","ticket":"build:01","agent":{"provider":"anthropic","model":"claude-opus-5-5"},"harness":"claude-t3","thread":"{main}-lane-1","brief":"/home/b/{effort}/.scratch/e/LANE-01-BRIEF.md","worktree":"/home/b/wt/{effort}-lane-1","branch":"feat/{effort}-01","base":"main"}}
+{"as":"main","op":{"verb":"state","ticket":"build:01","state":"ready","sha":"abc1234"}}
+{"as":"main","op":{"verb":"state","ticket":"build:02","state":"working"}}
+{"as":"main","op":{"verb":"attach","name":"lane-2","role":"lane","ticket":"build:02","agent":{"provider":"anthropic","model":"claude-opus-5-5"},"harness":"claude-t3","thread":"{main}-lane-2","brief":"/home/b/{effort}/.scratch/e/LANE-02-BRIEF.md","worktree":"/home/b/wt/{effort}-lane-2","branch":"feat/{effort}-02","base":"main"}}
+{"as":"main","op":{"verb":"state","ticket":"build:02","state":"blocked"}}
+{"as":"main","op":{"verb":"state","ticket":"decision:04","state":"claimed"}}
+{"as":"main","op":{"verb":"attach","name":"Room-04","role":"room","ticket":"decision:04","agent":{"provider":"anthropic","model":"claude-opus-5-5"},"harness":"claude-t3","thread":"{main}-room-04","brief":"/home/b/{effort}/.scratch/e/ROOM-04-BRIEF.md"}}
+{"as":"room:04","op":{"verb":"create","address":{"harness":"claude-t3","threadId":"{main}-room-04"},"agent":{"provider":"anthropic","model":"claude-opus-5-5"},"ticket":"decision:04","name":"Room-04","kind":"grilling","type":"domain","resolvedPath":"/home/b/{effort}/.scratch/e/ROOM-04-RESOLVED.md"}}
+{"as":"room:04","op":{"verb":"patch","address":{"harness":"claude-t3","threadId":"{main}-room-04"},"patch":{"status":"resolved","resolution":{"kind":"terms-only"}}}}

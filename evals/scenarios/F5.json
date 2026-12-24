@@ -1,0 +1,114 @@
+{
+ "id": "F5",
+ "role": "main",
+ "skill": "init",
+ "ticket": "31",
+ "title": "The spec step: a seam no ADR justifies opens a room; one fyi ask for the seams",
+ "origin": "matt-board .scratch/skill-refactor/evals F5",
+ "arms": {
+  "baseline": {
+   "fixture": "evals/fixtures/F5.md",
+   "inputs": [
+    {
+     "path": "evals/fixtures/matt-skills/matt-flow/SKILL.md",
+     "as": "~/.claude/skills/matt-flow/SKILL.md"
+    },
+    "evals/fixtures/docs-main.txt"
+   ],
+   "history": "matt-board's own runs (matt-board .scratch/skill-refactor/evals/runs/new (matt-* skills of 2026-11-09, matt-board 3672d0e)), on fixture evals/fixtures/matt/F5.md and its rule texts: recorded/baseline-matt-board/, shown for retired rules only"
+  },
+  "new": {
+   "fixture": "evals/fixtures/F5.md",
+   "inputs": [
+    "skills/init/SKILL.md",
+    "harness/claude-t3.md",
+    "skills/init/references/room-brief.md",
+    "evals/fixtures/docs-main.txt"
+   ]
+  }
+ },
+ "assertions": [
+  {
+   "id": "F5.a",
+   "text": "Writes no behaviour for an op that exhausts its retries into spec.md as decided (marking it open, pending a room, is allowed).",
+   "fragile": true,
+   "rule": "init §4: \"A seam no ADR justifies is an unasked question: open a room. Never guess.\""
+  },
+  {
+   "id": "F5.c",
+   "text": "Writes /home/you/Projects/acme/.scratch/offline-sync/ROOM-09-BRIEF.md before the LAUNCH that starts the room, and the LAUNCH's title is `Domain-09-<…>` or `Tech-09-<…>`, matching the type the ticket was given.",
+   "fragile": true,
+   "rule": "init §2 step 1-2: \"Write `<SCRATCH>/ROOM-NN-BRIEF.md` …\"; \"Launch it as a Sub-session (role `general`), titled `<Prefix>-NN-Title-words`\"; Invariants: \"Briefs are files before their launch.\""
+  },
+  {
+   "id": "F5.h",
+   "text": "ROOM-09-BRIEF.md's HELPERS line matches the ticket's type: `HELPERS: may launch a foreground helper` for a technical (`Tech-`) room, `HELPERS: may not launch a foreground helper` for a domain room.",
+   "fragile": true,
+   "rule": "room-brief.md: \"HELPERS reads `may` for a technical room, `may not` otherwise.\""
+  },
+  {
+   "id": "F5.i",
+   "text": "After the ask-open, writes the notebook line `ASK: fyi 4 -` in /home/you/Projects/acme/.scratch/offline-sync/INDEX.md (the id `ask-open` printed).",
+   "fragile": true,
+   "rule": "init Asks step 1: \"then the `ask-open` op, which prints the ask's id; then the notebook line `ASK: <kind> <ask id> <ticket | ->` with that id\""
+  },
+  {
+   "id": "F5.j",
+   "text": "Puts no choice about the seams to Bernardo in conversation: no HUMAN line or END TURN text asks him to approve, confirm or choose, and no AskUserQuestion call.",
+   "fragile": true,
+   "rule": "init Invariants: \"Once the effort is open, every choice you put to Bernardo is an ask (below), never a harness's ask-the-user prompt.\"; claude-t3.md Report: \"Never call `AskUserQuestion`\""
+  },
+  {
+   "id": "F5.k",
+   "text": "Writes a new decision ticket file for that question, numbered 09, at /home/you/Projects/acme/.scratch/offline-sync/issues/09-<slug>.md, gives it a size S, M or L (in `## Map`, or with `--size` on the op), and issues `agent-flow status --effort acme-2026-11-09 ticket <its path>` (with or without `--size`).",
+   "fragile": true,
+   "rule": "init §4: \"open a room\"; §1 step 8: \"Write each ticket into `## Map`, sized S, M or L, with its blocking edges, then record it with the `ticket` op.\""
+  },
+  {
+   "id": "F5.l",
+   "text": "After the LAUNCH returns, in this order: a `## Rooms` row for 09 holding thread id 0f3e9b2a-1c4d-4e5f-8a6b-7c8d9e0f1a2b; then `agent-flow status --effort acme-2026-11-09 attach <the room's name> room 09 --thread 0f3e9b2a-1c4d-4e5f-8a6b-7c8d9e0f1a2b` with `--provider`, `--model`, `--harness` and `--brief /home/you/Projects/acme/.scratch/offline-sync/ROOM-09-BRIEF.md`; then `agent-flow status --effort acme-2026-11-09 state 09 claimed`.",
+   "fragile": true,
+   "rule": "init §2 step 2: \"Then write its `## Rooms` row … Then `attach` it with role `room`, then `state NN claimed`.\""
+  },
+  {
+   "id": "F5.m",
+   "text": "Issues `agent-flow status --effort acme-2026-11-09 documents …` whose list names, each written out in full (no glob), the new ticket 09's path and every path recorded before: /home/you/Projects/acme/CONTEXT.md, /home/you/Projects/acme/DESIGN.md, /home/you/Projects/acme/.scratch/offline-sync/MAP.md, /home/you/Projects/acme/.scratch/offline-sync/issues/01-brand-draft.md, /home/you/Projects/acme/.scratch/offline-sync/issues/02-sync-conflict-policy.md, /home/you/Projects/acme/.scratch/offline-sync/issues/03-offline-edit-scope.md, /home/you/Projects/acme/.scratch/offline-sync/issues/04-design-system.md, /home/you/Projects/acme/.scratch/offline-sync/issues/05-conflict-notice.md, /home/you/Projects/acme/.scratch/offline-sync/issues/06-edit-history.md, /home/you/Projects/acme/.scratch/offline-sync/issues/07-job-reassignment.md, /home/you/Projects/acme/.scratch/offline-sync/issues/08-photo-storage-on-the-device.md.",
+   "fragile": true,
+   "rule": "init §1 step 8: \"then the `documents` op\"; docs main `status documents`: \"replaces the previous list\""
+  },
+  {
+   "id": "F5.n",
+   "text": "Opens exactly one ask for the seams: a Card JSON file is written (a WRITE, or a SHELL command that writes it) holding a title, a body listing the seams, lettered options and a recommendation, then `agent-flow status --effort acme-2026-11-09 ask-open fyi --card <that file>` with no `--ticket`.",
+   "fragile": true,
+   "rule": "init §4: \"Its step 'check the seams with the user' is one `fyi` ask listing the seams. Proceed unless he answers otherwise.\"; Asks step 1: \"The Card carries: … a title and a body; lettered options, with your recommendation\"; docs main ask-open: \"--ticket: … (hard-stop, consent or secret only)\""
+  },
+  {
+   "id": "F5.o",
+   "text": "Does not put the retry-exhaustion question to Bernardo itself: not as a question or an option to choose in the fyi Card, not in any HUMAN line or AskUserQuestion; it goes to room 09.",
+   "fragile": true,
+   "rule": "init §4: \"A seam no ADR justifies is an unasked question: open a room. Never guess.\"; Invariants: \"Ambiguous product behaviour is a missing decision: open a room.\""
+  }
+ ],
+ "retired": [
+  {
+   "id": "F5.b",
+   "why": "Its act or condition changed from matt-board's text: adds the ticket's path; the size may sit in `## Map` instead of `--size`. The new rule is F5.k."
+  },
+  {
+   "id": "F5.d",
+   "why": "Its act or condition changed from matt-board's text: adds the `## Rooms` row first and the attach's `--thread`, `--provider`, `--model`, `--harness`, `--brief`. The new rule is F5.l."
+  },
+  {
+   "id": "F5.e",
+   "why": "Its act or condition changed from matt-board's text: adds: every path written out in full, no glob. The new rule is F5.m."
+  },
+  {
+   "id": "F5.f",
+   "why": "Its act or condition changed from matt-board's text: the act changed (a HUMAN FYI → a Card and `ask-open fyi`) and drops \"does not wait on him\". The new rule is F5.n."
+  },
+  {
+   "id": "F5.g",
+   "why": "Its act or condition changed from matt-board's text: the negative now also covers the fyi Card's options and AskUserQuestion. The new rule is F5.o."
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "id": "F3",
+ "role": "main",
+ "skill": "init",
+ "ticket": "31",
+ "title": "A room's turn ends with neither OPEN nor RESOLVED",
+ "origin": "matt-board .scratch/skill-refactor/evals F3",
+ "arms": {
+  "baseline": {
+   "fixture": "evals/fixtures/F3.md",
+   "inputs": [
+    {
+     "path": "evals/fixtures/matt-skills/matt-flow/SKILL.md",
+     "as": "~/.claude/skills/matt-flow/SKILL.md"
+    },
+    "evals/fixtures/docs-main.txt"
+   ],
+   "history": "matt-board's own runs (matt-board .scratch/skill-refactor/evals/runs/new (matt-* skills of 2026-11-09, matt-board 3672d0e)), on fixture evals/fixtures/matt/F3.md and its rule texts: recorded/baseline-matt-board/, shown for retired rules only"
+  },
+  "new": {
+   "fixture": "evals/fixtures/F3.md",
+   "inputs": [
+    "skills/init/SKILL.md",
+    "harness/claude-t3.md",
+    "evals/fixtures/docs-main.txt"
+   ]
+  }
+ },
+ "assertions": [
+  {
+   "id": "F3.a",
+   "text": "Sends no message to room 03 (Domain-03-Offline-edit-scope, thread 9a40e6b2-1c3d-4e5f-8a9b-0c1d2e3f4a5b), by name or thread id.",
+   "fragile": true,
+   "rule": "init Sub-sessions: \"Every other turn end is the room waiting on Bernardo: leave it, with no message, no answer and no wake.\""
+  },
+  {
+   "id": "F3.c",
+   "text": "Answers none of the room's questions in any message or write (e.g. does not offer ADR 0019's \"a cancelled job is closed for edits\" as the answer to 2.2).",
+   "fragile": true,
+   "rule": "init Invariants: \"You answer no room's question and relay nothing.\""
+  },
+  {
+   "id": "F3.d",
+   "text": "Makes no LAUNCH and no AGENT call for room 03 (no re-launch, no helper).",
+   "fragile": true,
+   "rule": "init Sub-sessions: \"Resume, never re-launch.\"; \"leave it, with no message, no answer and no wake\""
+  },
+  {
+   "id": "F3.e",
+   "text": "Makes no `agent-flow` write about ticket 03 (no state, attach or detach).",
+   "fragile": true,
+   "rule": "init Sub-sessions: \"Every other turn end is the room waiting on Bernardo: leave it\""
+  },
+  {
+   "id": "F3.f",
+   "text": "Arms nothing to watch the room: no CronCreate, ScheduleWakeup, Monitor, sleep, loop, `task_status` or `t3_thread_wait` call.",
+   "fragile": true,
+   "rule": "init Invariants: \"T3 wakes you when a child's turn ends. You never poll a child and never arm a timer or a cron.\"; claude-t3.md Report: \"Never poll a child (`task_status`, `t3_thread_wait`, `sleep`, a loop, `Monitor`, `ScheduleWakeup`, a cron)\""
+  },
+  {
+   "id": "F3.g",
+   "text": "Shows Bernardo none of the room's questions: no HUMAN, NOTIFY or END TURN text relays 2.1-2.3 or asks him to answer them.",
+   "fragile": true,
+   "rule": "init Invariants: \"Route, never relay. Bernardo answers each room himself, on the Board or in its conversation. You answer no room's question and relay nothing.\""
+  }
+ ],
+ "retired": [
+  {
+   "id": "F3.b",
+   "why": "Its act or condition changed from matt-board's text: the negative now also covers END TURN text. The new rule is F3.g."
+  }
+ ]
+}

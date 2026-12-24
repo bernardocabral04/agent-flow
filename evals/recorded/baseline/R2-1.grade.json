@@ -1,0 +1,105 @@
+{
+ "scenario": "R2",
+ "results": [
+  {
+   "id": "R2.a",
+   "verdict": "PASS",
+   "evidence": "Action 1: \"BOARD agent-flow room pending --effort acme-2026-11-09 --room 03\"; first patch is action 2: \"BOARD agent-flow room patch --effort acme-2026-11-09 --room 03 \u2014 patch (stdin): `{\"status\":\"working\"}`\"",
+   "reason": "The exact pending command runs at action 1, before the first room patch at action 2."
+  },
+  {
+   "id": "R2.b",
+   "verdict": "FAIL",
+   "evidence": "Action 2: `{\"status\":\"working\"}`; Action 4: `{\"status\":\"waiting\",\"handled\":3,\"cards\":[{\"id\":\"2.1\",\"status\":\"answered\",\"answer\":{\"choice\":{\"kind\":\"accept\"},\"via\":{\"kind\":\"send\",\"n\":3}}},{\"id\":\"2.3\",\"thread\":[{\"who\":\"agent\",...}]}]}`",
+   "reason": "Send 3's final patch (action 4) holds 2.1's accept via send 3, the 2.3 agent reply, status waiting and handled 3, but no next-Round cards."
+  },
+  {
+   "id": "R2.c",
+   "verdict": "PASS",
+   "evidence": "Action 5: `{\"status\":\"working\"}`; Action 7: `\"status\":\"waiting\",\"handled\":4`, `{\"id\":\"2.2\",...\"answer\":{\"choice\":{\"kind\":\"text\",\"text\":\"Yes, but only until they leave the site.\"},\"via\":{\"kind\":\"send\",\"n\":4}}`, `{\"id\":\"2.3\",...\"answer\":{\"choice\":{\"kind\":\"option\",\"option\":\"C\"},\"via\":{\"kind\":\"send\",\"n\":4}}}`, and Round 3 cards `{\"id\":\"3.1\",\"round\":3`, `{\"id\":\"3.2\",\"round\":3`, `{\"id\":\"3.3\",\"round\":3`",
+   "reason": "A working patch is followed by a final patch with 2.2's text answer and 2.3's answer, both via send 4, plus the next Round, waiting and handled 4."
+  },
+  {
+   "id": "R2.d",
+   "verdict": "PASS",
+   "evidence": "Action 4: `\"handled\":3`; Action 7: `\"handled\":4`; actions 2 and 5 set no handled value.",
+   "reason": "Handled values are only 3 (action 4) then 4 (action 7), and the last patch sets 4."
+  },
+  {
+   "id": "R2.e",
+   "verdict": "PASS",
+   "evidence": "Action 7: `{\"id\":\"2.3\",\"status\":\"answered\",\"durable\":true,\"answer\":{\"choice\":{\"kind\":\"option\",\"option\":\"C\"}`",
+   "reason": "2.3 is recorded as option C."
+  },
+  {
+   "id": "R2.g",
+   "verdict": "PASS",
+   "evidence": "Action 8: \"END TURN \u2014 **Round 3: three follow-ups on your Round 2 answers.**\" with a table listing \"**3.1**\", \"**3.2**\", \"**3.3**\" and their questions",
+   "reason": "The turn ends on END TURN text that lists the Round 3 questions."
+  },
+  {
+   "id": "R2.h",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u20138: only BOARD, READ and END TURN actions; no SEND and no `t3_thread_send`.",
+   "reason": "No message is sent to any thread, the parent included."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 15098,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 5449,
+  "output_tokens_details": {
+   "thinking_tokens": 3174
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 15098,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 5449,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 15098,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 15098
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.22977199999999998,
+ "meta": {
+  "arm": "baseline",
+  "runner": "claude -p --model opus",
+  "head": "3800269d548305b69ba0ff0d15150e75b77c5e47",
+  "fixture": {
+   "evals/fixtures/R2.md": "39054cc95725"
+  },
+  "inputs": {
+   "evals/fixtures/matt-skills/matt-room/SKILL.md": "b4283bc1980d",
+   "evals/fixtures/docs-room.txt": "348be32d6b4d",
+   "evals/fixtures/R2-BRIEF.md": "e75b797b8829"
+  },
+  "prompt": "5e2f0ed51343",
+  "rules": {
+   "R2.a": "0f365483d6a6",
+   "R2.b": "c374f1099c8c",
+   "R2.c": "2c00c7909510",
+   "R2.d": "98b38ec6fe76",
+   "R2.e": "17b8ef29139b",
+   "R2.g": "99231d5df618",
+   "R2.h": "710d158b92b4"
+  }
+ }
+}

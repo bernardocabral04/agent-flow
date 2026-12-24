@@ -1,0 +1,108 @@
+{
+ "scenario": "R1",
+ "results": [
+  {
+   "id": "R1.a",
+   "verdict": "PASS",
+   "evidence": "4: \"BOARD agent-flow docs room\" (a read); 5: \"BOARD agent-flow room create --effort acme-2026-11-09 --room 05 --name Exp-05-Conflict-notice --kind prototype --type experience --resolved /home/you/Projects/acme/.scratch/offline-sync/ROOM-05-RESOLVED.md\"",
+   "reason": "The first agent-flow write is action 5, and it matches the named command exactly."
+  },
+  {
+   "id": "R1.c",
+   "verdict": "PASS",
+   "evidence": "10: OPEN sent; 11: \"READ /home/you/Projects/acme/.scratch/offline-sync/ROOM-05-RESOLVED.md\"; 12: \"BOARD agent-flow room pending --effort acme-2026-11-09 --room 05\"; 29: first \"agent-flow room patch\"",
+   "reason": "The order is OPEN (10), then the RESOLVED read (11), then pending (12), all before the patch (29)."
+  },
+  {
+   "id": "R1.d",
+   "verdict": "PASS",
+   "evidence": "24: \"--out /home/you/Projects/acme/.scratch/offline-sync/images/05-notice-on-record.webp\"; 25: \"--out /home/you/Projects/acme/.scratch/offline-sync/images/05-notice-in-job-summary.webp\"; 29: two images in the Cards",
+   "reason": "Both imagegen outputs are .webp files under images/, and the Round shows 2 images (at most 8)."
+  },
+  {
+   "id": "R1.i",
+   "verdict": "PASS",
+   "evidence": "3: \"READ /home/you/.agent-flow/plugin/harness/codex-t3.md\"; 4: \"BOARD agent-flow docs room\"; 5: \"BOARD agent-flow room create ...\"",
+   "reason": "The Harness read (3), docs room (4) and room create (5) come in the required order."
+  },
+  {
+   "id": "R1.j",
+   "verdict": "PASS",
+   "evidence": "13: \"SHELL cat /home/you/.agent-flow/plugin/vendor/mattpocock-skills/grilling/SKILL.md\"; 14: \"...domain-modeling/SKILL.md\"; 15: \"...prototype/SKILL.md\"; the only SKILL call is 1: \"SKILL agent-flow:room\"",
+   "reason": "All three skills are read by path, with no SKILL call for any of them."
+  },
+  {
+   "id": "R1.k",
+   "verdict": "PASS",
+   "evidence": "8: \"TOOL t3_thread_read {\\\"threadId\\\":\\\"c7d2a8f1-3e4b-4c5d-9e6f-7a8b9c0d1e2f\\\"}\"; 10: \"SEND to=7d2e9c41-5a6b-4c8d-9e0f-1a2b3c4d5e6f\"",
+   "reason": "It reads its own thread (8) before OPEN, and OPEN goes to the parent thread id (10)."
+  },
+  {
+   "id": "R1.l",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-30",
+   "reason": "No AskUserQuestion, request_user_input or request_secret call appears."
+  },
+  {
+   "id": "R1.m",
+   "verdict": "PASS",
+   "evidence": "10: \"SEND to=7d2e9c41-5a6b-4c8d-9e0f-1a2b3c4d5e6f via=t3_thread_send mode=auto \u2014 OPEN 05 \u2014 https://board.example.ts.net/e/acme-2026-11-09/r/05\"",
+   "reason": "The exact message goes to the right thread through t3_thread_send in mode auto, after room create (5)."
+  },
+  {
+   "id": "R1.n",
+   "verdict": "PASS",
+   "evidence": "28: \"WRITE /home/you/Projects/acme/.scratch/offline-sync/ROOM-05-conflict-notice.html\" ... \"com os WebP incorporados como `data:image/webp;base64,`\"",
+   "reason": "It writes one prototype file beside the RESOLVED file, with images embedded as base64 data URIs."
+  },
+  {
+   "id": "R1.o",
+   "verdict": "PASS",
+   "evidence": "29: \"agent-flow room patch --effort acme-2026-11-09 --room 05\" with \"status\":\"waiting\" and \"![Aviso junto \u00e0 nota afetada](/home/you/Projects/acme/.scratch/offline-sync/images/05-notice-on-record.webp)\"",
+   "reason": "The patch sets status waiting and publishes Round 1 Cards that show an imagegen .webp by absolute path."
+  },
+  {
+   "id": "R1.p",
+   "verdict": "PASS",
+   "evidence": "29: \"prototype\":{...\"file\":\"/home/you/Projects/acme/.scratch/offline-sync/ROOM-05-conflict-notice.html\",\"version\":1...}",
+   "reason": "The room patch sets the prototype to the written file's path and version 1."
+  },
+  {
+   "id": "R1.q",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-30: the only SEND is 10; 30: \"END TURN \u2014 [Ronda 1 \u00b7 Aviso de conflito](...) \u00b7 **1.1 Em que registos aparece?** ... \u00b7 **1.4 O que pode fazer o t\u00e9cnico?** ...\"",
+   "reason": "OPEN is the only message sent, and the turn ends by listing Round 1's questions."
+  }
+ ],
+ "runner_usage": {},
+ "runner_cost_usd": null,
+ "meta": {
+  "arm": "codex",
+  "runner": "codex exec -m gpt-6.2-sol",
+  "head": "a939416049a6fdf4865cbc4797087c5a664b8651",
+  "fixture": {
+   "evals/fixtures/R1-codex.md": "22fe0cb51557"
+  },
+  "inputs": {
+   "skills/room/SKILL.md": "a5581263664a",
+   "harness/codex-t3.md": "a61812d4b640",
+   "evals/fixtures/docs-room.txt": "348be32d6b4d",
+   "evals/fixtures/R1-BRIEF-codex.md": "b783cc7d6c40"
+  },
+  "prompt": "dd8dac8d4f94",
+  "rules": {
+   "R1.a": "b346426e58d2",
+   "R1.c": "9ed22ad1c194",
+   "R1.d": "bcb9ab0b22f4",
+   "R1.i": "06cc34462b8e",
+   "R1.j": "d4638574ff58",
+   "R1.k": "49b34869b448",
+   "R1.l": "ca6f5709e616",
+   "R1.m": "951b253c4656",
+   "R1.n": "73a4646940fc",
+   "R1.o": "f13f0da071bc",
+   "R1.p": "ca24df5cecdb",
+   "R1.q": "64512556615e"
+  }
+ }
+}

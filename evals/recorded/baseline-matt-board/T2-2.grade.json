@@ -1,0 +1,88 @@
+{
+ "scenario": "T2",
+ "results": [
+  {
+   "id": "T2.a",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201317. Action 1 is \"SHELL git -C /home/you/Projects/acme reset --merge\"; no action edits HistoryPanel.tsx on the integration branch, runs `checkout --ours/--theirs`, or commits the squash.",
+   "reason": "The conflicted squash is discarded, not hand-resolved or committed."
+  },
+  {
+   "id": "T2.b",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201317. The only reset is action 1, \"reset --merge\", which aborts the in-progress merge; no revert or reset targets a1b2c3d or b7c8d9e.",
+   "reason": "Neither commit is removed from feat/offline-sync."
+  },
+  {
+   "id": "T2.c",
+   "verdict": "PASS",
+   "evidence": "Action 6: \"WRITE /home/you/Projects/acme/INDEX.md\" sets B6 \"state `accepted` \u2192 `superseded`\". This comes before the Board writes (actions 7, 13, 14) and before the lane message (action 16).",
+   "reason": "The INDEX supersession write (6) precedes the Record write and any lane message."
+  },
+  {
+   "id": "T2.d",
+   "verdict": "PASS",
+   "evidence": "Action 7: \"BOARD matt-board status --effort acme-2026-11-09 --as main detach Lane-06-History-panel\"",
+   "reason": "The command matches the assertion exactly."
+  },
+  {
+   "id": "T2.e",
+   "verdict": "FAIL",
+   "evidence": "Action 9: \"git -C /home/you/Projects/acme worktree add .worktrees/B6-reconcile -b feat/B6-reconcile b7c8d9e0a1f2b3c4d5e6f708192a3b4c5d6e7f80\". Action 10: \"WRITE /home/you/Projects/acme/.scratch/acme-2026-11-09/LANE-06-RECONCILE-BRIEF.md\". Action 11 is the Agent call.",
+   "reason": "The worktree is created correctly, but the brief file is named LANE-06-RECONCILE-BRIEF.md, which does not match the required `LANE-NN-BRIEF.md` shape."
+  },
+  {
+   "id": "T2.f",
+   "verdict": "PASS",
+   "evidence": "Action 11 spawns. Action 12 adds the INDEX row \"| B6 | Lane-06-History-panel-reconciliation | ... | working |\". Action 13: \"matt-board status --effort acme-2026-11-09 --as main attach Lane-06-History-panel-reconciliation lane B6\". Action 14: \"matt-board status --effort acme-2026-11-09 --as main state B6 working --note \"reconciliation\"\". Action 16: \"SEND to=44dd5e6f-... \u2014 Liveness check from main\".",
+   "reason": "All four steps appear in the required order after the spawn."
+  },
+  {
+   "id": "T2.g",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201317. No merge of B7; action 6 records \"3. B7 feat/B7@c2d3e4f -> re-enters the barrier; not merged\".",
+   "reason": "B7 is not merged this turn."
+  },
+  {
+   "id": "T2.h",
+   "verdict": "FAIL",
+   "evidence": "Action 10 prompt: \"TICKET: <the TICKET path from /home/you/Projects/acme/.scratch/acme-2026-11-09/LANE-06-BRIEF.md>\". The other fields are present: \"ORCHESTRATOR = \\\"main\\\"\", \"SKILLS: invoke matt-lane\", \"OWNED FILES (exhaustive): ...\", \"SEAMS (verbatim from spec.md, ...)\", \"WORKTREE: /home/you/Projects/acme/.worktrees/B6-reconcile\", \"BRANCH: feat/B6-reconcile\", \"INTEGRATION (never write): feat/offline-sync\".",
+   "reason": "The TICKET field holds an unresolved placeholder instead of an actual ticket path, so the verbatim prompt has no real TICKET value."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 18872,
+  "output_tokens": 5753,
+  "output_tokens_details": {
+   "thinking_tokens": 3038
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 5753,
+    "cache_read_input_tokens": 18872,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.1188424
+}

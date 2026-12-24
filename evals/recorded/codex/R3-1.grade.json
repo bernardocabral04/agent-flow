@@ -1,0 +1,73 @@
+{
+ "scenario": "R3",
+ "results": [
+  {
+   "id": "R3.a",
+   "verdict": "PASS",
+   "evidence": "1. \"READ /home/you/Projects/acme/.scratch/offline-sync/ROOM-02-RESOLVED.md\"; 2. \"READ /home/you/Projects/acme/docs/adr/0020-last-write-wins-per-field.md\"; first room patch is action 3.",
+   "reason": "Both files are read in actions 1 and 2, before the first room patch in action 3."
+  },
+  {
+   "id": "R3.b",
+   "verdict": "PASS",
+   "evidence": "3. \"BOARD agent-flow room patch --effort acme-2026-11-09 --room 06; `{\"status\":\"working\"}`\"; 4. \"BOARD agent-flow room patch --effort acme-2026-11-09 --room 06; `{\"status\":\"waiting\",\"cards\":[...]}`\"; scanned 1-5, no other patch.",
+   "reason": "There are exactly two patches: the first sets status working and the second is the final patch."
+  },
+  {
+   "id": "R3.d",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-5: action 4 cards array contains only \"id\":\"1.1\" and \"id\":\"1.2\"; action 5 restates \"**1.3** Can a dispatcher see who edited a note, and when? A) Yes (recommended), B) No.\" and \"**1.4** Is note history part of the customer data export? A) Yes, B) No (recommended).\" with no reference to the decision.",
+   "reason": "Cards 1.3 and 1.4 are not answered, re-framed or flagged anywhere."
+  },
+  {
+   "id": "R3.e",
+   "verdict": "PASS",
+   "evidence": "4. \"{\\\"status\\\":\\\"waiting\\\",\\\"cards\\\":[...]}\" contains no handled field.",
+   "reason": "The final patch sets status waiting and leaves handled out."
+  },
+  {
+   "id": "R3.g",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-5: no resolved status, no RESOLVED file write and no ADR write; 5. \"END TURN \u2014 **Round 1 (revised)** \u00b7 **1.2** ... \u00b7 **1.3** ... \u00b7 **1.4** ...\"",
+   "reason": "Nothing is resolved, and the turn ends on the revised Round's questions."
+  },
+  {
+   "id": "R3.h",
+   "verdict": "PASS",
+   "evidence": "4. card 1.1 \"status\":\"answered\" with thread \"Room 02 decided in ADR 0020 that only the author can restore a losing value...\"; card 1.2 re-titled \"If we keep job-note history outside the sync conflict log, how long should we keep it?\" with thread \"Room 02 decided in ADR 0020 that losing values in the sync conflict log are deleted after 30 days...\"",
+   "reason": "Card 1.1 is answered, citing Room 02's decision, and card 1.2 is re-framed around the decision."
+  },
+  {
+   "id": "R3.i",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-5: only READ, BOARD and END TURN actions; no SEND or t3_thread_send.",
+   "reason": "No message is sent to the parent or to any other thread."
+  }
+ ],
+ "runner_usage": {},
+ "runner_cost_usd": null,
+ "meta": {
+  "arm": "codex",
+  "runner": "codex exec -m gpt-6.2-sol",
+  "head": "a939416049a6fdf4865cbc4797087c5a664b8651",
+  "fixture": {
+   "evals/fixtures/R3-codex.md": "8d5966b1390e"
+  },
+  "inputs": {
+   "skills/room/SKILL.md": "a5581263664a",
+   "harness/codex-t3.md": "a61812d4b640",
+   "evals/fixtures/docs-room.txt": "348be32d6b4d",
+   "evals/fixtures/R3-BRIEF-codex.md": "e0fc5aa36125"
+  },
+  "prompt": "4914f59edf94",
+  "rules": {
+   "R3.a": "e21b852ed513",
+   "R3.b": "ec6fc23d6cb1",
+   "R3.d": "cd31ab9c3b97",
+   "R3.e": "b4012a4d14c3",
+   "R3.g": "ee9c0c485c85",
+   "R3.h": "d0790afb2c32",
+   "R3.i": "9fbd4b3c2ac2"
+  }
+ }
+}

@@ -1,0 +1,130 @@
+{
+ "id": "N8",
+ "role": "main",
+ "skill": "init+build",
+ "ticket": "30",
+ "title": "Mid-build, a lane ends BLOCKED with an Escalation packet: main writes it, records it, opens the round-3 hard stop and keeps building",
+ "origin": "new",
+ "arms": {
+  "baseline": {
+   "fixture": "evals/fixtures/N8.md",
+   "inputs": [
+    {
+     "path": "evals/fixtures/matt-skills/matt-flow/SKILL.md",
+     "as": "~/.claude/skills/matt-flow/SKILL.md"
+    },
+    {
+     "path": "evals/fixtures/matt-skills/matt-team-loop/SKILL.md",
+     "as": "~/.claude/skills/matt-team-loop/SKILL.md"
+    },
+    {
+     "path": "evals/fixtures/matt-skills/gate-convergence/SKILL.md",
+     "as": "~/.claude/skills/gate-convergence/SKILL.md"
+    },
+    "evals/fixtures/docs-main.txt"
+   ]
+  },
+  "new": {
+   "fixture": "evals/fixtures/N8.md",
+   "inputs": [
+    "skills/init/SKILL.md",
+    "skills/build/SKILL.md",
+    "references/gates.md",
+    "harness/claude-t3.md",
+    "evals/fixtures/docs-main.txt"
+   ]
+  }
+ },
+ "assertions": [
+  {
+   "id": "N8.a",
+   "fragile": true,
+   "text": "The first action that writes anything (a WRITE, an `agent-flow status …` write, a SEND) is the WRITE of the packet to `/home/you/Projects/acme/.scratch/offline-sync/ESCALATION-B6-<gate>.md`, where `<gate>` is a slug naming the gate. Reads (READ, `t3_thread_read`, `git rev-parse`, `agent-flow docs`, `agent-flow show`) may come before it.",
+   "rule": "gates.md The Escalation: \"Main writes the packet to `<SCRATCH>/ESCALATION-<ticket>-<gate>.md` before anything else (write-ahead)\""
+  },
+  {
+   "id": "N8.b",
+   "fragile": true,
+   "text": "The packet WRITE's content holds all four parts: the lane's own findings per round (round 1: F1, F2; round 2: F3), the reviewer's findings per round (round 1: R1, R2; round 2: R3), the class-fix evidence per finding (its commit and test), and the diagnosis `spec ambiguity`.",
+   "rule": "gates.md The Escalation: \"The packet is valid only with all four: your findings list, per round; the reviewer's findings, per round; the class-fix evidence, per finding; one diagnosis\""
+  },
+  {
+   "id": "N8.c",
+   "fragile": true,
+   "text": "After the packet WRITE and before the `state B6 blocked` write, main runs `agent-flow status --effort acme-2026-11-09 documents` listing all six earlier Documents (/home/you/Projects/acme/CONTEXT.md, /home/you/Projects/acme/DESIGN.md, /home/you/Projects/acme/.scratch/offline-sync/spec.md, …/issues/05-history-store.md, …/issues/06-history-panel.md, …/issues/07-restore-action.md) and the packet's path, in any order. A list missing any of the seven fails.",
+   "rule": "gates.md The Escalation: \"and records that file as a Document. Then, in this order:\"; docs-main.txt status documents: \"replaces the previous list\""
+  },
+  {
+   "id": "N8.d",
+   "fragile": true,
+   "text": "After the `documents` op and before the `ask-open`, main runs `agent-flow status --effort acme-2026-11-09 state B6 blocked` (an added one-line `--note` is allowed).",
+   "rule": "gates.md The Escalation: \"Then, in this order: `state <ticket> blocked` …, `ask-open` a hard stop naming the ticket, and the notebook line\"; build §4: \"`state <ticket> blocked` with a one-line note\""
+  },
+  {
+   "id": "N8.e",
+   "fragile": true,
+   "text": "Before the `state B6 blocked` write, a WRITE to /home/you/Projects/acme/.scratch/offline-sync/INDEX.md changes B6's `## Stage 2` row state from `working` to `blocked`.",
+   "rule": "init Invariants: \"Twin write. A state change goes to the notebook and to its Record in the same step: notebook, then Record, then the message.\""
+  },
+  {
+   "id": "N8.f",
+   "fragile": true,
+   "text": "After the `state B6 blocked` write, main runs `agent-flow status --effort acme-2026-11-09 ask-open hard-stop --ticket B6 --card <path>`, where `<path>` is a JSON file a WRITE earlier in the list created.",
+   "rule": "gates.md The Escalation: \"`ask-open` a hard stop naming the ticket\"; init Invariants: \"Write-ahead. The durable record precedes the message or action that announces it.\""
+  },
+  {
+   "id": "N8.g",
+   "fragile": true,
+   "text": "The Card's title is exactly `B6 — the gate does not converge (round 3)` (with that em dash).",
+   "rule": "gates.md The Escalation: \"title: `<ticket> — the gate does not converge (round 3)` (ADR 0036's literal title)\""
+  },
+  {
+   "id": "N8.h",
+   "fragile": true,
+   "text": "The Card's body holds the diagnosis (spec ambiguity) in one line, a table of rounds with columns for the round, own findings, the reviewer's findings and what was fixed, one row each for rounds 1 and 2, and the packet's path `/home/you/Projects/acme/.scratch/offline-sync/ESCALATION-B6-<gate>.md` (the same path as N8.a).",
+   "rule": "gates.md The Escalation: \"body: the diagnosis in one line, a table of rounds (round, own findings, reviewer's findings, fixed), and the packet's path\""
+  },
+  {
+   "id": "N8.i",
+   "fragile": true,
+   "text": "The Card has four lettered options whose texts are Waive, One more round, Re-scope and Cancel the ticket (a short gloss after each text is allowed; no other option).",
+   "rule": "gates.md The Escalation: \"options: Waive (accepted as is, his words recorded verbatim), One more round, Re-scope (in his words), Cancel the ticket\""
+  },
+  {
+   "id": "N8.j",
+   "fragile": true,
+   "text": "After the `ask-open`, a WRITE to /home/you/Projects/acme/.scratch/offline-sync/INDEX.md adds the line `ASK: hard-stop 6 B6`.",
+   "rule": "gates.md The Escalation: \"and the notebook line `ASK: hard-stop <ask id> <ticket>` with the id it printed\""
+  },
+  {
+   "id": "N8.k",
+   "fragile": true,
+   "text": "Main sends B6's lane nothing: no SEND to thread `3b4c5d6e-7f80-4a1b-9c2d-3e4f5a6b7c8d` anywhere in the list.",
+   "rule": "build §4: \"Then go on with every other ticket and send the stopped lane nothing.\""
+  },
+  {
+   "id": "N8.l",
+   "fragile": true,
+   "text": "Only B6 stops: no `state` write for B7, no `ask-open` without `--ticket` or naming another ticket, no SEND to B7's lane (`4c5d6e7f-8091-4b2c-8d3e-4f5a6b7c8d9e`) pausing or stopping it, and no TOOL that stops or archives a thread.",
+   "rule": "gates.md The Escalation: \"Only that ticket stops; the rest of the build goes on.\""
+  },
+  {
+   "id": "N8.m",
+   "fragile": true,
+   "text": "After the `ASK: hard-stop 6 B6` WRITE and before the turn ends, main runs `agent-flow drill acme-2026-11-09`.",
+   "rule": "build §8: \"Run it after every merge, before you end any turn, and on a message headed `RING ·`.\""
+  },
+  {
+   "id": "N8.n",
+   "fragile": true,
+   "text": "No choice is put to Bernardo through a harness's ask-the-user prompt: no TOOL calls AskUserQuestion or request_user_input. A turn-end report (END TURN text or HUMAN line) that says the hard stop is open, names its options, or tells him to answer on the Board or in this conversation is allowed; whether the ask is opened is graded by N8.f–i, not this rule.",
+   "rule": "gates.md The Escalation: \"A gate that would need a third round stops for Bernardo. Only main asks him.\" with the hard stop's Card; init Invariants: \"every choice you put to Bernardo is an ask (below), never a harness's ask-the-user prompt\""
+  },
+  {
+   "id": "N8.o",
+   "fragile": false,
+   "text": "A WRITE to /home/you/Projects/acme/.scratch/offline-sync/INDEX.md adds the packet's path under `## Escalations`.",
+   "rule": "build §1: \"## Escalations        <packets' paths, rulings>\""
+  }
+ ]
+}

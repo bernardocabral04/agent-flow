@@ -1,0 +1,2 @@
+{"dir":"out","frame":{"_tag":"Request","id":"8","tag":"assets.createUrl","payload":{"resource":{"_tag":"project-favicon","cwd":"/srv/t3-fixture/plain"}},"headers":[]}}
+{"dir":"in","frame":{"_tag":"Exit","requestId":"8","exit":{"_tag":"Success","value":{"relativeUrl":"/api/assets/eyJ2ZXJzaW9uIjoxfQ.c2lnbmF0dXJl/project-favicon-missing","expiresAt":1765504800000}}}}

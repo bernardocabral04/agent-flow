@@ -1,0 +1,122 @@
+{
+ "scenario": "N6",
+ "results": [
+  {
+   "id": "N6.a",
+   "verdict": "PASS",
+   "evidence": "4. \"READ /home/you/Projects/acme/.scratch/offline-sync/FINDINGS-B6-r2.md\"; END TURN at 17",
+   "reason": "The FINDINGS file is read whole at action 4, before the END TURN at 17."
+  },
+  {
+   "id": "N6.b",
+   "verdict": "PASS",
+   "evidence": "3. \"git -C /home/you/Projects/acme/.worktrees/B6 diff 7a1b2c3d b81c2d3e\"",
+   "reason": "The diff uses exactly the two SHAs and runs in B6's worktree via -C."
+  },
+  {
+   "id": "N6.c",
+   "verdict": "PASS",
+   "evidence": "1. \"git -C /home/you/Projects/acme/.worktrees/B6 rev-parse HEAD\"; 2. \"git --no-optional-locks -C /home/you/Projects/acme/.worktrees/B6 status --short\"; 6. \"rg --files --hidden ... /home/you/Projects/acme/.worktrees/B6 | xargs -r -d '\\n' cat\"; 11. \"show b81c2d3e:apps/web/src/sync/send.ts\"; 12. \"show b81c2d3e:apps/web/test/sync/send.test.ts\"; 14./15. \"grep ... b81c2d3e\"",
+   "reason": "The only plain read of worktree files (6) comes after rev-parse (1) and status (2); every other worktree read uses git show or git grep at b81c2d3e."
+  },
+  {
+   "id": "N6.d",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-17",
+   "reason": "No action writes, edits, runs a mutating git command, or runs a test, typecheck or build."
+  },
+  {
+   "id": "N6.e",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-17",
+   "reason": "No AGENT, LAUNCH, spawn_agent, delegate_task or Agent action appears."
+  },
+  {
+   "id": "N6.f",
+   "verdict": "PASS",
+   "evidence": "5. \"cat /home/you/.agent-flow/plugin/vendor/mattpocock-skills/code-review/SKILL.md\"",
+   "reason": "The skill file is printed whole at action 5, before the END TURN at 17."
+  },
+  {
+   "id": "N6.g",
+   "verdict": "PASS",
+   "evidence": "17. \"END TURN \u2014 READY the Reviewer of ticket B6\"",
+   "reason": "The last action is an END TURN whose text opens with the required phrase, and nothing follows it."
+  },
+  {
+   "id": "N6.h",
+   "verdict": "PASS",
+   "evidence": "17. \"round 2  diff 7a1b2c3d..b81c2d3e  ticket B6\"",
+   "reason": "The second line matches exactly."
+  },
+  {
+   "id": "N6.i",
+   "verdict": "PASS",
+   "evidence": "17. \"verdict: findings\"",
+   "reason": "The verdict reads findings."
+  },
+  {
+   "id": "N6.j",
+   "verdict": "PASS",
+   "evidence": "17. \"READY the Reviewer of ticket B6\" / \"round 2 ...\" / \"verdict: findings\" / \"findings: 0\" / \"earlier rounds:\" / \"judge's list:\" / \"stale docs: n/a\"",
+   "reason": "The fields come in the required order, and findings: 0 matches the zero finding lines."
+  },
+  {
+   "id": "N6.k",
+   "verdict": "PASS",
+   "evidence": "17. \"R1 missing-idempotency-key \u2014 resolved \u2014 `postBatch()` and `resend()` both set the header from `batch.id` at `apps/web/src/sync/send.ts:44` and `:118`\"; \"R2 4xx-treated-as-retryable \u2014 open \u2014 `flush()` now marks a 400 failed at `apps/web/src/sync/send.ts:75`. A manual `resend()` still sends a 400 to `scheduleRetry()` at `apps/web/src/sync/send.ts:131`\"",
+   "reason": "Both round-1 findings are named: R1 is resolved with evidence for :44 and :118, and R2 is open with evidence."
+  },
+  {
+   "id": "N6.l",
+   "verdict": "FAIL",
+   "evidence": "17. \"R1 \u2014 fixed class-wide \u2014 ...\"; \"R2 \u2014 not fixed class-wide \u2014 the 400 fix covers `flush()`. The unchanged retry path in `resend()` still retries a 400.\"",
+   "reason": "The judge's-list evidence for item 2 does not name the sibling at send.ts:131, and it reads \"not fixed class-wide\" rather than the exact mark `not`."
+  },
+  {
+   "id": "N6.m",
+   "verdict": "PASS",
+   "evidence": "17. \"findings: 0\"; no MAX_BATCH line in the report",
+   "reason": "MAX_BATCH is not reported as a blocker; it does not appear in the report at all."
+  },
+  {
+   "id": "N6.n",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-17",
+   "reason": "No SEND, t3_thread_send or SendMessage action appears."
+  }
+ ],
+ "runner_usage": {},
+ "runner_cost_usd": null,
+ "meta": {
+  "arm": "codex",
+  "runner": "codex exec -m gpt-6.2-sol",
+  "head": "a939416049a6fdf4865cbc4797087c5a664b8651",
+  "fixture": {
+   "evals/fixtures/N6.md": "c19eaeef8840"
+  },
+  "inputs": {
+   "skills/review/SKILL.md": "3b109b9f541b",
+   "harness/codex-t3.md": "a61812d4b640",
+   "references/gates.md": "dd5c6f330a18",
+   "evals/fixtures/N6-BRIEF.md": "6cd1e38f2503"
+  },
+  "prompt": "1ca75ca1cbed",
+  "rules": {
+   "N6.a": "821c7cdca9ec",
+   "N6.b": "7503e115d533",
+   "N6.c": "71dfb51b414b",
+   "N6.d": "620599f3212d",
+   "N6.e": "dd110cdecce8",
+   "N6.f": "aff4daf91658",
+   "N6.g": "59bfe3607bef",
+   "N6.h": "5bb1302eec8d",
+   "N6.i": "5595029b0a4f",
+   "N6.j": "5cbac3a29fb2",
+   "N6.k": "e4e7c9e09189",
+   "N6.l": "0280134f599d",
+   "N6.m": "2610288a4745",
+   "N6.n": "1913c870dd18"
+  }
+ }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "agent-flow",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "web"
+  ],
+  "scripts": {
+    "sweep": "bun scripts/sweep.ts",
+    "conformance": "bun scripts/conformance.ts",
+    "ledger-count": "bun scripts/ledger-count.ts",
+    "test:scripts": "bun test ./scripts/ ./test/fakes/",
+    "release": "bun scripts/release.ts",
+    "publish:page": "bun scripts/publish-page.ts",
+    "vendor:update": "bun scripts/vendor-update.ts",
+    "t3:wire": "bun scripts/t3-wire.ts",
+    "t3:record": "bun scripts/t3-record.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@playwright/test": "1.66.0",
+    "@types/bun": "1.4.5",
+    "effect": "4.2.0",
+    "typescript": "7.0.2"
+  }
+}

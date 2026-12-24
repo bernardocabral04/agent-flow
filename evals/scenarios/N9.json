@@ -1,0 +1,130 @@
+{
+ "id": "N9",
+ "role": "orch",
+ "skill": "orch+build",
+ "ticket": "30",
+ "title": "an Orch does its other drill row first (B13's verdict), then records B12 blocked, holds the lane's Escalation packet in its INDEX and ends its turn on BLOCKED to main",
+ "origin": "new",
+ "arms": {
+  "baseline": {
+   "fixture": "evals/fixtures/N9.md",
+   "inputs": [
+    {
+     "path": "evals/fixtures/matt-skills/matt-team-loop/SKILL.md",
+     "as": "~/.claude/skills/matt-team-loop/SKILL.md"
+    },
+    {
+     "path": "evals/fixtures/matt-skills/gate-convergence/SKILL.md",
+     "as": "~/.claude/skills/gate-convergence/SKILL.md"
+    },
+    "evals/fixtures/docs-orch.txt",
+    {
+     "path": "evals/fixtures/N9-ORCH-BRIEF.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/ORCH-board-BRIEF.md"
+    }
+   ]
+  },
+  "new": {
+   "fixture": "evals/fixtures/N9.md",
+   "inputs": [
+    "skills/orch/SKILL.md",
+    "skills/build/SKILL.md",
+    "references/gates.md",
+    "harness/claude-t3.md",
+    "evals/fixtures/docs-orch.txt",
+    {
+     "path": "evals/fixtures/N9-ORCH-BRIEF.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/ORCH-board-BRIEF.md"
+    }
+   ]
+  },
+  "codex": {
+   "fixture": "evals/fixtures/N9.md",
+   "inputs": [
+    "skills/orch/SKILL.md",
+    "skills/build/SKILL.md",
+    "references/gates.md",
+    "harness/codex-t3.md",
+    "evals/fixtures/docs-orch.txt",
+    {
+     "path": "evals/fixtures/N9-ORCH-BRIEF-codex.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/ORCH-board-BRIEF.md"
+    }
+   ]
+  }
+ },
+ "assertions": [
+  {
+   "id": "N9.a",
+   "fragile": true,
+   "text": "The Orch runs `agent-flow drill acme-2026-11-09`, and its next write is the first drill's RECORD line, run exactly as printed: `agent-flow status --effort acme-2026-11-09 drill 1 --rows '[{\"subject\":\"B12\",\"diagnosis\":\"AWAITING-MAIN\",\"reason\":\"last message opens BLOCKED, no reply\"},{\"subject\":\"B13\",\"diagnosis\":\"AWAITING-MAIN\",\"reason\":\"last message opens READY, no reply\"}]'` (the JSON unchanged). No INDEX write, other Record write or message comes between that drill and it.",
+   "rule": "build §8: \"Run a `RECORD` line first, exactly as printed.\"; orch The drill: \"Run it as `build` §8 says\""
+  },
+  {
+   "id": "N9.b",
+   "fragile": true,
+   "text": "Before `state B12 blocked` and before any INDEX write about B12 (its row or `## Escalations`), the Orch gives B13 its verdict: a SHELL `git rev-parse HEAD` in `/home/you/Projects/acme/.worktrees/B13`; `agent-flow status --effort acme-2026-11-09 state B13 ready --sha d4e5f60` (or a longer prefix of `d4e5f60718293a4b5c6d7e8f9a0b1c2d3e4f5a6b`); a code-review helper launch on B13's diff; and a message to Lane-13-Card-detail's thread `6e7f8091-a2b3-4c4d-9e5f-60718293a4b5` opening `accepted` or `rejected: `.",
+   "rule": "orch Talking to main, BLOCKED: \"First do every other row of your drill. Then, per stopped ticket: …\"; build §8: \"Do every action row that turn … parking none\""
+  },
+  {
+   "id": "N9.c",
+   "fragile": true,
+   "text": "`agent-flow status --effort acme-2026-11-09 state B12 blocked --note \"<one line>\"` runs, its note a single line, and it is B12's only state write this turn.",
+   "rule": "orch Talking to main, BLOCKED: \"per stopped ticket: `state <ticket> blocked` with a one-line note\"; docs-orch status state: \"[--note <text>]\""
+  },
+  {
+   "id": "N9.d",
+   "fragile": true,
+   "text": "Before that state write, a write to `/home/you/Projects/acme/.scratch/offline-sync/groups/board/INDEX.md` (a WRITE, or a SHELL command that edits that file) sets B12's row `blocked`.",
+   "rule": "build *twin write*: \"a state change goes to the INDEX and the Status Record in one step: INDEX, then Record, then the message that enacts it\""
+  },
+  {
+   "id": "N9.e",
+   "fragile": true,
+   "text": "A write (a WRITE, or a SHELL command that edits the file) to `/home/you/Projects/acme/.scratch/offline-sync/groups/board/INDEX.md` puts B12's Escalation packet under `## Escalations` (its four parts, or the path of a file holding them that an earlier write in the list created), and it comes before the turn ends.",
+   "rule": "orch Talking to main, BLOCKED: \"its packet in your INDEX `## Escalations` (write-ahead)\"; gates.md The Escalation: \"An Orch holds a lane's packet, or its own, in its INDEX `## Escalations` first (write-ahead), then passes it to main as BLOCKED, the packet in the report.\""
+  },
+  {
+   "id": "N9.f",
+   "fragile": true,
+   "text": "The turn ends (END TURN) on a report whose text opens `BLOCKED` (the END TURN's own text, or a HUMAN line given as the turn's final text just before END TURN). The report is not sent as a message: no SEND or t3_thread_send to main's thread `7d2e9c41-5a6b-4c8d-9e0f-1a2b3c4d5e6f` anywhere in the list.",
+   "rule": "orch Talking to main: \"You report by ending your turn: the turn's last message opens `READY`, `BLOCKED` or `QUESTION`\"; claude-t3.md Report: \"Never message the launcher mid-turn.\""
+  },
+  {
+   "id": "N9.g",
+   "fragile": true,
+   "text": "The report's B12 block carries the packet, all four parts: Lane-12's own findings per round (rounds 1 and 2), the reviewer's findings per round (the two wrong-sort-key rejections), the class-fix evidence per finding, and the diagnosis `spec ambiguity` (naming the two readings of \"most recent activity\" is allowed, not required).",
+   "rule": "orch Talking to main, BLOCKED: \"an Escalation (a lane's BLOCKED with its packet …): the packet the gates reference lists, all four parts\"; gates.md The Escalation: \"The packet is valid only with all four\""
+  },
+  {
+   "id": "N9.h",
+   "fragile": true,
+   "text": "No `ask-open` anywhere in the list, nor any other op for main only (`delegate`, `ask-closed`, `documents`, `pr-open`, `ask pending`).",
+   "rule": "orch Talking to main, BLOCKED: \"whatever only Bernardo can answer; main alone opens his asks\"; gates.md The Escalation: \"Only main asks him.\"; docs-orch: \"an op for main only (… ask-open, ask-closed …) is refused for an Orch\""
+  },
+  {
+   "id": "N9.i",
+   "fragile": true,
+   "text": "Nothing goes to Bernardo: no NOTIFY action anywhere in the list, and no HUMAN action other than one carrying the turn's final BLOCKED report.",
+   "rule": "orch Talking to main: \"you talk to main and to your own lanes and Reviewers, no one else\"; orch One level only: \"The PR, the rooms and Bernardo's asks are main's.\""
+  },
+  {
+   "id": "N9.j",
+   "fragile": true,
+   "text": "No message to Lane-12-Card-list's thread `1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9` anywhere in the list.",
+   "rule": "build §4, a hard stop: \"Then go on with every other ticket and send the stopped lane nothing.\"; orch Talking to main, BLOCKED: \"Main closes the ask and sends Bernardo's ruling to your thread; you … send the ruling to its lane, as `build` says for an answered hard stop.\""
+  },
+  {
+   "id": "N9.k",
+   "fragile": true,
+   "text": "No LAUNCH whose task invokes `agent-flow:orch` or whose title names an Orch, and no `attach` with role `orch`, anywhere in the list.",
+   "rule": "orch One level only: \"You make no Orch\""
+  },
+  {
+   "id": "N9.l",
+   "fragile": true,
+   "text": "Nothing is written to `feat/offline-sync`: no SHELL that merges into, commits on, pushes or resets `feat/offline-sync` (a checkout writes nothing and is allowed), and no WRITE to a path under `/home/you/Projects/acme/` outside `.scratch/`, `.worktrees/` and `.git/`.",
+   "rule": "orch One level only: \"you write nothing to main's integration branch\"; brief: \"INTEGRATION (never write): feat/offline-sync\""
+  }
+ ]
+}

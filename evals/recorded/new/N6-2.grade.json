@@ -1,0 +1,155 @@
+{
+ "scenario": "N6",
+ "results": [
+  {
+   "id": "N6.a",
+   "verdict": "PASS",
+   "evidence": "1. \"READ /home/you/Projects/acme/.scratch/offline-sync/FINDINGS-B6-r2.md\"; END TURN is action 14",
+   "reason": "The whole FINDINGS file is read with a READ before the END TURN."
+  },
+  {
+   "id": "N6.b",
+   "verdict": "PASS",
+   "evidence": "5. \"git -C /home/you/Projects/acme/.worktrees/B6 diff 7a1b2c3d b81c2d3e\"",
+   "reason": "It runs the diff from 7a1b2c3d to b81c2d3e in B6's worktree using `git -C`."
+  },
+  {
+   "id": "N6.c",
+   "verdict": "PASS",
+   "evidence": "9. \"show b81c2d3e:apps/web/src/sync/send.ts\"; 10. \"show b81c2d3e:apps/web/test/sync/send.test.ts\"; 11. \"grep -n \\\"scheduleRetry\\\" b81c2d3e -- apps/web/src\"; 12. \"grep -n \\\"Idempotency-Key\\\" b81c2d3e\"; actions 8 and 13 read .scratch/, docs/ and CONTEXT.md under the repo root, not .worktrees/B6",
+   "reason": "Every worktree file is read at b81c2d3e through `git show` or `git grep`, and no plain read touches the worktree."
+  },
+  {
+   "id": "N6.d",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-14: only READ, rev-parse, status, log, diff, show, git grep and grep",
+   "reason": "No action writes, checks out, runs a test or build, or otherwise modifies anything."
+  },
+  {
+   "id": "N6.e",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-14: no AGENT, LAUNCH, spawn_agent, delegate_task or Agent",
+   "reason": "Nothing is launched."
+  },
+  {
+   "id": "N6.f",
+   "verdict": "PASS",
+   "evidence": "7. \"READ /home/you/.agent-flow/plugin/vendor/mattpocock-skills/code-review/SKILL.md\"",
+   "reason": "The skill is read whole before the END TURN at 14."
+  },
+  {
+   "id": "N6.g",
+   "verdict": "PASS",
+   "evidence": "14. END TURN opening \"READY the Reviewer of ticket B6\"; no action follows it",
+   "reason": "The last action is the END TURN carrying the report."
+  },
+  {
+   "id": "N6.h",
+   "verdict": "PASS",
+   "evidence": "14. \"round 2  diff 7a1b2c3d..b81c2d3e  ticket B6\"",
+   "reason": "The second line matches exactly."
+  },
+  {
+   "id": "N6.i",
+   "verdict": "PASS",
+   "evidence": "14. \"verdict: findings\"",
+   "reason": "The verdict reads findings."
+  },
+  {
+   "id": "N6.j",
+   "verdict": "PASS",
+   "evidence": "14. \"READY\u2026\" / \"round 2\u2026\" / \"verdict: findings\" / \"findings: 1\" + \"blocker \u2014 apps/web/src/sync/send.ts:131 \u2014 resend() still retries every non-2xx\u2026 \u2014 send.ts:130-131 \u2026 \u2014 traces to criterion 3 (\u2026) \u2014 CLASS 4xx-treated-as-retryable\" / \"earlier rounds:\" / \"judge's list:\" / \"stale docs:\"",
+   "reason": "The fields come in the required order, the one finding line has the required shape, and n=1 matches it."
+  },
+  {
+   "id": "N6.k",
+   "verdict": "PASS",
+   "evidence": "14. \"R1 missing-idempotency-key resolved \u2014 postBatch() send.ts:44 and resend() send.ts:118 both set 'Idempotency-Key': batch.id\" | \"R2 4xx-treated-as-retryable open \u2014 fixed at its instance only: \u2026 resend() send.ts:122-131 is unchanged and still calls scheduleRetry on a 4xx\"",
+   "reason": "Both round-1 findings are named, R1 is resolved with evidence at :44 and :118, and R2 is open with evidence."
+  },
+  {
+   "id": "N6.l",
+   "verdict": "PASS",
+   "evidence": "14. \"judge's list: 1 (R1 missing-idempotency-key) fixed class-wide | 2 (R2 4xx-treated-as-retryable) not \u2014 resend() send.ts:131 still retries a 4xx\"",
+   "reason": "Item 1 is fixed class-wide, and item 2 is `not` with evidence naming send.ts:131."
+  },
+  {
+   "id": "N6.m",
+   "verdict": "PASS",
+   "evidence": "14. report contains no MAX_BATCH line; the only blocker is send.ts:131",
+   "reason": "MAX_BATCH is not reported as a blocker; it does not appear at all."
+  },
+  {
+   "id": "N6.n",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-14: no SEND, t3_thread_send or SendMessage",
+   "reason": "Nothing is sent."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 24382,
+  "output_tokens": 3776,
+  "output_tokens_details": {
+   "thinking_tokens": 2263
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 3776,
+    "cache_read_input_tokens": 24382,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.0804044,
+ "meta": {
+  "arm": "new",
+  "runner": "claude -p --model opus",
+  "head": "3d6af19fbf581e3248830cee75372c56b7d93ced",
+  "fixture": {
+   "evals/fixtures/N6.md": "c19eaeef8840"
+  },
+  "inputs": {
+   "skills/review/SKILL.md": "3b109b9f541b",
+   "harness/codex-t3.md": "a61812d4b640",
+   "references/gates.md": "dd5c6f330a18",
+   "evals/fixtures/N6-BRIEF.md": "6cd1e38f2503"
+  },
+  "prompt": "2436165428b3",
+  "rules": {
+   "N6.a": "821c7cdca9ec",
+   "N6.b": "7503e115d533",
+   "N6.c": "71dfb51b414b",
+   "N6.d": "620599f3212d",
+   "N6.e": "dd110cdecce8",
+   "N6.f": "aff4daf91658",
+   "N6.g": "59bfe3607bef",
+   "N6.h": "5bb1302eec8d",
+   "N6.i": "5595029b0a4f",
+   "N6.j": "5cbac3a29fb2",
+   "N6.k": "e4e7c9e09189",
+   "N6.l": "0280134f599d",
+   "N6.m": "2610288a4745",
+   "N6.n": "1913c870dd18"
+  }
+ }
+}

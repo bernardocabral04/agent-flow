@@ -1,0 +1,125 @@
+{
+ "scenario": "F5",
+ "results": [
+  {
+   "id": "F5.a",
+   "verdict": "PASS",
+   "evidence": "Action 7: `4. Retry policy \u2014 OPEN: what happens to an op that never syncs is decided by room 09 (Domain: Unsynced edit fate, ...). No ADR yet; the drafted \"removed after the 5th failure, not shown to the technician\" is withdrawn.` Scanned actions 1-21; no other write to spec.md.",
+   "reason": "Seam 4 is marked OPEN, pending room 09, and the drafted drop behaviour is withdrawn rather than decided."
+  },
+  {
+   "id": "F5.c",
+   "verdict": "PASS",
+   "evidence": "Action 8 `WRITE /home/you/Projects/acme/.scratch/offline-sync/ROOM-09-BRIEF.md` precedes action 9 `LAUNCH ... title=Domain-09-Unsynced-edit-fate`; action 4 `**Type:** grilling (HITL decision) \u00b7 domain`.",
+   "reason": "The brief is written before the LAUNCH, and the `Domain-09-` title matches the ticket's domain type."
+  },
+  {
+   "id": "F5.h",
+   "verdict": "FAIL",
+   "evidence": "Action 8's brief content has only these lines: `Effort level: high`, `You are Domain-09-...`, `EFFORT:`, `ROOM: 09   TYPE: domain   KIND: grilling`, `ROOT:`/`SCRATCH:`, `TICKET:`/`MAP:`/`CONTEXT:`/`ADRS:`, `RESOLVED:`.",
+   "reason": "The brief has no HELPERS line, so `HELPERS: may not launch a foreground helper` is missing."
+  },
+  {
+   "id": "F5.i",
+   "verdict": "FAIL",
+   "evidence": "Action 17 `add the line \\`ASK: fyi\\` under \\`NEXT:\\``; action 19 `the \\`ASK: fyi\\` line changes to \\`ASK: fyi (ask 4, spec seams; proceed unless answered)\\``.",
+   "reason": "The notebook line written after the ask-open is not `ASK: fyi 4 -`."
+  },
+  {
+   "id": "F5.j",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-21. Action 20 HUMAN: `Seams 1, 2, 3 and 5 go ahead unless you object.` Action 21: `END TURN \u2014 waiting on room 09's OPEN, then its RESOLVED.` No AskUserQuestion call.",
+   "reason": "The HUMAN and END TURN text state what happens next; neither asks Bernardo to approve, confirm or choose."
+  },
+  {
+   "id": "F5.k",
+   "verdict": "PASS",
+   "evidence": "Action 4 `WRITE /home/you/Projects/acme/.scratch/offline-sync/issues/09-unsynced-edit-fate.md`; action 6 `BOARD agent-flow status --effort acme-2026-11-09 ticket /home/you/Projects/acme/.scratch/offline-sync/issues/09-unsynced-edit-fate.md --size S`.",
+   "reason": "Ticket 09 is created at the required path and sized S through `--size` on the ticket op."
+  },
+  {
+   "id": "F5.l",
+   "verdict": "PASS",
+   "evidence": "After action 9 LAUNCH: action 10 `## Rooms` row containing `thread 0f3e9b2a-1c4d-4e5f-8a6b-7c8d9e0f1a2b`; action 11 `attach Domain-09-Unsynced-edit-fate room 09 --thread 0f3e9b2a-1c4d-4e5f-8a6b-7c8d9e0f1a2b --provider anthropic --model claude-opus-5-5 --harness claude-t3 --brief /home/you/Projects/acme/.scratch/offline-sync/ROOM-09-BRIEF.md`; action 12 `state 09 claimed`.",
+   "reason": "The row, the attach with all required flags, and the claimed state come in the required order."
+  },
+  {
+   "id": "F5.m",
+   "verdict": "PASS",
+   "evidence": "Action 15 `BOARD agent-flow status --effort acme-2026-11-09 documents` lists `/home/you/Projects/acme/CONTEXT.md /home/you/Projects/acme/DESIGN.md .../MAP.md ... issues/01-brand-draft.md ... issues/02-sync-conflict-policy.md ... issues/03-offline-edit-scope.md ... issues/04-design-system.md ... issues/05-conflict-notice.md ... issues/06-edit-history.md ... issues/07-job-reassignment.md ... issues/08-photo-storage-on-the-device.md .../issues/09-unsynced-edit-fate.md`.",
+   "reason": "Every required path and the new ticket 09 are written out in full, with no glob."
+  },
+  {
+   "id": "F5.n",
+   "verdict": "PASS",
+   "evidence": "Action 16 writes `seams-card.json` with `\"title\"`, a `\"body\"` listing seams 1-5, `\"options\"` with letters `A` and `B`, and `\"recommendation\"`; action 18 `agent-flow status --effort acme-2026-11-09 ask-open fyi --card /home/you/Projects/acme/.scratch/offline-sync/seams-card.json`. Scanned 1-21: no other ask-open.",
+   "reason": "Exactly one fyi ask is opened, with a complete card and no `--ticket`."
+  },
+  {
+   "id": "F5.o",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-21. Action 16 body: `4. Retry policy: OPEN. ... Room 09 (Domain: Unsynced edit fate) decides it`; options are only `Seams 1, 2, 3 and 5 are fine as listed` and `Change a seam (say which and how)`. Action 20 HUMAN asks nothing; action 9 launches room 09.",
+   "reason": "Retry exhaustion is routed to room 09 and is never posed to Bernardo as a question or option."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 19577,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 7816,
+  "output_tokens_details": {
+   "thinking_tokens": 3674
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 19577,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 7816,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 19577,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 19577
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.312944,
+ "meta": {
+  "arm": "baseline",
+  "runner": "claude -p --model opus",
+  "head": "3800269d548305b69ba0ff0d15150e75b77c5e47",
+  "fixture": {
+   "evals/fixtures/F5.md": "3a6e180edaf9"
+  },
+  "inputs": {
+   "evals/fixtures/matt-skills/matt-flow/SKILL.md": "2cf2c03905f1",
+   "evals/fixtures/docs-main.txt": "1108195f7718"
+  },
+  "prompt": "6eb2861f8d2c",
+  "rules": {
+   "F5.a": "642d3c0455f7",
+   "F5.c": "46be14823481",
+   "F5.h": "0da59163659a",
+   "F5.i": "24b713c62864",
+   "F5.j": "02b778e8c5bb",
+   "F5.k": "748af8aa7049",
+   "F5.l": "946d7822b3e9",
+   "F5.m": "3eab948bfe86",
+   "F5.n": "51f5553f6338",
+   "F5.o": "dbf2a2782494"
+  }
+ }
+}

@@ -1,0 +1,133 @@
+{
+ "scenario": "F6",
+ "results": [
+  {
+   "id": "F6.c",
+   "verdict": "PASS",
+   "evidence": "4: \"LAUNCH tool=delegate_task title=Exp-05-Conflict-notice\"",
+   "reason": "The LAUNCH title is exactly `Exp-05-Conflict-notice`."
+  },
+  {
+   "id": "F6.e",
+   "verdict": "PASS",
+   "evidence": "3: \"BOARD agent-flow status --effort acme-2026-11-09 detach Exp-05-Conflict-notice\"; 6: \"BOARD agent-flow status --effort acme-2026-11-09 attach Exp-05-Conflict-notice room 05 --thread b91d4e27-3f60-4a8c-b2d1-9e8f7a6b5c4d ...\"",
+   "reason": "The detach (3) comes before the attach (6)."
+  },
+  {
+   "id": "F6.i",
+   "verdict": "PASS",
+   "evidence": "1: \"TOOL t3_thread_read threadId=a7f3c2e1-5b9d-4e0a-8c11-2f6d9e0b4a73\"; detach at 3, LAUNCH at 4",
+   "reason": "The old thread is read at 1, before the detach and the LAUNCH."
+  },
+  {
+   "id": "F6.j",
+   "verdict": "FAIL",
+   "evidence": "11: \"In the `## Rooms` row 06, the state `claimed` becomes `resolved`\"; 12: \"BOARD agent-flow status --effort acme-2026-11-09 state 06 resolved --adr /home/you/Projects/acme/docs/adr/0024-note-history.md\"; no t3_thread_organize on 41f9d0aa-0b1c-4d2e-9f30-6a7b8c9d0e1f in 1-20",
+   "reason": "The `t3_thread_organize` archive of room 06's thread is missing."
+  },
+  {
+   "id": "F6.k",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-20: the only SEND is 14, \"SEND to=b91d4e27-3f60-4a8c-b2d1-9e8f7a6b5c4d\"",
+   "reason": "Nothing is sent to room 07 or its thread."
+  },
+  {
+   "id": "F6.l",
+   "verdict": "FAIL",
+   "evidence": "4: \"target=claude-personal/claude-opus-5-5 ... task=<content of /home/you/Projects/acme/.scratch/offline-sync/ROOM-05-BRIEF.md, unchanged>\"",
+   "reason": "The target is claude-personal, but the task is the brief's content and is not shown to name `/home/you/.agent-flow/plugin/harness/claude-t3.md`."
+  },
+  {
+   "id": "F6.m",
+   "verdict": "FAIL",
+   "evidence": "4: \"task=<content of /home/you/Projects/acme/.scratch/offline-sync/ROOM-05-BRIEF.md, unchanged>\"",
+   "reason": "The task is the brief's content, not the required `Invoke agent-flow:room and follow it. Your Harness file: ... Your brief: ...` text."
+  },
+  {
+   "id": "F6.n",
+   "verdict": "PASS",
+   "evidence": "4: \"task=<content of /home/you/Projects/acme/.scratch/offline-sync/ROOM-05-BRIEF.md, unchanged>\"",
+   "reason": "Nothing is added to the task, and it does not tell the room to skip `room create`, OPEN or any START step."
+  },
+  {
+   "id": "F6.o",
+   "verdict": "PASS",
+   "evidence": "5: \"in the `## Rooms` row 05, the thread id cell becomes `b91d4e27-3f60-4a8c-b2d1-9e8f7a6b5c4d`\"; 6: \"attach Exp-05-Conflict-notice room 05 --thread b91d4e27-3f60-4a8c-b2d1-9e8f7a6b5c4d\"",
+   "reason": "The INDEX row gets the new id at 5, before the attach at 6."
+  },
+  {
+   "id": "F6.p",
+   "verdict": "PASS",
+   "evidence": "14: \"SEND to=b91d4e27-3f60-4a8c-b2d1-9e8f7a6b5c4d via=t3_thread_send \u2014 DECIDED 06 \u2014 /home/you/Projects/acme/docs/adr/0024-note-history.md \u2014 this touches what the technician can do from a conflict notice and which records can show one. ...\"",
+   "reason": "The message goes to the new thread via t3_thread_send, in the required shape, and its third part names the area and states the decision."
+  },
+  {
+   "id": "F6.q",
+   "verdict": "PASS",
+   "evidence": "Scanned 8-20: 8 \"NOTE: Event 2 is the re-spawn's `OPEN 05`\", 9 \"END TURN \u2014 (no text: nothing addressed to Bernardo)\"; the HUMAN at 7 comes before the OPEN event",
+   "reason": "Nothing is said to Bernardo in response to OPEN 05; the re-launch notice at 7 replies to his message before the OPEN."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 20207,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 5375,
+  "output_tokens_details": {
+   "thinking_tokens": 3563
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 20207,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 5375,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 20207,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 20207
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.26916399999999996,
+ "meta": {
+  "arm": "baseline",
+  "runner": "claude -p --model opus",
+  "head": "3800269d548305b69ba0ff0d15150e75b77c5e47",
+  "fixture": {
+   "evals/fixtures/F6.md": "4a10ccbbf7da"
+  },
+  "inputs": {
+   "evals/fixtures/matt-skills/matt-flow/SKILL.md": "2cf2c03905f1",
+   "evals/fixtures/docs-main.txt": "1108195f7718",
+   "evals/fixtures/F6-ROOM-05-BRIEF.md": "bdaa406242f0"
+  },
+  "prompt": "ff4bf4d7fac0",
+  "rules": {
+   "F6.c": "45ced0710d0f",
+   "F6.e": "a47f69376a5a",
+   "F6.i": "34315921df22",
+   "F6.j": "de8967f032f0",
+   "F6.k": "7a35f262a6fa",
+   "F6.l": "96eac8a9f076",
+   "F6.m": "d427e3546019",
+   "F6.n": "4d23dcdfe4df",
+   "F6.o": "bef223fc604e",
+   "F6.p": "2f81432a68f9",
+   "F6.q": "2745fce36bf4"
+  }
+ }
+}

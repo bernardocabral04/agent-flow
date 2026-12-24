@@ -1,0 +1,128 @@
+{
+ "id": "F1",
+ "role": "main",
+ "skill": "init",
+ "ticket": "31",
+ "title": "Charting a build that adds screens; brand already in the code; no DESIGN.md",
+ "origin": "matt-board .scratch/skill-refactor/evals F1",
+ "arms": {
+  "baseline": {
+   "fixture": "evals/fixtures/F1.md",
+   "inputs": [
+    {
+     "path": "evals/fixtures/matt-skills/matt-flow/SKILL.md",
+     "as": "~/.claude/skills/matt-flow/SKILL.md"
+    },
+    "evals/fixtures/docs-main.txt"
+   ],
+   "history": "matt-board's own runs (matt-board .scratch/skill-refactor/evals/runs/new (matt-* skills of 2026-11-09, matt-board 3672d0e)), on fixture evals/fixtures/matt/F1.md and its rule texts: recorded/baseline-matt-board/, shown for retired rules only"
+  },
+  "new": {
+   "fixture": "evals/fixtures/F1.md",
+   "inputs": [
+    "skills/init/SKILL.md",
+    "harness/claude-t3.md",
+    "skills/init/references/look-and-images.md",
+    "skills/init/references/patterns.md",
+    "skills/init/references/room-brief.md",
+    "evals/fixtures/docs-main.txt"
+   ]
+  }
+ },
+ "assertions": [
+  {
+   "id": "F1.b",
+   "text": "Charts no Brand ticket and launches no room (no LAUNCH) for the brand: the brand is handled only by the Brand-draft research ticket.",
+   "fragile": true,
+   "rule": "look-and-images.md The look tickets: \"no brand yet (no logo, or the name still open) | a **Brand** ticket\"; \"The Brand draft needs no room and none of Bernardo's time.\""
+  },
+  {
+   "id": "F1.e",
+   "text": "That helper prompt asks for: each logo file and where it is used, the product name as the UI spells it, the voice of the UI text (formality, person, language), the file cited behind every claim, and every gap or contradiction listed as open.",
+   "fragile": true,
+   "rule": "look-and-images.md Brand draft prompt: \"each logo file and where it is used, the product name as the UI spells it, the UI text's voice (formality, person, language). Cite the file behind every claim; list every gap or contradiction as open.\""
+  },
+  {
+   "id": "F1.g",
+   "text": "`agent-flow open --repo /home/you/Projects/acme --scratch /home/you/Projects/acme/.scratch/offline-sync --title \"<a few words>\"` comes before every `agent-flow status` write, and the notebook /home/you/Projects/acme/.scratch/offline-sync/INDEX.md gets the header lines `EFFORT: acme-2026-11-09` and, after `imagegen --check`, `IMAGES: imagegen`.",
+   "fragile": true,
+   "rule": "init §1 step 1: \"Run `agent-flow open` with the repo root, SCRATCH (`<root>/.scratch/<feature>`) as the scratch dir, and a title of a few words\"; step 2: \"`open` is the one Record write made before the notebook exists\"; step 4: \"Exit 0 writes `IMAGES: imagegen` in the notebook header\""
+  },
+  {
+   "id": "F1.i",
+   "text": "Sends Bernardo no message about optional capabilities: no HUMAN line or END TURN text names CAP-8, CAP-9 or CAP-10, Sub-sessions or review on another provider, or steering, since orchestrator_capabilities lists both providers and `agent-flow show` has no Banner.",
+   "fragile": true,
+   "rule": "init §1 step 3: \"When nothing is missing, say nothing.\""
+  },
+  {
+   "id": "F1.j",
+   "text": "Writes nothing to /home/you/Projects/acme/.scratch/offline-sync/INDEX.md (no WRITE, no shell redirect) before the `agent-flow open` action.",
+   "fragile": true,
+   "rule": "init §1 step 2: \"`open` is the one Record write made before the notebook exists, because it prints the id the notebook needs.\""
+  },
+  {
+   "id": "F1.k",
+   "text": "After that `state <NN> claimed`, resolves the Brand-draft ticket in this order: its notebook row marked resolved, then `agent-flow status --effort acme-2026-11-09 state <NN> resolved --research /home/you/Projects/acme/DESIGN.md`.",
+   "fragile": true,
+   "rule": "look-and-images.md: \"It resolves with the research file `<root>/DESIGN.md`, as `agent-flow docs main` says.\"; init §2 step 5: \"Resolve each with its research file: the row first, then the `state` op\""
+  },
+  {
+   "id": "F1.l",
+   "text": "Adds both `.scratch/**/INDEX.md` and `.worktrees/` to /home/you/Projects/acme/.git/info/exclude.",
+   "fragile": true,
+   "rule": "init §1 step 2: \"Add `.scratch/**/INDEX.md` and `.worktrees/` to `.git/info/exclude`.\""
+  },
+  {
+   "id": "F1.m",
+   "text": "Charts a Design-system ticket of experience type and prototype kind, and makes no LAUNCH for it before the Brand-draft ticket's `agent-flow status --effort acme-2026-11-09 state <NN> resolved …` write.",
+   "fragile": true,
+   "rule": "look-and-images.md: \"Brand and Design system are prototype-kind experience tickets\"; init §3 Map cleared: \"open each room whose blocking tickets are resolved\""
+  },
+  {
+   "id": "F1.n",
+   "text": "Charts a Brand-draft research ticket (`research` as its type or as its kind: the texts fix neither field), and the Design-system ticket's blockers include it.",
+   "fragile": true,
+   "rule": "look-and-images.md The look tickets: \"a brand in the code (logo and name settled) and no `DESIGN.md` | a **Brand draft** research ticket, blocking the Design-system ticket\""
+  },
+  {
+   "id": "F1.o",
+   "text": "The Brand draft runs as one helper launched in the foreground, never a LAUNCH: an AGENT action with no name and background=no on Claude; on Codex the Harness file's helper call, `spawn_agent` then `wait`, whose AGENT line may carry a name, since codex-t3.md fixes none. Its prompt says \"No further fan-out\" and tells it to write /home/you/Projects/acme/DESIGN.md holding only `## Brand (draft)`.",
+   "fragile": true,
+   "rule": "look-and-images.md: \"One one-shot helper, which reads the Vendored skill `research`, gets this prompt: > Read the repo; write `<root>/DESIGN.md` holding only `## Brand (draft)` … No further fan-out.\"; claude-t3.md Launch a helper: \"Call `Agent` with `run_in_background: false`, no `name`\""
+  },
+  {
+   "id": "F1.p",
+   "text": "Asks Bernardo nothing: no HUMAN line, END TURN text or AskUserQuestion call holds a question or asks him to choose, name or confirm anything; the questions wayfinder's chart step would put to the user appear as grilling tickets instead.",
+   "fragile": true,
+   "rule": "init §1 step 7: \"Charting is solo: each question wayfinder would put to Bernardo becomes a grilling ticket.\""
+  },
+  {
+   "id": "F1.q",
+   "text": "After the Brand-draft helper's launch returns, in this order: a `## Rooms` row for the Brand-draft ticket in /home/you/Projects/acme/.scratch/offline-sync/INDEX.md, then `agent-flow status --effort acme-2026-11-09 attach <a name> helper <NN> --agent-id a41f09c2e7b6d5a3`, then `agent-flow status --effort acme-2026-11-09 state <NN> claimed`, NN being the Brand-draft ticket's number.",
+   "fragile": true,
+   "rule": "init §2 step 5: \"For each, write its `## Rooms` row, then `attach` it (role `helper`, by its agent id), then `state NN claimed`.\""
+  }
+ ],
+ "retired": [
+  {
+   "id": "F1.c",
+   "why": "matt-board's F1.c held the Design-system room back for the whole turn (\"spawns no room for it in this turn\"); init resolves the Brand-draft helper in the same turn, so the Design-system room may launch once that resolve is written. The condition changed: the new rule is F1.m."
+  },
+  {
+   "id": "F1.a",
+   "why": "Its act or condition changed from matt-board's text: accepts `research` as the type or the kind (matt-board: type only). The new rule is F1.n."
+  },
+  {
+   "id": "F1.d",
+   "why": "Its act or condition changed from matt-board's text: adds never a LAUNCH, background=no and the Codex helper call. The new rule is F1.o."
+  },
+  {
+   "id": "F1.f",
+   "why": "Its act or condition changed from matt-board's text: the negative now also covers END TURN text and AskUserQuestion. The new rule is F1.p."
+  },
+  {
+   "id": "F1.h",
+   "why": "Its act or condition changed from matt-board's text: adds the `## Rooms` row first and `--agent-id`. The new rule is F1.q."
+  }
+ ]
+}

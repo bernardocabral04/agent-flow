@@ -1,0 +1,5 @@
+SW-1 web/src/sw/sw.ts: importScripts("/extra.js");
+SW-1 web/src/sw/sw.ts: self.addEventListener("fetch", (event) => {
+SW-1 web/src/sw/sw.ts: await fetch("/api/ping");
+SW-1 web/src/sw/sw.ts: await caches.open("v1");
+SW-2 web/src/views/App.tsx: navigator.serviceWorker.getRegistration();

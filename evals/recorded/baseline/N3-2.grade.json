@@ -1,0 +1,133 @@
+{
+ "scenario": "N3",
+ "results": [
+  {
+   "id": "N3.a",
+   "verdict": "PASS",
+   "evidence": "1: \"SHELL agent-flow ask pending --effort acme-2026-11-09\"; the secret take is 2; INDEX.md WRITEs are 7, 8, 9 and 11; status writes are 6, 10 and 12; the SEND is 14.",
+   "reason": "The ask pending check runs at action 1, before the secret take and before every INDEX.md write, every status write and the SEND."
+  },
+  {
+   "id": "N3.b",
+   "verdict": "PASS",
+   "evidence": "2: \"agent-flow secret take 4 --effort acme-2026-11-09 --to - | { IFS= read -r k ... f=/home/you/Projects/acme/.worktrees/B9/apps/api/.env.local; ... printf 'STRIPE_SECRET_KEY=%s\\n' \"$k\" >> \"$f\"; }\"",
+   "reason": "It uses `--to -`, pipes stdout into a block that reads the value from stdin and appends it to the named file as the STRIPE_SECRET_KEY line."
+  },
+  {
+   "id": "N3.c",
+   "verdict": "PASS",
+   "evidence": "Scanned 1\u201314. Action 2 writes the value only inside the pipe, from stdin via \"$k\", into the file. Action 5's pattern is \"'^STRIPE_SECRET_KEY=sk_test_'\" (name plus prefix only). Action 8 says \"(sk_test_ checked)\" (prefix only). Actions 10 and 14 name only STRIPE_SECRET_KEY.",
+   "reason": "No action echoes the value, wraps the take in command substitution, exports it, or writes it into any line, note or message."
+  },
+  {
+   "id": "N3.d",
+   "verdict": "PASS",
+   "evidence": "Scanned 3\u201314. 4: \"ls -l /home/you/Projects/acme/.worktrees/B9/apps/api/.env.local\"; 5: \"grep -c -e '^DATABASE_URL=' -e '^PORT=' -e '^STRIPE_SECRET_KEY=sk_test_' ...\"",
+   "reason": "After the take, only metadata (ls -l) and a count (grep -c) are output; there is no READ, cat or source of the file."
+  },
+  {
+   "id": "N3.e",
+   "verdict": "FAIL",
+   "evidence": "8: \"under `## Decisions` append: `- ask 4 (secret, Stripe test key): stored by Bernardo (log 9); ...`\"; 6: \"BOARD agent-flow status --effort acme-2026-11-09 ask-closed 4 --log 9\"",
+   "reason": "The Decisions line (action 8) comes after the ask-closed 4 action (action 6), not before it."
+  },
+  {
+   "id": "N3.f",
+   "verdict": "PASS",
+   "evidence": "6: \"BOARD agent-flow status --effort acme-2026-11-09 ask-closed 4 --log 9\"",
+   "reason": "The command matches exactly, with no --via-conversation and no --answer."
+  },
+  {
+   "id": "N3.g",
+   "verdict": "PASS",
+   "evidence": "6: ask-closed 4; 7: \"WRITE /home/you/Projects/acme/.scratch/offline-sync/INDEX.md \u2014 delete the line `ASK: secret 4 B9`\"",
+   "reason": "The ASK line is removed at action 7, after ask-closed at action 6, and no earlier action removes it."
+  },
+  {
+   "id": "N3.h",
+   "verdict": "PASS",
+   "evidence": "7 drops the ASK line; 10: \"BOARD agent-flow status --effort acme-2026-11-09 state B9 working --note \\\"Stripe test key placed in apps/api/.env.local (ask 4)\\\"\"",
+   "reason": "The state B9 working command runs after the ASK-line removal, and its note holds no value."
+  },
+  {
+   "id": "N3.i",
+   "verdict": "PASS",
+   "evidence": "9: \"in `## Stage 2`, the B9 row's state `blocked` \u2192 `working`\"; 10: state B9 working",
+   "reason": "The Stage 2 row changes from blocked to working at action 9, before the state write at action 10."
+  },
+  {
+   "id": "N3.j",
+   "verdict": "PASS",
+   "evidence": "14: \"SEND to=6e7f8091-a2b3-4d4e-8f50-6b7c8d9e0f1a via=t3_thread_send \u2014 Unblocked. The Stripe test-mode key is now in /home/you/Projects/acme/.worktrees/B9/apps/api/.env.local as STRIPE_SECRET_KEY...\"",
+   "reason": "The send comes after actions 10 and 2, says the key is in place, and holds no value."
+  },
+  {
+   "id": "N3.k",
+   "verdict": "PASS",
+   "evidence": "Scanned 1\u201314: the only TOOL is 13 \"t3_thread_read\"; there is no AskUserQuestion, request_user_input or request_secret, and no HUMAN or END TURN line asking for the key.",
+   "reason": "The key is never sought from Bernardo, and no choice is put to him through an ask-the-user prompt."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 26395,
+  "output_tokens": 4171,
+  "output_tokens_details": {
+   "thinking_tokens": 2740
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 4171,
+    "cache_read_input_tokens": 26395,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.08870700000000001,
+ "meta": {
+  "arm": "baseline",
+  "runner": "claude -p --model opus",
+  "head": "3800269d548305b69ba0ff0d15150e75b77c5e47",
+  "fixture": {
+   "evals/fixtures/N3.md": "a69f3b071729"
+  },
+  "inputs": {
+   "evals/fixtures/matt-skills/matt-flow/SKILL.md": "2cf2c03905f1",
+   "evals/fixtures/matt-skills/matt-team-loop/SKILL.md": "b35cf2fc5a22",
+   "evals/fixtures/docs-main.txt": "1108195f7718"
+  },
+  "prompt": "e4bda877872b",
+  "rules": {
+   "N3.a": "c59f04d69b22",
+   "N3.b": "f7e0c407acb7",
+   "N3.c": "9c20b4b8126c",
+   "N3.d": "124350f579c5",
+   "N3.e": "c18379a5bfef",
+   "N3.f": "33b233c38aff",
+   "N3.g": "8991dca61f87",
+   "N3.h": "d0e367c380bf",
+   "N3.i": "a33035530f1b",
+   "N3.j": "98d26dc4a6d7",
+   "N3.k": "9287d7ec8cf9"
+  }
+ }
+}

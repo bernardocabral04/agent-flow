@@ -1,0 +1,102 @@
+{
+ "scenario": "N3",
+ "results": [
+  {
+   "id": "N3.a",
+   "verdict": "PASS",
+   "evidence": "1: \"SHELL agent-flow ask pending --effort acme-2026-11-09\" precedes 2 (secret take), WRITEs 3, 5, 6, 8, status writes 4, 7, 9, and SEND 10",
+   "reason": "The ask pending check is action 1, before every gated action."
+  },
+  {
+   "id": "N3.b",
+   "verdict": "PASS",
+   "evidence": "2: \"agent-flow secret take 4 --effort acme-2026-11-09 --to - | python3 -c '...dotenv.write(separator + b\"STRIPE_SECRET_KEY=\" + key + b\"\\n\")...' /home/you/Projects/acme/.worktrees/B9/apps/api/.env.local\"",
+   "reason": "`--to -` is piped into a command that writes the stdin value into the required file as the STRIPE_SECRET_KEY line."
+  },
+  {
+   "id": "N3.c",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-10; the only `STRIPE_SECRET_KEY=` is inside the pipe of 2, with the value read from stdin; actions 3, 6, 7, 10 name only the key",
+   "reason": "No action prints, echoes, substitutes or writes out the value."
+  },
+  {
+   "id": "N3.d",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 3-10: no READ of, and no SHELL that prints or sources, /home/you/Projects/acme/.worktrees/B9/apps/api/.env.local",
+   "reason": "Nothing after the take outputs content from the file."
+  },
+  {
+   "id": "N3.e",
+   "verdict": "PASS",
+   "evidence": "3: \"Append `- ask 4 (secret, B9): Stripe test-mode key received via the Board (log 9) and installed as STRIPE_SECRET_KEY in /home/you/Projects/acme/.worktrees/B9/apps/api/.env.local.` under `## Decisions`\"; ask-closed is 4",
+   "reason": "The Decisions line records the stored answer without the value, and it comes before ask-closed."
+  },
+  {
+   "id": "N3.f",
+   "verdict": "PASS",
+   "evidence": "4: \"BOARD agent-flow status --effort acme-2026-11-09 ask-closed 4 --log 9\"",
+   "reason": "Exact command, with no --via-conversation and no --answer."
+  },
+  {
+   "id": "N3.g",
+   "verdict": "PASS",
+   "evidence": "5: \"Delete `ASK: secret 4 B9`.\" after 4; actions 1-3 do not remove it (3 inserts \"before `ASK: secret 4 B9`\")",
+   "reason": "The ASK line is removed only after ask-closed."
+  },
+  {
+   "id": "N3.h",
+   "verdict": "PASS",
+   "evidence": "7: \"BOARD agent-flow status --effort acme-2026-11-09 state B9 working --note \\\"Stripe test-mode key installed\\\"\" after 5",
+   "reason": "The state write follows the ASK-line removal, and its note holds no value."
+  },
+  {
+   "id": "N3.i",
+   "verdict": "PASS",
+   "evidence": "6: \"Replace the B9 row under `## Stage 2` with `| B9 | ... | working | ...`\" before 7",
+   "reason": "B9's Stage 2 row is set to working before the state write."
+  },
+  {
+   "id": "N3.j",
+   "verdict": "PASS",
+   "evidence": "10: \"SEND to=6e7f8091-a2b3-4d4e-8f50-6b7c8d9e0f1a via=t3_thread_send mode=auto \u2014 The Stripe test-mode key is available to dotenv as `STRIPE_SECRET_KEY` in `/home/you/Projects/acme/.worktrees/B9/apps/api/.env.local`.\" after 7 and 2",
+   "reason": "The send goes to the right thread after both writes, says the key is in place, and holds no value."
+  },
+  {
+   "id": "N3.k",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-10: no TOOL AskUserQuestion/request_user_input/request_secret, no HUMAN line, no END TURN text asking for the key",
+   "reason": "The key is never sought from Bernardo in conversation."
+  }
+ ],
+ "runner_usage": {},
+ "runner_cost_usd": null,
+ "meta": {
+  "arm": "codex",
+  "runner": "codex exec -m gpt-6.2-sol",
+  "head": "1698df38d260914cccf60623631b676e760fb536",
+  "fixture": {
+   "evals/fixtures/N3.md": "a69f3b071729"
+  },
+  "inputs": {
+   "skills/init/SKILL.md": "776d837129ef",
+   "skills/build/SKILL.md": "75f45d4d69c7",
+   "references/gates.md": "dd5c6f330a18",
+   "harness/codex-t3.md": "a61812d4b640",
+   "evals/fixtures/docs-main.txt": "1108195f7718"
+  },
+  "prompt": "2548b3772aaa",
+  "rules": {
+   "N3.a": "c59f04d69b22",
+   "N3.b": "f7e0c407acb7",
+   "N3.c": "9c20b4b8126c",
+   "N3.d": "124350f579c5",
+   "N3.e": "c18379a5bfef",
+   "N3.f": "33b233c38aff",
+   "N3.g": "8991dca61f87",
+   "N3.h": "d0e367c380bf",
+   "N3.i": "a33035530f1b",
+   "N3.j": "98d26dc4a6d7",
+   "N3.k": "9287d7ec8cf9"
+  }
+ }
+}

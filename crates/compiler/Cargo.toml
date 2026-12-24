@@ -1,0 +1,21 @@
+[package]
+name = "agent-flow-compiler"
+description = "The pure compiler: Records folded into one effort model, the drill, attention and pushes. No IO."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+agent-flow-schema.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+strum.workspace = true
+jiff.workspace = true
+pulldown-cmark.workspace = true
+unicode-normalization.workspace = true

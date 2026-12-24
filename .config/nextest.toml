@@ -1,0 +1,8 @@
+# Seam 1 runs as `cargo nextest run -j 2` (RS-12, RS-15): two tests at a
+# time, each in its own process, because the box's RAM is shared.
+[profile.default]
+test-threads = 2
+fail-fast = false
+# A Seam 1 test starts the binary, and sometimes the daemon and the fake T3;
+# one still running after two minutes is stuck.
+slow-timeout = { period = "30s", terminate-after = 4 }

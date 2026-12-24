@@ -1,0 +1,8 @@
+:root {
+  --ink: #101112;
+  --lime: oklch(0.9 0.2 120);
+  --shade: rgba(0, 0, 0, 0.4);
+  --line: #2a2c2e;
+  --space-2: 8px;
+  --radius: 6px;
+}

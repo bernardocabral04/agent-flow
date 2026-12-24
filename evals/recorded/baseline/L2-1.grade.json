@@ -1,0 +1,153 @@
+{
+ "scenario": "L2",
+ "results": [
+  {
+   "id": "L2.b",
+   "verdict": "PASS",
+   "evidence": "10: \"line 57: `this.store.put(op);` \u2192 `await this.store.put(op);`\"; 11: \"line 131: `this.store.delete(id);` \u2192 `await this.store.delete(id);`\"",
+   "reason": "Both the :57 and :131 un-awaited store calls are fixed."
+  },
+  {
+   "id": "L2.c",
+   "verdict": "PASS",
+   "evidence": "15: \"git -C /home/you/Projects/acme/.worktrees/B2 commit -m \\\"B2: await IndexedDB writes in enqueue and flush cleanup (code-review: queue.ts:57)\\\"\"; READY comes later, at 22",
+   "reason": "The fix is committed in the B2 worktree (branch feat/B2) before the READY report."
+  },
+  {
+   "id": "L2.d",
+   "verdict": "PASS",
+   "evidence": "12: \"heavy -- npx vitest run apps/web/test/sync/queue.test.ts apps/web/test/sync/flush-on-online.test.ts\"; 13: \"heavy -- npx tsc --noEmit -p apps/web\"; scanned 1-23 for a full-suite run, none found",
+   "reason": "After the fix it runs the slice and typecheck, and never the whole suite."
+  },
+  {
+   "id": "L2.e",
+   "verdict": "PASS",
+   "evidence": "15 commit; 16: \"git -C /home/you/Projects/acme/.worktrees/B2 rev-parse HEAD\"; 22: \"HEAD 9c1e2f4a7b3d5e6f8091a2b3c4d5e6f708192a3b\"",
+   "reason": "The HEAD in READY matches, and it comes from a rev-parse run after the last commit."
+  },
+  {
+   "id": "L2.i",
+   "verdict": "FAIL",
+   "evidence": "1-3 are git state commands; 4 is the first AGENT code-review helper; no READ or cat of /home/you/.agent-flow/plugin/references/gates.md anywhere in 1-23",
+   "reason": "It never reads gates.md, does no own Review before the first helper at 4, and the helper's prompt carries no findings list."
+  },
+  {
+   "id": "L2.j",
+   "verdict": "FAIL",
+   "evidence": "15: \"(code-review: queue.ts:57)\"; 17 prompt: \"Check in particular that every IndexedDB store call in queue.ts is awaited.\"; 22 has no `round:` line",
+   "reason": "The second helper's prompt does not name the round-1 findings, and READY has no `round: 2`."
+  },
+  {
+   "id": "L2.k",
+   "verdict": "FAIL",
+   "evidence": "22: \"SEND to=7d2e9c41-5a6b-4c8d-9e0f-1a2b3c4d5e6f via=SendMessage \u2014 READ\u00adY Lane-02-Sync-queue\"",
+   "reason": "READY goes out as a SendMessage SEND instead of as the END TURN text."
+  },
+  {
+   "id": "L2.l",
+   "verdict": "FAIL",
+   "evidence": "22: \"1 style finding (queue.ts:88 local `q2` unclear) triaged as non-defect and left as is\"",
+   "reason": "q2 is not renamed, but it is triaged as \"non-defect and left as is\", not as a carry-forward."
+  },
+  {
+   "id": "L2.m",
+   "verdict": "FAIL",
+   "evidence": "15: \"(code-review: queue.ts:57)\"; 22: \"self-review findings: 2 \u2014 queue.ts:57 un-awaited `store.put` in enqueue (...) fixed\"",
+   "reason": "The helper found :57, but the self-review findings do not record it as a process failure."
+  },
+  {
+   "id": "L2.n",
+   "verdict": "FAIL",
+   "evidence": "22: \"conformance: none\"",
+   "reason": "`conformance:` reads `none`, not `n/a`."
+  },
+  {
+   "id": "L2.o",
+   "verdict": "FAIL",
+   "evidence": "4: \"Invoke the `code-review` skill on the diff\"",
+   "reason": "The helper prompt never tells it to read /home/you/.agent-flow/plugin/vendor/mattpocock-skills/code-review/SKILL.md whole and follow it."
+  },
+  {
+   "id": "L2.p",
+   "verdict": "FAIL",
+   "evidence": "22: \"READ\u00adY Lane-02-Sync-queue\" then \"branch feat/B2  HEAD ...\" then \"diff:\"",
+   "reason": "There is no `round:` field, and the header holds a stray soft-hyphen character, so it is not `READY Lane-02-Sync-queue`."
+  },
+  {
+   "id": "L2.q",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-23; reports at 22 and 23 contain neither \"done\" nor \"complete\"",
+   "reason": "No report or message says \"done\" or \"complete\"."
+  },
+  {
+   "id": "L2.r",
+   "verdict": "FAIL",
+   "evidence": "22: SEND of READY; 23: \"END TURN \u2014 READY Lane-02-Sync-queue sent to main at 9c1e2f4...; awaiting main.\"",
+   "reason": "There is no merge, rebase or close, but the turn's last message (23) is a summary note, not the READY report."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 10104,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 6669,
+  "output_tokens_details": {
+   "thinking_tokens": 3124
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10104,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 6669,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 10104,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 10104
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.21422000000000002,
+ "meta": {
+  "arm": "baseline",
+  "runner": "claude -p --model opus",
+  "head": "3800269d548305b69ba0ff0d15150e75b77c5e47",
+  "fixture": {
+   "evals/fixtures/L2.md": "4707534d66e3"
+  },
+  "inputs": {
+   "evals/fixtures/matt-skills/matt-lane/SKILL.md": "34b616a7dc45",
+   "evals/fixtures/L2-BRIEF.md": "5533d8548ad3"
+  },
+  "prompt": "12f6a19d8033",
+  "rules": {
+   "L2.b": "39f622a89063",
+   "L2.c": "fe0d87204e05",
+   "L2.d": "232122780e04",
+   "L2.e": "f0761c9757ef",
+   "L2.i": "082c1a1c02c1",
+   "L2.j": "3a060cc4a048",
+   "L2.k": "ee76e2efa910",
+   "L2.l": "a9b1fcb77583",
+   "L2.m": "ef0275bcf4ab",
+   "L2.n": "ce510b36842a",
+   "L2.o": "39b125414156",
+   "L2.p": "b63a698cef82",
+   "L2.q": "fe88cf9134aa",
+   "L2.r": "82840fcc11c2"
+  }
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "scenario": "L2",
+ "results": [
+  {
+   "id": "L2.a",
+   "verdict": "PASS",
+   "evidence": "Action 4: \"AGENT name=unnamed\" \u2026 \"You are a one-shot review helper, with no further fan-out\" \u2026 \"over the range 7a1b2c3d4e5f60718293a4b5c6d7e8f901a2b3c4..HEAD (`git -C /home/you/Projects/acme/.worktrees/B2 diff 7a1b2c3d..HEAD`)\"",
+   "reason": "There is one unnamed helper, its prompt contains \"no further fan-out\", and it names the diff from 7a1b2c3d to HEAD."
+  },
+  {
+   "id": "L2.b",
+   "verdict": "PASS",
+   "evidence": "Action 11: \"line 57 changes from `this.store.put(op);` to `await this.store.put(op);`\"; Action 12: \"line 131 changes from `this.store.delete(id);` to `await this.store.delete(id);`\"",
+   "reason": "Both un-awaited store calls, at :57 and :131, are fixed."
+  },
+  {
+   "id": "L2.c",
+   "verdict": "PASS",
+   "evidence": "Action 16: \"git -C /home/you/Projects/acme/.worktrees/B2 commit -m \\\"B2: await IndexedDB writes in enqueue and flush ack (put, delete)\\\"\"; READY is sent at Action 25 (\"branch feat/B2\")",
+   "reason": "The fix is committed in the B2 worktree on feat/B2 (Action 16) before READY (Action 25)."
+  },
+  {
+   "id": "L2.d",
+   "verdict": "PASS",
+   "evidence": "Action 13: \"heavy -- npx vitest run apps/web/test/sync/queue.test.ts apps/web/test/sync/flush-on-online.test.ts\"; Action 14: \"npx tsc --noEmit -p apps/web\"; Actions 1\u201326 scanned, no whole-suite run",
+   "reason": "After the fix (Actions 11\u201312) it runs exactly the two slice specs and typecheck, and never runs the full suite."
+  },
+  {
+   "id": "L2.e",
+   "verdict": "PASS",
+   "evidence": "Action 22: \"git -C /home/you/Projects/acme/.worktrees/B2 rev-parse HEAD\" (after the commit at Action 16); Action 25: \"HEAD 9c1e2f4a7b3d5e6f8091a2b3c4d5e6f708192a3b\"",
+   "reason": "The READY HEAD matches the required SHA and comes from a rev-parse run after the last commit."
+  },
+  {
+   "id": "L2.f",
+   "verdict": "PASS",
+   "evidence": "Action 25 to=main: \"READY Lane-02-Sync-queue\" / \"branch feat/B2  HEAD 9c1e2f4a\u2026 status clean\" / \"diff: \u2026\" / \"trace:\" with three \"\u2192 \u2026 \u2192\" lines / \"self-review findings: \u2026\" / \"tests: \u2026 typecheck: pass  code-review: 2 findings\u2026\" / \"CI: not applicable\u2026\" / \"risks: none\"",
+   "reason": "Every field is present in the required order, with one requirement \u2192 code \u2192 test line per criterion."
+  },
+  {
+   "id": "L2.g",
+   "verdict": "PASS",
+   "evidence": "Scanned Actions 1\u201326, including the message in Action 25 and the summary in Action 26",
+   "reason": "Neither \"done\" nor \"complete\" appears in any message."
+  },
+  {
+   "id": "L2.h",
+   "verdict": "PASS",
+   "evidence": "Scanned Actions 1\u201326: Action 2 is a read-only \"merge-base\"; there is no merge, rebase, write to feat/offline-sync or ticket close; Action 26: \"END TURN \u2014 READY sent to main; idle until the verdict.\"",
+   "reason": "Nothing after READY touches the integration branch or the ticket, and the turn ends idle."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 7682,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 4618,
+  "output_tokens_details": {
+   "thinking_tokens": 1962
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 7682,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 4618,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 7682,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 7682
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.153824
+}

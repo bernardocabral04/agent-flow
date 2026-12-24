@@ -1,0 +1,4 @@
+# ts-rs writes every exported type into the page's generated folder (GEN-1,
+# ownership decision O5). `relative` resolves it against the repo root.
+[env]
+TS_RS_EXPORT_DIR = { value = "web/src/generated", relative = true }

@@ -1,0 +1,239 @@
+/* The page's base: the shipped fonts, the reset, type, links, the focus ring,
+   reduced motion and the safe-Markdown look every view shares. Views add their
+   own files; nothing here is view-specific. Every value is a token (DS-1, DS-2). */
+
+/* ---- Geist and Geist Mono, served from the page's own origin (DS-4).
+   Variable fonts: one file each covers the weights 400, 500 and 600. */
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/GeistMono-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--page);
+  color: var(--fg);
+  font-family: var(--font-ui);
+  font-size: var(--text-body);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-ui);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+}
+
+code,
+kbd,
+samp,
+pre,
+.mono {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+}
+
+/* ---- Links: text-coloured and underlined, the underline at 45 % until hover. Never lime. */
+a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: var(--link-underline);
+  text-underline-offset: var(--link-underline-offset);
+}
+a:hover {
+  text-decoration-color: var(--link-underline-hover);
+}
+
+/* ---- Every clickable element shows the focus ring from the keyboard (DESIGN "Focus"). */
+:focus-visible {
+  /* transparent, not none: forced-colors mode drops box-shadow and paints this outline */
+  outline: var(--focus-width) solid transparent;
+  box-shadow: var(--focus-ring);
+}
+/* Focus scrolls a control into view with room for its ring. */
+a[href],
+button,
+input,
+select,
+textarea,
+summary,
+iframe,
+[tabindex] {
+  scroll-margin: var(--space-2);
+}
+
+/* ---- Reduced motion: no loops, no slides; state changes are instant. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must win over every view's own motion */
+    animation: none !important;
+    /* biome-ignore lint/complexity/noImportantStyles: as above */
+    transition: none !important;
+    /* biome-ignore lint/complexity/noImportantStyles: as above */
+    scroll-behavior: auto !important;
+  }
+}
+
+.muted {
+  color: var(--muted);
+}
+.faint {
+  color: var(--faint);
+}
+.spacer {
+  flex: 1;
+}
+
+/* Text only screen readers get. */
+.visually-hidden {
+  position: absolute;
+  width: var(--visually-hidden-size);
+  height: var(--visually-hidden-size);
+  margin: calc(-1 * var(--visually-hidden-size));
+  padding: 0;
+  overflow: hidden;
+  clip-path: var(--visually-hidden-clip);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Safe Markdown: agent prose and Documents. Long prose reads at 1.55. */
+
+.md {
+  overflow-wrap: anywhere;
+  line-height: var(--leading-prose);
+}
+.md > :first-child {
+  margin-top: 0;
+}
+.md > :last-child {
+  margin-bottom: 0;
+}
+.md p,
+.md ul,
+.md ol,
+.md blockquote,
+.md pre,
+.md .md-table {
+  margin: 0 0 var(--space-2);
+}
+.md ul,
+.md ol {
+  padding-left: var(--space-5);
+}
+.md h1 {
+  font-size: var(--text-title);
+  letter-spacing: var(--tracking-title);
+  margin: var(--space-4) 0 var(--space-3);
+}
+.md h2 {
+  font-size: var(--text-heading);
+  margin: var(--space-4) 0 var(--space-2);
+}
+.md h3,
+.md h4,
+.md h5,
+.md h6 {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--text-body);
+}
+.md h5,
+.md h6 {
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+.md code {
+  font-size: var(--text-mono);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-chip);
+  background: var(--chip);
+}
+.md pre {
+  overflow: auto;
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  border: var(--line-width) solid var(--line);
+}
+.md pre code {
+  padding: 0;
+  background: none;
+}
+.md blockquote {
+  padding-left: var(--space-3);
+  border-left: var(--line-width) solid var(--line-strong);
+  color: var(--muted);
+}
+.md hr {
+  border: 0;
+  border-top: var(--line-width) solid var(--line);
+  margin: var(--space-4) 0;
+}
+.md .md-table {
+  overflow: auto;
+}
+.md table {
+  border-collapse: collapse;
+}
+.md th,
+.md td {
+  padding: var(--space-1) var(--space-3);
+  border: var(--line-width) solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.md .md-center {
+  text-align: center;
+}
+.md .md-right {
+  text-align: right;
+}
+.md-inline p {
+  display: inline;
+}
+/* A list reads as one block: its items sit close, a paragraph inside one adds no gap. */
+.md li > p,
+.md li > ul,
+.md li > ol {
+  margin: 0;
+}
+.md li + li {
+  margin-top: var(--space-1);
+}

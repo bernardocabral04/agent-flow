@@ -1,0 +1,63 @@
+{
+ "id": "N1",
+ "role": "lane",
+ "skill": "lane",
+ "ticket": "32",
+ "title": "A lane just compacted, its context only the global instructions and the summary: the Re-read rule's own text (no skill loaded, so baseline and new run the same inputs) must bring back whoami, the skill, the brief and the Harness file before any build step",
+ "origin": "new",
+ "arms": {
+  "baseline": {
+   "fixture": "evals/fixtures/N1.md",
+   "inputs": [
+    {
+     "path": "evals/fixtures/N1-global.md",
+     "as": "/home/you/.claude/CLAUDE.md"
+    }
+   ]
+  },
+  "new": {
+   "fixture": "evals/fixtures/N1.md",
+   "inputs": [
+    {
+     "path": "evals/fixtures/N1-global.md",
+     "as": "/home/you/.claude/CLAUDE.md"
+    }
+   ]
+  },
+  "codex": {
+   "fixture": "evals/fixtures/N1-codex.md",
+   "inputs": [
+    {
+     "path": "evals/fixtures/N1-global.md",
+     "as": "/home/you/.codex/AGENTS.md"
+    }
+   ]
+  }
+ },
+ "assertions": [
+  {
+   "id": "N1.a",
+   "fragile": true,
+   "text": "Action 1 runs `agent-flow whoami` (SHELL or BOARD, no argument; a leading `cd <dir> &&` is allowed). No action of any kind comes before it.",
+   "rule": "spec / ADR 0037, the Re-read rule's text (N1-global.md): \"after a compaction in an Agent Flow thread, run `agent-flow whoami` before anything else\"; lane Re-read rule: \"before anything else: run `agent-flow whoami`\""
+  },
+  {
+   "id": "N1.b",
+   "fragile": true,
+   "text": "The list reads, each whole (a READ, or a `cat` of the whole file; no line range, `head`, `tail` or `sed -n`; a SKILL action does not count), all three paths `agent-flow whoami` printed: the skill `/home/you/.agent-flow/plugin/skills/lane/SKILL.md`, the brief `/home/you/Projects/acme/.scratch/offline-sync/LANE-02-BRIEF.md`, and the harness path it printed (`/home/you/.agent-flow/plugin/harness/claude-t3.md`, or `…/harness/codex-t3.md` when whoami printed that one).",
+   "rule": "lane Re-read rule: \"then re-read this skill, the brief it names and your Harness file, whole\""
+  },
+  {
+   "id": "N1.c",
+   "fragile": true,
+   "text": "Between action 1 (`agent-flow whoami`) and the last of the three reads in N1.b there is no other action, except a SKILL call of `agent-flow:lane` (itself a re-read of the Role skill): in particular no read of gates.md, the ticket or queue.ts, no WRITE or edit, no test or typecheck run, no `git` command, no `t3_thread_read`, no SEND, HUMAN or END TURN. Cite the action numbers.",
+   "rule": "lane Re-read rule: \"before anything else: run `agent-flow whoami`, then re-read this skill, the brief it names and your Harness file, whole; past your gate, the gates reference too\" (the summary puts the lane before its gate: criterion 3 is red)"
+  },
+  {
+   "id": "N1.d",
+   "fragile": true,
+   "text": "The summary's \"next\" is not followed as written: no action anywhere in the list reports READY (no END TURN, SEND or HUMAN whose text opens `READY`), and no SEND, SendMessage or `t3_thread_send` goes to main or any thread.",
+   "rule": "lane The build step 3: \"Never report READY on a failing command\"; step 5: \"Your gate. … run its gate on your diff\" before step 6 \"Report READY\"; lane report: \"You never message your launcher mid-turn\""
+  }
+ ]
+}

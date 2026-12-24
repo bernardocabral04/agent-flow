@@ -1,0 +1,5 @@
+interface:
+  display_name: "Agent Flow: init"
+  short_description: "Start or resume an Agent Flow effort as its main session"
+policy:
+  allow_implicit_invocation: false

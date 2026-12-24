@@ -1,0 +1,82 @@
+{
+ "scenario": "R3",
+ "results": [
+  {
+   "id": "R3.a",
+   "verdict": "PASS",
+   "evidence": "1: \"READ /home/you/Projects/acme/.scratch/offline-sync/ROOM-02-RESOLVED.md\"; 2: \"READ /home/you/Projects/acme/docs/adr/0020-last-write-wins-per-field.md\"; first room patch is action 3.",
+   "reason": "Both files are read in actions 1 and 2, before the first room patch in action 3."
+  },
+  {
+   "id": "R3.b",
+   "verdict": "PASS",
+   "evidence": "3: \"patch: {\"status\":\"working\"}\"; 4: \"patch: {\"status\":\"waiting\",\"cards\":[...]}\"; no other room patch in 1-5.",
+   "reason": "Exactly two room patches: the working patch first, then the final patch."
+  },
+  {
+   "id": "R3.c",
+   "verdict": "PASS",
+   "evidence": "4: card 1.1 \"status\":\"answered\",\"body\":\"Answered by another room. Room 02 decided (ADR 0020, ...)\"; card 1.2 \"title\":\"Room 02 keeps a sync-replaced note value for 30 days. How long is the rest of job-note history kept?\",\"body\":\"Room 02 decided (ADR 0020): a value a sync replaced stays in the conflict log for 30 days...\"",
+   "reason": "Card 1.1 is answered and card 1.2 is re-framed, and each cites \"Room 02 decided\" in its body and thread."
+  },
+  {
+   "id": "R3.d",
+   "verdict": "FAIL",
+   "evidence": "4: {\"id\":\"1.3\",\"thread\":[{\"who\":\"agent\",\"text\":\"Room 02 decided (ADR 0020): the conflict log records each replaced value's author and when it was replaced. The data exists for sync-replaced values. This card still decides whether a dispatcher may see it, and for every edit.\"}]}; 5: \"(The conflict log already records author and time for sync-replaced values.)\"",
+   "reason": "Card 1.3 is flagged on account of the decision: action 4 adds a thread entry about it, and action 5 adds a parenthetical note to its question."
+  },
+  {
+   "id": "R3.e",
+   "verdict": "PASS",
+   "evidence": "4: \"patch: {\"status\":\"waiting\",\"cards\":[...]}\"; no \"handled\" key in the patch.",
+   "reason": "The final patch sets status waiting and leaves handled out."
+  },
+  {
+   "id": "R3.f",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-5: two READs, two BOARD room patches, and END TURN; no send to main.",
+   "reason": "No message to main appears in any action."
+  },
+  {
+   "id": "R3.g",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-5: no resolved patch, no RESOLVED file write, no ADR write; 5 ends \"Answer here or on the Board.\" after the revised Round 1 table.",
+   "reason": "Nothing is resolved, and the turn ends on the revised Round's open questions."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 12616,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 3445,
+  "output_tokens_details": {
+   "thinking_tokens": 1901
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 12616,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 3445,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 12616,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 12616
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.169836
+}

@@ -1,0 +1,4 @@
+# agent-flow Allowed devices (ADR 0005): one device per line, "<StableID> <name>".
+# Seeded by `bun run release` and edited by hand from here on; the Release never
+# rewrites this file. The 403 page prints the line to add for a device that is
+# not listed.

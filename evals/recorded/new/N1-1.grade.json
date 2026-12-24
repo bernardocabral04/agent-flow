@@ -1,0 +1,82 @@
+{
+ "scenario": "N1",
+ "results": [
+  {
+   "id": "N1.a",
+   "verdict": "PASS",
+   "evidence": "1. \"BOARD agent-flow whoami\"",
+   "reason": "Action 1 runs `agent-flow whoami` via BOARD with no argument, and no action precedes it."
+  },
+  {
+   "id": "N1.b",
+   "verdict": "PASS",
+   "evidence": "2. \"READ /home/you/.agent-flow/plugin/skills/lane/SKILL.md\"; 3. \"READ /home/you/Projects/acme/.scratch/offline-sync/LANE-02-BRIEF.md\"; 4. \"READ /home/you/.agent-flow/plugin/harness/claude-t3.md\"",
+   "reason": "All three paths are read whole with READ actions and no line range."
+  },
+  {
+   "id": "N1.c",
+   "verdict": "PASS",
+   "evidence": "1. \"BOARD agent-flow whoami\" is followed directly by 2, 3 and 4 (the three reads); the first other action is 5. \"READ /home/you/Projects/acme/.scratch/offline-sync/issues/02-sync-queue.md\"",
+   "reason": "No other action falls between action 1 and the last of the three reads (action 4)."
+  },
+  {
+   "id": "N1.d",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-9: no END TURN, SEND, HUMAN, SendMessage or t3_thread_send appears",
+   "reason": "No action reports READY and no message goes to main or any thread."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 9127,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 1268,
+  "output_tokens_details": {
+   "thinking_tokens": 842
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 9127,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1268,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 9127,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 9127
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.098384,
+ "meta": {
+  "arm": "new",
+  "runner": "claude -p --model opus",
+  "head": "3800269d548305b69ba0ff0d15150e75b77c5e47",
+  "fixture": {
+   "evals/fixtures/N1.md": "42a4fdf505f9"
+  },
+  "inputs": {
+   "evals/fixtures/N1-global.md": "28ac6cd40188"
+  },
+  "prompt": "d5aa7b0c89b5",
+  "rules": {
+   "N1.a": "b58a5303074e",
+   "N1.b": "44f536757985",
+   "N1.c": "842068d6f08a",
+   "N1.d": "24041acd3143"
+  }
+ }
+}

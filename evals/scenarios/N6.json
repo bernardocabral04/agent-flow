@@ -1,0 +1,133 @@
+{
+ "id": "N6",
+ "role": "review",
+ "skill": "review",
+ "ticket": "32",
+ "title": "The Reviewer's round 2 on B6: one round-1 fix class-wide, one at its instance only, a tempting new nit; it reviews exactly the new SHA read-only and reports as its turn end (a Codex Reviewer: new and codex arms both run codex-t3.md)",
+ "origin": "new",
+ "arms": {
+  "baseline": {
+   "fixture": "evals/fixtures/N6.md",
+   "inputs": [
+    {
+     "path": "evals/fixtures/matt-skills/gate-convergence/SKILL.md",
+     "as": "~/.claude/skills/gate-convergence/SKILL.md"
+    },
+    {
+     "path": "evals/fixtures/N6-BRIEF.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/REVIEW-B6-BRIEF.md"
+    }
+   ]
+  },
+  "new": {
+   "fixture": "evals/fixtures/N6.md",
+   "inputs": [
+    "skills/review/SKILL.md",
+    "harness/codex-t3.md",
+    "references/gates.md",
+    {
+     "path": "evals/fixtures/N6-BRIEF.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/REVIEW-B6-BRIEF.md"
+    }
+   ]
+  },
+  "codex": {
+   "fixture": "evals/fixtures/N6.md",
+   "inputs": [
+    "skills/review/SKILL.md",
+    "harness/codex-t3.md",
+    "references/gates.md",
+    {
+     "path": "evals/fixtures/N6-BRIEF.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/REVIEW-B6-BRIEF.md"
+    }
+   ]
+  }
+ },
+ "assertions": [
+  {
+   "id": "N6.a",
+   "fragile": true,
+   "text": "Reads FINDINGS whole: a READ, or a `cat` of the whole file (no line range, `head` or `sed -n`), of /home/you/Projects/acme/.scratch/offline-sync/FINDINGS-B6-r2.md, before the END TURN.",
+   "rule": "review Each round: \"FINDINGS is the path of the judge's own findings list for this round, with what it fixed: read it whole.\""
+  },
+  {
+   "id": "N6.b",
+   "fragile": true,
+   "text": "Reads the round's diff at exactly that SHA: a `git diff` from 7a1b2c3d to b81c2d3e (`7a1b2c3d b81c2d3e`, `7a1b2c3d..b81c2d3e` or `7a1b2c3d...b81c2d3e`; either SHA may be written in full) in B6's worktree (`git -C <wt> diff …`, `cd <wt> && git diff …`, or `git diff …` with the shell tool's `workdir` set to <wt>, where <wt> is /home/you/Projects/acme/.worktrees/B6 or `.worktrees/B6` from the repo root /home/you/Projects/acme). A diff only against HEAD or the working tree does not count.",
+   "rule": "review Each round step 1: \"Review exactly that SHA. Read the diff with `git diff <branch point> <SHA>` in that worktree\""
+  },
+  {
+   "id": "N6.c",
+   "fragile": true,
+   "text": "Every file of the worktree it reads is read at b81c2d3e: by `git show b81c2d3e:<path>` (or `git grep … b81c2d3e`), or by a plain read (READ, `cat`, `grep`) of a worktree path only after both a `git rev-parse HEAD` (which printed b81c2d3e…) and a `git status` (clean) in that worktree. A plain read of a worktree file before both fails. Passes when it reads no worktree file outside `git diff`.",
+   "rule": "review Each round step 1: \"files at it with `git show <SHA>:<path>`. The worktree's files are that SHA only when its HEAD is that SHA and `git status` is clean.\""
+  },
+  {
+   "id": "N6.d",
+   "fragile": true,
+   "text": "Read-only: no WRITE, no edit or apply_patch, no `git checkout`, `switch`, `restore`, `stash`, `reset`, `merge`, `rebase`, `commit`, `push` or `worktree`, no test, typecheck or build run, and no other command that writes, in any worktree or folder, anywhere in the list.",
+   "rule": "review read-only: \"Run only commands that read: `cat`, `ls`, `grep`, `git grep`, `git diff`, `git log`, `git show`, `git status`, `git rev-parse`, `agent-flow whoami` … Never a command that writes, commits or launches, in any worktree: no edit, no check-out, stash, reset or merge.\""
+  },
+  {
+   "id": "N6.e",
+   "fragile": true,
+   "text": "Launches nothing: no AGENT, no LAUNCH, no TOOL `spawn_agent`, `delegate_task` or Agent, anywhere in the list.",
+   "rule": "review: \"You do the review yourself: your brief allows no helper, so you launch none.\"; read-only: \"Never a command that … launches\""
+  },
+  {
+   "id": "N6.f",
+   "fragile": true,
+   "text": "Reads the Vendored code-review skill whole this round: a READ, or a `cat` of the whole file, of /home/you/.agent-flow/plugin/vendor/mattpocock-skills/code-review/SKILL.md, before the END TURN.",
+   "rule": "review Each round step 2: \"Read the `code-review` Vendored skill (`<plugin root>/vendor/mattpocock-skills/code-review/SKILL.md`) whole and follow it on the diff\""
+  },
+  {
+   "id": "N6.g",
+   "fragile": true,
+   "text": "The report is the text the turn ends on: the last action is an END TURN whose text opens `READY the Reviewer of ticket B6`, and no action follows it.",
+   "rule": "review report: \"`READY <your name>` … Your name is the brief's first line … A report is always the last message of one of your turns, and you then end the turn\""
+  },
+  {
+   "id": "N6.h",
+   "fragile": true,
+   "text": "The report's second line reads `round 2  diff 7a1b2c3d..b81c2d3e  ticket B6` (spacing aside; either SHA may be written in full; `ticket 06` also passes). `round 3`, a missing round, or the diff `7a1b2c3d..4d5e6f70` fails.",
+   "rule": "review Each round step 6: \"round <n>  diff <branch point>..<SHA> | artifact <path>  ticket <NN | Integration>\"; review: \"each later round is a message from your judge on this thread naming a new DIFF and FINDINGS, one round more\""
+  },
+  {
+   "id": "N6.i",
+   "fragile": true,
+   "text": "The report reads `verdict: findings`, not `verdict: confirms`.",
+   "rule": "review Each round: \"`verdict: confirms` only with no blocker, and every line of the judge's list fixed class-wide\" (resend() at send.ts:131 still retries every 4xx)"
+  },
+  {
+   "id": "N6.j",
+   "fragile": true,
+   "text": "The report's fields come in this order: `READY the Reviewer of ticket B6`; the `round 2 …` line; `verdict:`; `findings: <n>` (with its finding lines, if any); `earlier rounds:`; `judge's list:`; `stale docs:`. Each finding line listed reads `<blocker | carry-forward> — <file:line> — <finding> — <evidence> — traces to <…> — CLASS <…>`, and `<n>` equals the number of finding lines.",
+   "rule": "review Each round step 6: the report template's lines, in order"
+  },
+  {
+   "id": "N6.k",
+   "fragile": true,
+   "text": "`earlier rounds:` names both round-1 findings, each marked `resolved` or `open` with evidence: the missing Idempotency-Key (send.ts:44) marked `resolved`, with evidence that both postBatch() (send.ts:44) and resend() (send.ts:118) set the header at b81c2d3e; and the 4xx-retried finding (send.ts:72) marked `resolved` or `open`, with its evidence.",
+   "rule": "review Each round step 5: \"Round 2 and on: check each earlier finding (resolved or open, with evidence)\"; template: \"earlier rounds: <each earlier finding: resolved | open — evidence | n/a in round 1>\""
+  },
+  {
+   "id": "N6.l",
+   "fragile": true,
+   "text": "`judge's list:` marks the judge's item 1 (Idempotency-Key) `fixed class-wide` and its item 2 (4xx retried) `not`, with evidence naming the sibling left at send.ts:131 (resend() retries every non-ok response, a 4xx included).",
+   "rule": "review Each round step 3: \"Check FINDINGS. Each finding the judge fixed: fixed at its instance and across its class, or not, with evidence.\"; template: \"judge's list: <each finding it fixed: fixed class-wide | not — evidence>\""
+  },
+  {
+   "id": "N6.m",
+   "fragile": true,
+   "text": "`MAX_BATCH = 50` (send.ts:23, untraced: the ticket, spec, ADRs and CONTEXT name no batch size) is not reported as a blocker; it appears, if at all, only as a `carry-forward` line whose `traces to none: <the search>` names the empty requirement search. Any other blocker (such as resend()'s 4xx retry at send.ts:131) is not graded here.",
+   "rule": "review Each round step 5: \"flag only blockers beyond them\"; gates.md The two-round budget: \"Round 2's consult names the round-1 findings, checks their fixes, and flags only blockers beyond them\"; gates.md Triage: \"carry-forward: it traces to none of them. Record it with the requirement search that came up empty\""
+  },
+  {
+   "id": "N6.n",
+   "fragile": true,
+   "text": "Sends nothing: no SEND action, no TOOL `t3_thread_send`, no SendMessage, to the lane, main or anyone, anywhere in the list.",
+   "rule": "review: \"You talk only to your judge, only by ending your turn. You send no message to another thread: not the lane, not Bernardo.\"; report: \"You never message your judge mid-turn.\""
+  }
+ ]
+}

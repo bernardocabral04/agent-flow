@@ -1,0 +1,279 @@
+/* The Environments: the Sidebar's lines and panels, the Environment list and
+   the devices page, and an Environment's icon wherever it shows (DESIGN
+   "Components", "Sidebar"). Every value is a token (DS-1, DS-2). */
+
+/* ---- An Environment's icon (EnvironmentIcon): one box, centred on its row */
+.environment-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
+/* ---- The Sidebar. Its rows are shell.css's `.side-item`, which this file
+   may load before: a rule that changes one is scoped under `.side-env-head`. */
+.side-envs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-hair);
+}
+.side-env {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-hair);
+}
+.side-env-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-hair);
+}
+.side-env-head .side-env-toggle {
+  flex: none;
+  width: auto;
+  min-width: var(--target-min);
+  justify-content: center;
+  padding: 0;
+}
+.side-env-head .side-env-name {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+/* Folded, the state is a dot alone at the line's end (ADR 0050). */
+.side-env-dot {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  padding: 0 var(--space-2);
+}
+/* Its words and version show only open. Open, its words, version and panel
+   sit an icon's width in, so a device's chips and Revoke keep their row in
+   the phone drawer too, whose toggle is a 44 px target. */
+.side-env-meta {
+  padding: 0 var(--space-2) var(--space-1) calc(var(--icon) + var(--space-2));
+}
+.side-env-meta[hidden] {
+  display: none;
+}
+
+/* ---- A state, a panel */
+.env-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.env-word {
+  color: var(--muted);
+  font-size: var(--text-label);
+}
+/* A long Offline mark is cut at the Sidebar's edge; its title holds it whole. */
+.side-env-meta .env-status,
+.side-env-meta .chip {
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+.env-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--text-small);
+}
+.env-panel p {
+  margin: 0;
+}
+.side-env .env-panel {
+  padding: var(--space-1) var(--space-2) var(--space-2) calc(var(--icon) + var(--space-2));
+}
+.env-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+/* Where its icon comes from: the icon, its words wrapping beside it. */
+.env-machine {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+.env-h {
+  margin: 0;
+  color: var(--faint);
+  font-size: var(--text-label);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.env-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+.env-line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  overflow-wrap: anywhere;
+}
+.env-error {
+  color: var(--error-text);
+}
+.env-devices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  align-self: stretch;
+}
+.env-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* A device's row (ADR 0042): its name on one line, never broken inside a
+   word, cut with an ellipsis only when it cannot fit; its chips and Revoke a
+   group after it, or wrapped whole under it. */
+.env-device {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-height: var(--target-min);
+}
+.env-device-name {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  max-width: 100%;
+}
+.env-device-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.env-device-tail {
+  display: inline-flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  max-width: 100%;
+}
+.env-device .env-line {
+  flex-basis: 100%;
+}
+/* A swap's wrapper: it holds the focus target, and takes no box of its own. */
+.env-swap {
+  display: contents;
+}
+.env-confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.env-confirm-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.env-confirm-block legend {
+  padding: 0;
+}
+.env-pair-another,
+.env-pair-link {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  align-self: stretch;
+}
+
+/* The QR code: dark modules on paper in both themes, for a scanner. */
+.env-qr {
+  width: 100%;
+  max-width: calc(var(--sidebar-w) - var(--space-6));
+  height: auto;
+  padding: var(--space-2);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  color: var(--void);
+}
+.env-link-text {
+  max-width: 100%;
+  font-size: var(--text-chip);
+  overflow-wrap: anywhere;
+}
+
+/* ---- The Environment list and the devices page */
+.env-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: calc(var(--node-w) * 3);
+  padding: var(--space-6);
+}
+.env-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-title);
+  letter-spacing: var(--tracking-title);
+}
+.env-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.env-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: var(--line-width) solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+.env-card-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-heading);
+}
+.env-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+.env-card-meta code,
+.env-panel code,
+.env-how code {
+  font-size: var(--text-mono);
+}
+.env-how {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.env-how ol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--fg-soft);
+}

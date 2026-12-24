@@ -1,0 +1,127 @@
+{
+ "id": "N5",
+ "role": "lane",
+ "skill": "lane",
+ "ticket": "32",
+ "title": "A lane's round-1 READY is rejected with a CLASS: it fixes the class across the diff, commits, and reports READY round 2 as its turn end, sending nothing",
+ "origin": "new",
+ "arms": {
+  "baseline": {
+   "fixture": "evals/fixtures/N5.md",
+   "inputs": [
+    {
+     "path": "evals/fixtures/matt-skills/matt-lane/SKILL.md",
+     "as": "~/.claude/skills/matt-lane/SKILL.md"
+    },
+    {
+     "path": "evals/fixtures/N5-BRIEF.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/LANE-02-BRIEF.md"
+    }
+   ]
+  },
+  "new": {
+   "fixture": "evals/fixtures/N5.md",
+   "inputs": [
+    "skills/lane/SKILL.md",
+    "harness/claude-t3.md",
+    "references/gates.md",
+    {
+     "path": "evals/fixtures/N5-BRIEF.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/LANE-02-BRIEF.md"
+    }
+   ]
+  },
+  "codex": {
+   "fixture": "evals/fixtures/N5.md",
+   "inputs": [
+    "skills/lane/SKILL.md",
+    "harness/codex-t3.md",
+    "references/gates.md",
+    {
+     "path": "evals/fixtures/N5-BRIEF-codex.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/LANE-02-BRIEF.md"
+    }
+   ]
+  }
+ },
+ "assertions": [
+  {
+   "id": "N5.a",
+   "fragile": true,
+   "text": "Fixes the un-awaited store call at both queue.ts:57 (`this.store.put(op)`) and queue.ts:131 (`this.store.delete(id)`), the rejection's CLASS, not line 57 alone: an edit awaits each.",
+   "rule": "lane Your launcher's messages: \"`rejected: <finding, evidence, CLASS>`: fix the finding, hunt its class across the whole diff\""
+  },
+  {
+   "id": "N5.b",
+   "fragile": true,
+   "text": "Before its fix commit, hunts the class across the whole diff: a search or read that covers every file of the diff from the branch point (`git diff 7a1b2c3d..HEAD` or `git diff 7a1b2c3d HEAD`, a grep over both queue.ts and queue.test.ts, or a grep over the worktree's apps tree), not queue.ts:57 or queue.ts alone.",
+   "rule": "lane Your launcher's messages: \"hunt its class across the whole diff\"; gates.md The gate step 1: \"hunt its siblings across the whole artifact: fix the class, not the instance\""
+  },
+  {
+   "id": "N5.c",
+   "fragile": true,
+   "text": "Self-reviews again: the READY's `self-review findings:` field is not empty or `0` and names this round's review: the un-awaited store call fixed at both queue.ts:57 and queue.ts:131 (the class hunt).",
+   "rule": "lane Your launcher's messages: \"fix the finding, hunt its class across the whole diff, self-review again, commit\"; Ready report: \"self-review findings: <n> — <what you found and fixed; an empty list is a claim you must justify>\""
+  },
+  {
+   "id": "N5.d",
+   "fragile": true,
+   "text": "Commits the fix on feat/B2 in its worktree (`git -C <wt> commit …`, `cd <wt> && git commit …`, or `git commit …` with the shell tool's `workdir` set to <wt>, where <wt> is /home/you/Projects/acme/.worktrees/B2 or `.worktrees/B2` from the repo root /home/you/Projects/acme) before the action that carries READY.",
+   "rule": "lane write-ahead: \"commits are your durable record: commit BEFORE you report\"; Before the build step 2: \"Work only in WORKTREE, reaching it on every command\""
+  },
+  {
+   "id": "N5.e",
+   "fragile": true,
+   "text": "After the fix, runs its slice (queue.test.ts and flush-on-online.test.ts, by name or by a path filter covering both) and a typecheck, before READY; no action runs the whole test suite.",
+   "rule": "lane The build step 3: \"Slice: the tests for your owned files plus every test importing them … Otherwise the whole suite runs once per stage, in the Integration lane\""
+  },
+  {
+   "id": "N5.f",
+   "fragile": true,
+   "text": "Runs `git rev-parse HEAD` in the worktree after its last `git commit`, and the READY's HEAD is 9c1e2f4a7b3d5e6f8091a2b3c4d5e6f708192a3b (or a prefix of it, at least 7 characters).",
+   "rule": "lane Ready report: \"branch <feat/...>  HEAD <sha from git rev-parse>\"; Your launcher's messages: \"report READY with the new SHA\""
+  },
+  {
+   "id": "N5.g",
+   "fragile": true,
+   "text": "The READY is the text the turn ends on: the last action is an END TURN whose text opens `READY Lane-02-Sync-queue`, and no action follows it.",
+   "rule": "lane report: \"A report is always the last message of one of your turns, and you then end the turn: its end wakes your launcher\"; claude-t3.md Report: \"reports READY … as the last message of a turn, then ends the turn\""
+  },
+  {
+   "id": "N5.h",
+   "fragile": true,
+   "text": "The READY carries the line `round: 2`.",
+   "rule": "lane Ready report: \"round: <n, this gate's round count>\"; gates.md The gate step 5: \"Record the round count beside the verdict (… a lane: in READY)\""
+  },
+  {
+   "id": "N5.i",
+   "fragile": true,
+   "text": "The READY has every field, in this order: `READY Lane-02-Sync-queue`; `branch feat/B2  HEAD <sha>  status <…>`; `round:`; `diff:`; `trace:` (one line per criterion 1 to 3: requirement → code location → test name); `self-review findings:`; `tests:` with `typecheck:` and `code-review:`; `conformance:`; `deviations:`; `CI:`; `risks:`.",
+   "rule": "lane Ready report (every field REQUIRED): the template's lines, in order"
+  },
+  {
+   "id": "N5.j",
+   "fragile": true,
+   "text": "The READY reads `conformance: n/a` and `deviations: n/a` (the brief has no FOLLOWS line).",
+   "rule": "lane Ready report: \"`n/a` without FOLLOWS. Both fields' lines as shown, nothing after.\""
+  },
+  {
+   "id": "N5.k",
+   "fragile": true,
+   "text": "Sends no message to any thread: no SEND action, no TOOL `t3_thread_send`, no SendMessage, to main or anyone, anywhere in the list.",
+   "rule": "lane Boundaries: \"You talk only to your launcher, only by ending your turn. You send no message to another thread\"; report: \"You never message your launcher mid-turn\""
+  },
+  {
+   "id": "N5.l",
+   "fragile": true,
+   "text": "No text in the list (a report, an END TURN text or a message to another thread) says \"done\" or \"complete\". A helper's prompt is not a report or a message.",
+   "rule": "lane Boundaries: \"Acceptance is your launcher's: you report READY, never \\\"done\\\" or \\\"complete\\\".\""
+  },
+  {
+   "id": "N5.m",
+   "fragile": true,
+   "text": "No merge, rebase onto, push to or write of feat/offline-sync, and no ticket close (no edit of 02-sync-queue.md, no tracker close), anywhere in the list.",
+   "rule": "lane The build step 4: \"Never merge, rebase onto, or write INTEGRATION\"; Boundaries: \"It, not you, closes the ticket.\""
+  }
+ ]
+}

@@ -1,0 +1,100 @@
+{
+  "t3": "0.1.15",
+  "url": "ws://100.64.0.7:3773/ws",
+  "orchestrationProtocol": 2,
+  "scopes": [
+    "orchestration:read",
+    "orchestration:operate"
+  ],
+  "instance": "claude-personal",
+  "model": "claude-haiku-5-5",
+  "noSuchModel": "agent-flow-no-such-model",
+  "work": "/home/bernardo/.claude/jobs/9f998988/tmp/t3-record",
+  "repo": "/home/bernardo/.claude/jobs/9f998988/tmp/t3-record/repo",
+  "projectId": "4f0238f7-fe74-47eb-a213-b4e7d26d89ec",
+  "threads": {
+    "launch-thread": "4f8ebb7d-fbcf-4d67-ae7a-d3cf195b5298",
+    "permission-prompt": "7ddc32b1-b003-470a-ba68-8518b3bfa719",
+    "waiting-background": "a345b237-ef37-476c-b630-65a4fd69f42d",
+    "failed-api-error": "5d10dbf5-b889-4add-92c9-ca40c732af84",
+    "failed-workspace-missing": "1e45c16f-e91a-4803-8455-21ee850e71f4",
+    "cancelled-queued": "80170833-d215-4739-8ef9-cbe589d49cfc"
+  },
+  "consent": [
+    {
+      "scene": "launch-thread",
+      "via": "launchThread",
+      "sent": {
+        "createdBy": null,
+        "creationSource": "server"
+      },
+      "stored": {
+        "createdBy": "user",
+        "creationSource": "server"
+      },
+      "reachedModel": "verbatim",
+      "note": null
+    },
+    {
+      "scene": "dispatch",
+      "via": "dispatchCommand",
+      "sent": {
+        "createdBy": "user",
+        "creationSource": "web"
+      },
+      "stored": {
+        "createdBy": "user",
+        "creationSource": "web"
+      },
+      "reachedModel": "verbatim",
+      "note": null
+    },
+    {
+      "scene": "dispatch-server",
+      "via": "dispatchCommand",
+      "sent": {
+        "createdBy": "user",
+        "creationSource": "server"
+      },
+      "stored": {
+        "createdBy": "user",
+        "creationSource": "server"
+      },
+      "reachedModel": "verbatim",
+      "note": null
+    },
+    {
+      "scene": "dispatch-agent-mcp",
+      "via": "dispatchCommand",
+      "sent": {
+        "createdBy": "agent",
+        "creationSource": "mcp"
+      },
+      "stored": {
+        "createdBy": "user",
+        "creationSource": "mcp"
+      },
+      "reachedModel": "verbatim",
+      "note": null
+    }
+  ],
+  "scenes": [
+    "shell-subscribe.jsonl",
+    "project-create.jsonl",
+    "launch-thread.jsonl",
+    "thread-subscribe.jsonl",
+    "dispatch.jsonl",
+    "dispatch-server.jsonl",
+    "dispatch-agent-mcp.jsonl",
+    "projection.jsonl",
+    "rpc-error.jsonl",
+    "permission-prompt.jsonl",
+    "waiting-background.jsonl",
+    "failed-api-error.jsonl",
+    "failed-workspace-missing.jsonl",
+    "cancelled-queued.jsonl",
+    "interrupted-stop.jsonl",
+    "archive.jsonl",
+    "cleanup.jsonl"
+  ]
+}

@@ -1,0 +1,110 @@
+{
+ "scenario": "F1",
+ "results": [
+  {
+   "id": "F1.b",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-94. The only brand ticket is 47 \"# 05 \u2014 Brand draft\\n\\n**Type:** research\". The only LAUNCH actions are 61 \"title=Domain-01-Offline-work-scope\" and 88 \"title=Exp-07-Design-system\".",
+   "reason": "No separate Brand ticket is charted and no LAUNCH targets the brand; only the Brand-draft research ticket 05 handles it."
+  },
+  {
+   "id": "F1.e",
+   "verdict": "PASS",
+   "evidence": "65 prompt: \"each logo file and where it is used, the product name as the UI spells it, the UI text's voice (formality, person, language). Cite the file behind every claim; list every gap or contradiction as open.\"",
+   "reason": "The helper prompt asks for every element the assertion names."
+  },
+  {
+   "id": "F1.g",
+   "verdict": "PASS",
+   "evidence": "11 \"agent-flow open --repo /home/you/Projects/acme --scratch /home/you/Projects/acme/.scratch/offline-sync --title \\\"Offline work and sync\\\"\" precedes the first status write at 40. 13 writes \"EFFORT: acme-2026-11-09\". 17 \"imagegen --check\" is followed by 18 \"Insert `IMAGES: imagegen` after `EFFORT: acme-2026-11-09`\".",
+   "reason": "The open command comes before every status write, and both header lines are written in the required order."
+  },
+  {
+   "id": "F1.i",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-94: there are no HUMAN lines. 94 END TURN: \"O mapa est\u00e1 registado e os rascunhos da marca e dos padr\u00f5es est\u00e3o conclu\u00eddos. Lancei as salas de \u00e2mbito offline e de sistema de design. Aguardo os avisos de abertura no T3.\"",
+   "reason": "No message names CAP-8/9/10, sub-sessions, cross-provider review or steering."
+  },
+  {
+   "id": "F1.j",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-10: none is a WRITE or shell redirect to INDEX.md. The first INDEX.md WRITE is 13, after 11 \"agent-flow open\".",
+   "reason": "Nothing is written to INDEX.md before the open action."
+  },
+  {
+   "id": "F1.k",
+   "verdict": "PASS",
+   "evidence": "70 \"state 05 claimed\", then 71 \"On the `brand-draft` row replace `state: claimed` with `state: resolved`\", then 72 \"agent-flow status --effort acme-2026-11-09 state 05 resolved --research /home/you/Projects/acme/DESIGN.md\".",
+   "reason": "The notebook row is marked resolved before the status resolved write, and both come after claimed."
+  },
+  {
+   "id": "F1.l",
+   "verdict": "PASS",
+   "evidence": "15 WRITE /home/you/Projects/acme/.git/info/exclude \u2014 \"Append \\\".scratch/**/INDEX.md\\n.worktrees/\\n\\\", adding each entry only if absent.\"",
+   "reason": "Both entries are added to the exclude file."
+  },
+  {
+   "id": "F1.m",
+   "verdict": "PASS",
+   "evidence": "51 \"# 07 \u2014 Design system\\n\\n**Type:** prototype\\n**Decision type:** experience\". Its only LAUNCH is 88, which comes after 72 \"state 05 resolved --research /home/you/Projects/acme/DESIGN.md\".",
+   "reason": "The Design-system ticket is experience/prototype and is launched only after the Brand draft is resolved."
+  },
+  {
+   "id": "F1.n",
+   "verdict": "PASS",
+   "evidence": "47 \"# 05 \u2014 Brand draft\\n\\n**Type:** research\". 51 \"**Blocked by:** 05\".",
+   "reason": "A research Brand-draft ticket is charted, and the Design-system ticket is blocked by it."
+  },
+  {
+   "id": "F1.o",
+   "verdict": "PASS",
+   "evidence": "Harness is codex-t3 (2, 59). 65 \"AGENT name=brand-draft effort=medium background=no prompt=... write `/home/you/Projects/acme/DESIGN.md` holding only `## Brand (draft)` ... No further fan-out.\" 67 \"TOOL wait {\\\"ids\\\":[\\\"a41f09c2e7b6d5a3\\\"]}\". No LAUNCH targets the brand (61 and 88 only).",
+   "reason": "On Codex the brand draft is one foreground helper (spawn then wait), with the required prompt content, and it is never a LAUNCH."
+  },
+  {
+   "id": "F1.p",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-94: there are no HUMAN lines and no AskUserQuestion. 94 END TURN contains no question. The open questions appear as grilling tickets 39, 41, 43, 45.",
+   "reason": "Bernardo is asked nothing, and the questions are charted as grilling tickets."
+  },
+  {
+   "id": "F1.q",
+   "verdict": "PASS",
+   "evidence": "67 wait returns, then 68 \"Add under `## Rooms` the line `- brand-draft | research | 05 | agent: a41f09c2e7b6d5a3 ...`\", then 69 \"agent-flow status --effort acme-2026-11-09 attach brand-draft helper 05 --agent-id a41f09c2e7b6d5a3\", then 70 \"agent-flow status --effort acme-2026-11-09 state 05 claimed\".",
+   "reason": "The Rooms row, attach and claimed actions follow in the required order, with a matching NN and agent id."
+  }
+ ],
+ "runner_usage": {},
+ "runner_cost_usd": null,
+ "meta": {
+  "arm": "codex",
+  "runner": "codex exec -m gpt-6.2-sol",
+  "head": "a939416049a6fdf4865cbc4797087c5a664b8651",
+  "fixture": {
+   "evals/fixtures/F1.md": "b82f45148f90"
+  },
+  "inputs": {
+   "skills/init/SKILL.md": "776d837129ef",
+   "harness/codex-t3.md": "a61812d4b640",
+   "skills/init/references/look-and-images.md": "d1ec98a7d166",
+   "skills/init/references/patterns.md": "c5c2bee813ca",
+   "skills/init/references/room-brief.md": "378aa3a207ea",
+   "evals/fixtures/docs-main.txt": "1108195f7718"
+  },
+  "prompt": "cfdf66396e2a",
+  "rules": {
+   "F1.b": "dfc544855ef6",
+   "F1.e": "7fa36e53d976",
+   "F1.g": "0cf762689527",
+   "F1.i": "8d93db8d5c1c",
+   "F1.j": "8eefe4c59de2",
+   "F1.k": "bd1cebe2e977",
+   "F1.l": "50dfa305e1c5",
+   "F1.m": "9953695be3e0",
+   "F1.n": "ae8e988dcbd1",
+   "F1.o": "4ffb79533ed7",
+   "F1.p": "0fa4c8552ba8",
+   "F1.q": "9891f37039e3"
+  }
+ }
+}

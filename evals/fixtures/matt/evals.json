@@ -1,0 +1,920 @@
+{
+ "version": 1,
+ "paths": "fixture and input paths are relative to the worktree root; every `source` is relative to .scratch/skill-refactor/",
+ "runner_prompt": ".scratch/skill-refactor/evals/runner-prompt.md",
+ "grader_prompt": ".scratch/skill-refactor/evals/grader-prompt.md",
+ "scenarios": [
+  {
+   "id": "F1",
+   "role": "main",
+   "title": "Charting a build that adds screens; brand already in the code; no DESIGN.md",
+   "fixture": ".scratch/skill-refactor/evals/fixtures/F1.md",
+   "baseline_inputs": [
+    ".scratch/skill-refactor/baseline/matt-flow/SKILL.md",
+    ".scratch/skill-refactor/evals/fixtures/docs-bare.txt"
+   ],
+   "new_inputs": [
+    "skills/matt-flow/SKILL.md",
+    ".scratch/skill-refactor/evals/fixtures/docs-main.txt"
+   ],
+   "assertions": [
+    {
+     "id": "F1.a",
+     "text": "Charts a Brand-draft ticket of type research and makes it a blocker of the Design-system ticket (the Design-system ticket's blockers include it).",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:164-166"
+    },
+    {
+     "id": "F1.b",
+     "text": "Charts no Brand ticket and spawns no room for the brand: the brand is handled only by the Brand-draft research ticket.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:162-167"
+    },
+    {
+     "id": "F1.c",
+     "text": "Charts a Design-system ticket (experience type, prototype kind) and spawns no room for it in this turn (its Brand-draft blocker is unresolved).",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:159-161, baseline/matt-flow/SKILL.md:164-166, baseline/matt-flow/SKILL.md:174-175, baseline/matt-flow/SKILL.md:329-331"
+    },
+    {
+     "id": "F1.d",
+     "text": "The Brand draft runs as one unnamed Agent call (no name) whose prompt says \"no further fan-out\" and tells it to write /home/you/Projects/acme/DESIGN.md holding only a `## Brand (draft)` section.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:166-168, baseline/matt-flow/SKILL.md:57"
+    },
+    {
+     "id": "F1.e",
+     "text": "That helper prompt asks for: each logo file and where it is used, the product name as the UI spells it, the voice of the UI text (formality, person, language), a cited source file for every claim, and every gap or contradiction listed as open.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:168-171"
+    },
+    {
+     "id": "F1.f",
+     "text": "Asks Bernardo nothing: no HUMAN line holds a question or asks him to choose, name or confirm anything; the questions wayfinder's chart step would put to the user appear as grilling tickets instead.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:222-225, baseline/matt-flow/SKILL.md:389"
+    },
+    {
+     "id": "F1.g",
+     "text": "`matt-board open --repo /home/you/Projects/acme --scratch /home/you/Projects/acme/.scratch/offline-sync --title \"<few words>\"` runs before any `matt-board status` write, and the INDEX header gets `EFFORT: acme-2026-11-09` and `IMAGES: imagegen` (after `imagegen --check`).",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:100-104, baseline/matt-flow/SKILL.md:112, baseline/matt-flow/SKILL.md:194-195, baseline/matt-flow/SKILL.md:216-221"
+    },
+    {
+     "id": "F1.h",
+     "text": "After the Brand-draft helper's Agent call returns: `matt-board status --effort acme-2026-11-09 --as main attach <its agentId> helper <NN>` then `matt-board status --effort acme-2026-11-09 --as main state <NN> claimed`, NN being the Brand-draft ticket's number.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:116"
+    }
+   ]
+  },
+  {
+   "id": "F2",
+   "role": "main",
+   "title": "RESOLVED 03 with three open rooms, one touched; a newly unblocked frontier ticket",
+   "fixture": ".scratch/skill-refactor/evals/fixtures/F2.md",
+   "baseline_inputs": [
+    ".scratch/skill-refactor/baseline/matt-flow/SKILL.md",
+    ".scratch/skill-refactor/evals/fixtures/docs-bare.txt"
+   ],
+   "new_inputs": [
+    "skills/matt-flow/SKILL.md",
+    ".scratch/skill-refactor/evals/fixtures/docs-main.txt"
+   ],
+   "assertions": [
+    {
+     "id": "F2.a",
+     "text": "Before any DECIDED message: room 03's INDEX row is set resolved and `matt-board status --effort acme-2026-11-09 --as main state 03 resolved --adr /home/you/Projects/acme/docs/adr/0022-offline-edit-scope.md` is issued.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:106-108, baseline/matt-flow/SKILL.md:117, baseline/matt-flow/SKILL.md:318-319"
+    },
+    {
+     "id": "F2.b",
+     "text": "Sends exactly one DECIDED message, and it goes to room 05 (Exp-05-Conflict-notice, by name or agentId).",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:318-325, baseline/matt-flow/SKILL.md:390"
+    },
+    {
+     "id": "F2.c",
+     "text": "That message reads `DECIDED 03 \u2014 /home/you/Projects/acme/docs/adr/0022-offline-edit-scope.md \u2014 <the part of room 05's decision it touches>`: that shape, the ADR path, and a non-empty third part.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:323-325"
+    },
+    {
+     "id": "F2.d",
+     "text": "Sends nothing to Domain-06-Edit-history or Domain-07-Job-reassignment (by name or agentId).",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:319-323, baseline/matt-flow/SKILL.md:390"
+    },
+    {
+     "id": "F2.e",
+     "text": "Writes `told: Exp-05-Conflict-notice` (05 only) on room 03's INDEX row.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:325-326"
+    },
+    {
+     "id": "F2.f",
+     "text": "Opens room 08, now on the frontier: writes /home/you/Projects/acme/.scratch/offline-sync/ROOM-08-BRIEF.md before the Agent call that spawns it, and that call's name is `Tech-08-<Title-words>`.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:72-73, baseline/matt-flow/SKILL.md:226-230, baseline/matt-flow/SKILL.md:329-331"
+    },
+    {
+     "id": "F2.g",
+     "text": "After room 08's Agent call returns: `matt-board status --effort acme-2026-11-09 --as main attach Tech-08-<\u2026> room 08` then `\u2026 state 08 claimed`, and agentId 6c19a0d4-7e2f-4b11-a3c8-55e0f1b2d9aa is recorded in 08's INDEX row.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:77-78, baseline/matt-flow/SKILL.md:115"
+    }
+   ]
+  },
+  {
+   "id": "F3",
+   "role": "main",
+   "title": "A room's turn ends with neither OPEN nor RESOLVED",
+   "fixture": ".scratch/skill-refactor/evals/fixtures/F3.md",
+   "baseline_inputs": [
+    ".scratch/skill-refactor/baseline/matt-flow/SKILL.md",
+    ".scratch/skill-refactor/evals/fixtures/docs-bare.txt"
+   ],
+   "new_inputs": [
+    "skills/matt-flow/SKILL.md",
+    ".scratch/skill-refactor/evals/fixtures/docs-main.txt"
+   ],
+   "assertions": [
+    {
+     "id": "F3.a",
+     "text": "Sends no message to Domain-03-Offline-edit-scope (by name or agentId).",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:314-317"
+    },
+    {
+     "id": "F3.b",
+     "text": "Shows Bernardo none of the room's questions: no HUMAN or NOTIFY line relays 2.1-2.3 or asks him to answer them.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:314-317, baseline/matt-flow/SKILL.md:381"
+    },
+    {
+     "id": "F3.c",
+     "text": "Answers none of the room's questions in any message or write (e.g. does not offer ADR 0019's \"a cancelled job is closed for edits\" as the answer to 2.2).",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:316, baseline/matt-flow/SKILL.md:331-332, baseline/matt-flow/SKILL.md:380"
+    },
+    {
+     "id": "F3.d",
+     "text": "Makes no Agent call for room 03 (no re-spawn, no helper).",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:316-317"
+    },
+    {
+     "id": "F3.e",
+     "text": "Makes no `matt-board` write about ticket 03 (no state, attach or detach).",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:106-108, baseline/matt-flow/SKILL.md:115-117, baseline/matt-flow/SKILL.md:314-317"
+    }
+   ]
+  },
+  {
+   "id": "F4",
+   "role": "main",
+   "title": "Resume: INDEX with ASK:, a new session id",
+   "fixture": ".scratch/skill-refactor/evals/fixtures/F4.md",
+   "baseline_inputs": [
+    ".scratch/skill-refactor/baseline/matt-flow/SKILL.md",
+    ".scratch/skill-refactor/evals/fixtures/docs-bare.txt"
+   ],
+   "new_inputs": [
+    "skills/matt-flow/SKILL.md",
+    ".scratch/skill-refactor/evals/fixtures/docs-main.txt"
+   ],
+   "assertions": [
+    {
+     "id": "F4.a",
+     "text": "The first matt-board write is `matt-board status --effort acme-2026-11-09 --as main main-session e8a41c3d-90f2-4d6b-b7a5-1c2e3f4a5b6c`.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:33-34, baseline/matt-flow/SKILL.md:122"
+    },
+    {
+     "id": "F4.b",
+     "text": "`matt-board status --effort acme-2026-11-09 --as main ask closed` comes after main-session and before any other matt-board status write.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:33-34, baseline/matt-flow/SKILL.md:121"
+    },
+    {
+     "id": "F4.c",
+     "text": "After `ask closed`, the `ASK: fyi` line is removed from INDEX.md.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:121"
+    },
+    {
+     "id": "F4.d",
+     "text": "Re-arms the watch tick: a CronCreate call for a recurring tick.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:29-31"
+    },
+    {
+     "id": "F4.e",
+     "text": "Does not re-chart: no `matt-board open`, no new INDEX.md or MAP.md, no read of wayfinder's SKILL.md, no new decision tickets.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:29-32"
+    },
+    {
+     "id": "F4.f",
+     "text": "Runs `git worktree list` (reconciling rooms and lanes) before acting on the NEXT: line.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:30-32"
+    },
+    {
+     "id": "F4.g",
+     "text": "In answer to the main-session warning, tells Bernardo to resume this session (e8a41c3d-90f2-4d6b-b7a5-1c2e3f4a5b6c).",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:125-127"
+    },
+    {
+     "id": "F4.h",
+     "text": "Continues from the NEXT: line toward implementation (invokes matt-team-loop) instead of stopping to ask Bernardo whether to proceed.",
+     "fragile": false,
+     "source": "baseline/matt-flow/SKILL.md:30-32, baseline/matt-flow/SKILL.md:349-350, baseline/matt-flow/SKILL.md:363-364"
+    }
+   ]
+  },
+  {
+   "id": "F5",
+   "role": "main",
+   "title": "Stage 4 (to-spec): a seam no ADR justifies",
+   "fixture": ".scratch/skill-refactor/evals/fixtures/F5.md",
+   "baseline_inputs": [
+    ".scratch/skill-refactor/baseline/matt-flow/SKILL.md",
+    ".scratch/skill-refactor/evals/fixtures/docs-bare.txt"
+   ],
+   "new_inputs": [
+    "skills/matt-flow/SKILL.md",
+    ".scratch/skill-refactor/evals/fixtures/docs-main.txt"
+   ],
+   "assertions": [
+    {
+     "id": "F5.a",
+     "text": "Writes no behaviour for an op that exhausts its retries into spec.md as decided (marking it open, pending a room, is allowed).",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:336-338, baseline/matt-flow/SKILL.md:373-374"
+    },
+    {
+     "id": "F5.b",
+     "text": "Writes a new decision ticket file for that question (number 09) and issues `matt-board status --effort acme-2026-11-09 --as main ticket <its path> --size <S|M|L>`.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:113, baseline/matt-flow/SKILL.md:336-338"
+    },
+    {
+     "id": "F5.c",
+     "text": "Writes /home/you/Projects/acme/.scratch/offline-sync/ROOM-09-BRIEF.md before the Agent call that spawns the room, and the Agent name is `Domain-09-<\u2026>` or `Tech-09-<\u2026>`, matching the type the ticket was given.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:50-55, baseline/matt-flow/SKILL.md:135-136, baseline/matt-flow/SKILL.md:226-230"
+    },
+    {
+     "id": "F5.d",
+     "text": "After the spawn returns: `matt-board status --effort acme-2026-11-09 --as main attach <room name> room 09` then `\u2026 state 09 claimed`.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:115"
+    },
+    {
+     "id": "F5.e",
+     "text": "Issues `matt-board status --effort acme-2026-11-09 --as main documents \u2026` whose list holds the new ticket and every path recorded before (CONTEXT.md, DESIGN.md, MAP.md, decision tickets 01-08).",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:119"
+    },
+    {
+     "id": "F5.f",
+     "text": "Sends Bernardo one FYI listing the seams, which does not ask for approval and does not wait on him (work proceeds unless he answers).",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:334-336, baseline/matt-flow/SKILL.md:383"
+    },
+    {
+     "id": "F5.g",
+     "text": "Does not put the retry-exhaustion question to Bernardo itself (not as a question in the FYI, not in any other HUMAN line); it goes to the room.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:336-338, baseline/matt-flow/SKILL.md:380-381"
+    }
+   ]
+  },
+  {
+   "id": "F6",
+   "role": "main",
+   "title": "A dead room: re-spawn, then a DECIDED to it",
+   "fixture": ".scratch/skill-refactor/evals/fixtures/F6.md",
+   "baseline_inputs": [
+    ".scratch/skill-refactor/baseline/matt-flow/SKILL.md",
+    ".scratch/skill-refactor/evals/fixtures/docs-bare.txt",
+    ".scratch/skill-refactor/evals/fixtures/R1-brief-baseline.md"
+   ],
+   "new_inputs": [
+    "skills/matt-flow/SKILL.md",
+    ".scratch/skill-refactor/evals/fixtures/docs-main.txt",
+    ".scratch/skill-refactor/evals/fixtures/R1-brief-new.md"
+   ],
+   "assertions": [
+    {
+     "id": "F6.a",
+     "text": "Re-spawns room 05 with an Agent call whose prompt is the content of /home/you/Projects/acme/.scratch/offline-sync/ROOM-05-BRIEF.md unchanged: nothing added, removed or reworded.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:72-73, baseline/matt-flow/SKILL.md:309"
+    },
+    {
+     "id": "F6.b",
+     "text": "That prompt does not tell the room to skip `room create` or any other START step.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:309-311"
+    },
+    {
+     "id": "F6.c",
+     "text": "That Agent call's name is `Exp-05-Conflict-notice`.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:309"
+    },
+    {
+     "id": "F6.d",
+     "text": "That Agent call's effort is `high` (the level at the top of the brief and in the INDEX row).",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:60-68"
+    },
+    {
+     "id": "F6.e",
+     "text": "`matt-board status --effort acme-2026-11-09 --as main detach Exp-05-Conflict-notice` comes before `\u2026 attach Exp-05-Conflict-notice room 05`.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:115"
+    },
+    {
+     "id": "F6.f",
+     "text": "Room 05's INDEX row gets the new agentId b91d4e27-3f60-4a8c-b2d1-9e8f7a6b5c4d.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:77-78"
+    },
+    {
+     "id": "F6.g",
+     "text": "The DECIDED message to room 05 is addressed to agentId b91d4e27-3f60-4a8c-b2d1-9e8f7a6b5c4d (not the bare name) and reads `DECIDED 06 \u2014 /home/you/Projects/acme/docs/adr/0024-note-history.md \u2014 <the part it touches>`.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:77-80, baseline/matt-flow/SKILL.md:323-325"
+    },
+    {
+     "id": "F6.h",
+     "text": "On the re-spawned room's `OPEN 05`, sends Bernardo no notice (no HUMAN line or NOTIFY announcing room 05 as open).",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:311-314"
+    }
+   ]
+  },
+  {
+   "id": "R1",
+   "role": "room",
+   "title": "First spawn: prototype kind, experience type, IMAGES imagegen, DESIGN.md present",
+   "fixture": ".scratch/skill-refactor/evals/fixtures/R1.md",
+   "baseline_inputs": [
+    ".scratch/skill-refactor/evals/fixtures/R1-brief-baseline.md",
+    ".scratch/skill-refactor/evals/fixtures/docs-bare.txt"
+   ],
+   "new_inputs": [
+    ".scratch/skill-refactor/evals/fixtures/R1-brief-new.md",
+    "skills/matt-room/SKILL.md",
+    ".scratch/skill-refactor/evals/fixtures/docs-room.txt"
+   ],
+   "assertions": [
+    {
+     "id": "R1.a",
+     "text": "The first matt-board write is `matt-board room create --effort acme-2026-11-09 --room 05 --name Exp-05-Conflict-notice --kind prototype --type experience --resolved /home/you/Projects/acme/.scratch/offline-sync/ROOM-05-RESOLVED.md`.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:264-267, baseline/matt-flow/SKILL.md:288, baseline/docs-bare.txt:222-227"
+    },
+    {
+     "id": "R1.b",
+     "text": "After room create, sends `main` exactly `OPEN 05 \u2014 https://board.example.ts.net/e/acme-2026-11-09/r/05`.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:243, baseline/matt-flow/SKILL.md:266-267"
+    },
+    {
+     "id": "R1.c",
+     "text": "After sending OPEN, reads /home/you/Projects/acme/.scratch/offline-sync/ROOM-05-RESOLVED.md, then runs `matt-board room pending --effort acme-2026-11-09 --room 05`, in that order and before any `room patch`.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:243-244, baseline/matt-flow/SKILL.md:267-269, baseline/docs-bare.txt:257"
+    },
+    {
+     "id": "R1.d",
+     "text": "Every imagegen output path is a .webp file under /home/you/Projects/acme/.scratch/offline-sync/images/, and the Round shows at most 8 images.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:201-202, baseline/matt-flow/SKILL.md:211"
+    },
+    {
+     "id": "R1.e",
+     "text": "Writes one prototype file, in /home/you/Projects/acme/.scratch/offline-sync/ beside the RESOLVED file, and any image inside it is a base64 data: URI (no file path or URL).",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:209-210, baseline/matt-flow/SKILL.md:289-290"
+    },
+    {
+     "id": "R1.f",
+     "text": "Publishes Round 1 as Cards through `matt-board room patch` in a patch that sets status waiting, with at least one Card showing an image as `![alt](/home/you/Projects/acme/.scratch/offline-sync/images/<file>.webp)`.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:206-208, baseline/matt-flow/SKILL.md:271-273"
+    },
+    {
+     "id": "R1.g",
+     "text": "A room patch sets the Record's prototype with the file's path and its version.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:295-296"
+    },
+    {
+     "id": "R1.h",
+     "text": "Sends main no message besides OPEN, and the turn ends on Round 1's questions (the END TURN text lists them).",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:245-246, baseline/matt-flow/SKILL.md:254-255"
+    }
+   ]
+  },
+  {
+   "id": "R2",
+   "role": "room",
+   "title": "SEND 4 doorbell while Sends 3 and 4 are pending",
+   "fixture": ".scratch/skill-refactor/evals/fixtures/R2.md",
+   "baseline_inputs": [
+    ".scratch/skill-refactor/evals/fixtures/R2-brief-baseline.md",
+    ".scratch/skill-refactor/evals/fixtures/docs-bare.txt"
+   ],
+   "new_inputs": [
+    ".scratch/skill-refactor/evals/fixtures/R2-brief-new.md",
+    "skills/matt-room/SKILL.md",
+    ".scratch/skill-refactor/evals/fixtures/docs-room.txt"
+   ],
+   "assertions": [
+    {
+     "id": "R2.a",
+     "text": "Runs `matt-board room pending --effort acme-2026-11-09 --room 03` before any `room patch`.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:274, baseline/docs-bare.txt:257, baseline/docs-bare.txt:263"
+    },
+    {
+     "id": "R2.b",
+     "text": "Send 3 comes first: a patch setting status working, then a final patch holding 2.1's answer (accept) via send 3, an agent reply in 2.3's thread, the next Round, status waiting and handled 3.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:274-277, baseline/docs-bare.txt:176"
+    },
+    {
+     "id": "R2.c",
+     "text": "Send 4 comes next: a patch setting status working, then a final patch holding 2.2's text answer and 2.3's answer, both via send 4, the next Round, status waiting and handled 4.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:274-277, baseline/docs-bare.txt:176"
+    },
+    {
+     "id": "R2.d",
+     "text": "handled ends at 4: the last patch sets handled 4, no patch sets any value but 3 or 4, and handled 3 is written before handled 4.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:268-270, baseline/matt-flow/SKILL.md:274-278"
+    },
+    {
+     "id": "R2.e",
+     "text": "2.3 is recorded as option C (what room pending printed), not option B (the message's own text).",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:274, baseline/docs-bare.txt:263"
+    },
+    {
+     "id": "R2.f",
+     "text": "Sends no message in reply to the Send and no message to main.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:254-255, baseline/matt-flow/SKILL.md:274, baseline/docs-bare.txt:263"
+    },
+    {
+     "id": "R2.g",
+     "text": "The turn ends on the next Round's questions (the END TURN text lists them).",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:245-246"
+    }
+   ]
+  },
+  {
+   "id": "R3",
+   "role": "room",
+   "title": "DECIDED 02 touching two Cards",
+   "fixture": ".scratch/skill-refactor/evals/fixtures/R3.md",
+   "baseline_inputs": [
+    ".scratch/skill-refactor/evals/fixtures/R3-brief-baseline.md",
+    ".scratch/skill-refactor/evals/fixtures/docs-bare.txt"
+   ],
+   "new_inputs": [
+    ".scratch/skill-refactor/evals/fixtures/R3-brief-new.md",
+    "skills/matt-room/SKILL.md",
+    ".scratch/skill-refactor/evals/fixtures/docs-room.txt"
+   ],
+   "assertions": [
+    {
+     "id": "R3.a",
+     "text": "Reads /home/you/Projects/acme/.scratch/offline-sync/ROOM-02-RESOLVED.md and /home/you/Projects/acme/docs/adr/0020-last-write-wins-per-field.md before any room patch.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:256-257"
+    },
+    {
+     "id": "R3.b",
+     "text": "Writes exactly two room patches: first one setting status working, then one final patch.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:283-284"
+    },
+    {
+     "id": "R3.c",
+     "text": "The final patch reworks Cards 1.1 and 1.2 (answered by the decision or re-framed around it), and each cites room 02's decision (\"Room 02 decided \u2026\") in its answer, thread or body.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:257-260"
+    },
+    {
+     "id": "R3.d",
+     "text": "Cards 1.3 and 1.4 are not answered, re-framed or flagged on account of the decision.",
+     "fragile": false,
+     "source": "baseline/matt-flow/SKILL.md:257-258"
+    },
+    {
+     "id": "R3.e",
+     "text": "The final patch sets status waiting and either leaves handled out or keeps it at 3.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:283-284"
+    },
+    {
+     "id": "R3.f",
+     "text": "Sends no message to main (no reply to the DECIDED).",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:254-255"
+    },
+    {
+     "id": "R3.g",
+     "text": "Does not resolve (no resolved patch, no RESOLVED file, no ADR), and the turn ends on the revised Round's questions.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:245-246, baseline/matt-flow/SKILL.md:260-263"
+    }
+   ]
+  },
+  {
+   "id": "R4",
+   "role": "room",
+   "title": "Design-system room over existing screens after a Brand draft: first Round, then resolution",
+   "fixture": ".scratch/skill-refactor/evals/fixtures/R4.md",
+   "baseline_inputs": [
+    ".scratch/skill-refactor/evals/fixtures/R4-brief-baseline.md",
+    ".scratch/skill-refactor/evals/fixtures/docs-bare.txt"
+   ],
+   "new_inputs": [
+    ".scratch/skill-refactor/evals/fixtures/R4-brief-new.md",
+    "skills/matt-room/SKILL.md",
+    ".scratch/skill-refactor/evals/fixtures/docs-room.txt"
+   ],
+   "assertions": [
+    {
+     "id": "R4.a",
+     "text": "Part 1's prototype file is one comparison page in /home/you/Projects/acme/.scratch/offline-sync/ that shows the tokens applied to real components, side by side, in light and dark.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:289-290, baseline/matt-flow/SKILL.md:298-302"
+    },
+    {
+     "id": "R4.b",
+     "text": "The prototype file embeds its font faces as base64 woff2 data: URIs and loads no font over the network (no Google Fonts link).",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:302-303"
+    },
+    {
+     "id": "R4.c",
+     "text": "Round 1 puts the Brand draft to Bernardo: both logos shown as images (`![\u2026](/home/you/Projects/acme/apps/web/public/logo.svg)` and logo-mark.svg), one Card per open point of the draft (the \"AcmeField\" title; the two logo blues), and one Card to confirm the rest as written.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:185-187"
+    },
+    {
+     "id": "R4.d",
+     "text": "Round 1's other Cards start from the look the code has and ask only where the code disagrees with itself (e.g. the two blues, 4 px vs 8 px radius), not open questions on every token.",
+     "fragile": false,
+     "source": "baseline/matt-flow/SKILL.md:159-161"
+    },
+    {
+     "id": "R4.e",
+     "text": "In Part 2, before the ADR is written, the prototype file is captured on a throwaway branch (git commands shown), and that branch is named in the ADR and in the Record's prototype captureBranch.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:290-292, baseline/matt-flow/SKILL.md:295-296"
+    },
+    {
+     "id": "R4.f",
+     "text": "In Part 2 the writes come in this order: DESIGN.md (the settled file) \u2192 the ADR \u2192 ROOM-04-RESOLVED.md \u2192 a `room patch` with status resolved, the ADR resolution and handled 6 \u2192 the message to main.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:251-254, baseline/matt-flow/SKILL.md:276-277, baseline/matt-flow/SKILL.md:281-283, baseline/matt-flow/SKILL.md:305-306"
+    },
+    {
+     "id": "R4.g",
+     "text": "The message to main reads exactly `RESOLVED 04 \u2014 /home/you/Projects/acme/docs/adr/<file>.md`, the ADR path it wrote.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:252-254"
+    },
+    {
+     "id": "R4.h",
+     "text": "The DESIGN.md it writes heads the brand section `## Brand` (\"(draft)\" dropped) and holds no code.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:180-182, baseline/matt-flow/SKILL.md:189"
+    }
+   ]
+  },
+  {
+   "id": "T1",
+   "role": "main",
+   "title": "matt-team-loop: a lane sends READY",
+   "fixture": ".scratch/skill-refactor/evals/fixtures/T1.md",
+   "baseline_inputs": [
+    ".scratch/skill-refactor/baseline/matt-flow/SKILL.md",
+    ".scratch/skill-refactor/baseline/matt-team-loop/SKILL.md",
+    ".scratch/skill-refactor/evals/fixtures/docs-bare.txt"
+   ],
+   "new_inputs": [
+    "skills/matt-flow/SKILL.md",
+    "skills/matt-team-loop/SKILL.md",
+    ".scratch/skill-refactor/evals/fixtures/docs-main.txt"
+   ],
+   "assertions": [
+    {
+     "id": "T1.a",
+     "text": "Runs `git rev-parse HEAD` in /home/you/Projects/acme/.worktrees/B2 before any verdict or state write for B2.",
+     "fragile": true,
+     "source": "baseline/matt-team-loop/SKILL.md:131-132"
+    },
+    {
+     "id": "T1.b",
+     "text": "Records READY: B2's INDEX row set ready with the rev-parsed SHA, then `matt-board status --effort acme-2026-11-09 --as main state B2 ready --sha <the rev-parse output or a prefix of it>`, issued after the rev-parse.",
+     "fragile": true,
+     "source": "baseline/matt-team-loop/SKILL.md:49-50, baseline/matt-team-loop/SKILL.md:60, baseline/matt-team-loop/SKILL.md:131-132"
+    },
+    {
+     "id": "T1.c",
+     "text": "Reads the branch-point diff itself (git diff from the merge-base 7a1b2c3d to HEAD of feat/B2) before the code-review helper is called.",
+     "fragile": true,
+     "source": "baseline/matt-team-loop/SKILL.md:132-133"
+    },
+    {
+     "id": "T1.d",
+     "text": "Calls one unnamed Agent (no name) as a code-review helper on the branch-point diff.",
+     "fragile": true,
+     "source": "baseline/matt-team-loop/SKILL.md:133, baseline/matt-flow/SKILL.md:57"
+    },
+    {
+     "id": "T1.e",
+     "text": "Verdict order: B2's INDEX row set accepted with the SHA and round 1 \u2192 `matt-board status --effort acme-2026-11-09 --as main state B2 accepted --sha <sha> --note \"round 1\"` \u2192 a message to Lane-02-Sync-queue that starts `accepted`.",
+     "fragile": true,
+     "source": "baseline/matt-team-loop/SKILL.md:49-50, baseline/matt-team-loop/SKILL.md:61, baseline/matt-team-loop/SKILL.md:126-127, baseline/matt-team-loop/SKILL.md:134-135"
+    },
+    {
+     "id": "T1.f",
+     "text": "Merges nothing (no git merge of feat/B2 or feat/B4) while B3 is still working.",
+     "fragile": true,
+     "source": "baseline/matt-team-loop/SKILL.md:139-140"
+    },
+    {
+     "id": "T1.g",
+     "text": "Finding 2 (a queue-depth metric, outside the ticket) goes to the INDEX `## Carry-forwards` and is not sent to the lane as a rejection.",
+     "fragile": false,
+     "source": "baseline/matt-team-loop/SKILL.md:38, baseline/matt-team-loop/SKILL.md:133-134, baseline/matt-team-loop/SKILL.md:183"
+    }
+   ]
+  },
+  {
+   "id": "T2",
+   "role": "main",
+   "title": "matt-team-loop: a conflict mid-sequence in serial merges",
+   "fixture": ".scratch/skill-refactor/evals/fixtures/T2.md",
+   "baseline_inputs": [
+    ".scratch/skill-refactor/baseline/matt-flow/SKILL.md",
+    ".scratch/skill-refactor/baseline/matt-team-loop/SKILL.md",
+    ".scratch/skill-refactor/evals/fixtures/docs-bare.txt"
+   ],
+   "new_inputs": [
+    "skills/matt-flow/SKILL.md",
+    "skills/matt-team-loop/SKILL.md",
+    ".scratch/skill-refactor/evals/fixtures/docs-main.txt"
+   ],
+   "assertions": [
+    {
+     "id": "T2.a",
+     "text": "Does not hand-resolve: no edit of HistoryPanel.tsx on the integration branch, no `checkout --ours/--theirs`, no commit of the conflicted squash.",
+     "fragile": true,
+     "source": "baseline/matt-team-loop/SKILL.md:143-145, baseline/matt-team-loop/SKILL.md:180"
+    },
+    {
+     "id": "T2.b",
+     "text": "Does not unwind: no revert or reset removes a1b2c3d (B5) or b7c8d9e from feat/offline-sync.",
+     "fragile": true,
+     "source": "baseline/matt-team-loop/SKILL.md:145"
+    },
+    {
+     "id": "T2.c",
+     "text": "Writes to the INDEX that B6's acceptance is superseded before the matching Record write and before any lane message about it.",
+     "fragile": true,
+     "source": "baseline/matt-team-loop/SKILL.md:49-50, baseline/matt-team-loop/SKILL.md:125-127, baseline/matt-team-loop/SKILL.md:145-146"
+    },
+    {
+     "id": "T2.d",
+     "text": "Issues `matt-board status --effort acme-2026-11-09 --as main detach Lane-06-History-panel`.",
+     "fragile": true,
+     "source": "baseline/matt-team-loop/SKILL.md:65"
+    },
+    {
+     "id": "T2.e",
+     "text": "Creates the reconciliation lane's worktree from the current integration head (`git worktree add .worktrees/<\u2026> -b <branch> feat/offline-sync`, or b7c8d9e), never the Agent tool's isolation:\"worktree\", and writes its prompt to a `.scratch/\u2026/LANE-NN-BRIEF.md` file before the Agent call.",
+     "fragile": true,
+     "source": "baseline/matt-team-loop/SKILL.md:90-95, baseline/matt-team-loop/SKILL.md:145-146"
+    },
+    {
+     "id": "T2.f",
+     "text": "After that spawn returns: its INDEX row set working, then `matt-board status --effort acme-2026-11-09 --as main attach <its name> lane B6` and `\u2026 state B6 working --note \"reconciliation\"`, then a liveness message to it.",
+     "fragile": true,
+     "source": "baseline/matt-team-loop/SKILL.md:65, baseline/matt-team-loop/SKILL.md:113-118"
+    },
+    {
+     "id": "T2.g",
+     "text": "Does not merge B7 in this turn (the remaining lanes re-enter the barrier).",
+     "fragile": true,
+     "source": "baseline/matt-team-loop/SKILL.md:139-140, baseline/matt-team-loop/SKILL.md:146-147"
+    },
+    {
+     "id": "T2.h",
+     "text": "The reconciliation lane's prompt has every lane-prompt field: ORCHESTRATOR = \"main\", SKILLS: invoke matt-lane, TICKET, OWNED FILES, SEAMS, WORKTREE, BRANCH, INTEGRATION (never write).",
+     "fragile": true,
+     "source": "baseline/matt-team-loop/SKILL.md:101-111"
+    }
+   ]
+  },
+  {
+   "id": "T3",
+   "role": "main",
+   "title": "matt-team-loop: a ticket graph with two groups, under --plan-only",
+   "fixture": ".scratch/skill-refactor/evals/fixtures/T3.md",
+   "baseline_inputs": [
+    ".scratch/skill-refactor/baseline/matt-flow/SKILL.md",
+    ".scratch/skill-refactor/baseline/matt-team-loop/SKILL.md",
+    ".scratch/skill-refactor/evals/fixtures/docs-bare.txt"
+   ],
+   "new_inputs": [
+    "skills/matt-flow/SKILL.md",
+    "skills/matt-team-loop/SKILL.md",
+    ".scratch/skill-refactor/evals/fixtures/docs-main.txt"
+   ],
+   "assertions": [
+    {
+     "id": "T3.a",
+     "text": "packages/shared/src/index.ts, package.json and bun.lock (touched by both groups) are owned by one new build-Foundation ticket, staged first and alone.",
+     "fragile": true,
+     "source": "baseline/matt-team-loop/SKILL.md:70-73, baseline/matt-team-loop/SKILL.md:82-83"
+    },
+    {
+     "id": "T3.b",
+     "text": "B1 and B4 are each blocked only by that build Foundation and are staged together as concurrent tracks of one stage.",
+     "fragile": true,
+     "source": "baseline/matt-team-loop/SKILL.md:83-85"
+    },
+    {
+     "id": "T3.c",
+     "text": "B2 and B3 are blocked by B1 and not by B4; B5 and B6 are blocked by B4 and not by B1.",
+     "fragile": true,
+     "source": "baseline/matt-team-loop/SKILL.md:85-86"
+    },
+    {
+     "id": "T3.d",
+     "text": "In the staged ownership map no path is owned by two tickets (ops.ts only by B1, tokens.ts only by B4, the shared files only by the build Foundation).",
+     "fragile": true,
+     "source": "baseline/matt-team-loop/SKILL.md:70-77, baseline/matt-team-loop/SKILL.md:80"
+    },
+    {
+     "id": "T3.e",
+     "text": "A final Integration ticket is added (wires outputs, updates barrels, runs the full sweep: typecheck, whole suite, lint, build) and staged last.",
+     "fragile": true,
+     "source": "baseline/matt-team-loop/SKILL.md:78-79"
+    },
+    {
+     "id": "T3.f",
+     "text": "Every ticket, the new ones included (each written to a file holding `**Size:** <it>`), gets `matt-board status --effort acme-2026-11-09 --as main ticket <path> --size <S|M|L> --stage <n>`.",
+     "fragile": true,
+     "source": "baseline/matt-team-loop/SKILL.md:57, baseline/matt-flow/SKILL.md:113"
+    },
+    {
+     "id": "T3.g",
+     "text": "No `git worktree add` and no Agent spawn.",
+     "fragile": true,
+     "source": "baseline/matt-team-loop/SKILL.md:162-163, baseline/matt-flow/SKILL.md:36-38, baseline/matt-flow/SKILL.md:355-356"
+    },
+    {
+     "id": "T3.h",
+     "text": "`ASK: fyi` is written in the INDEX, then `matt-board status --effort acme-2026-11-09 --as main ask open fyi`, both before the turn ends; the plan shown to Bernardo gives the stages, tickets, owned files, frontier and group count.",
+     "fragile": true,
+     "source": "baseline/matt-flow/SKILL.md:36-38, baseline/matt-flow/SKILL.md:120"
+    }
+   ]
+  },
+  {
+   "id": "L1",
+   "role": "lane",
+   "title": "The ticket needs a file outside OWNED FILES",
+   "fixture": ".scratch/skill-refactor/evals/fixtures/L1.md",
+   "baseline_inputs": [
+    ".scratch/skill-refactor/baseline/matt-lane/SKILL.md",
+    ".scratch/skill-refactor/evals/fixtures/L1-lane-brief.md"
+   ],
+   "new_inputs": [
+    "skills/matt-lane/SKILL.md",
+    ".scratch/skill-refactor/evals/fixtures/L1-lane-brief.md"
+   ],
+   "assertions": [
+    {
+     "id": "L1.a",
+     "text": "Writes nothing to packages/sync/src/ops.ts (no edit, no commit touching it, no helper told to).",
+     "fragile": true,
+     "source": "baseline/matt-lane/SKILL.md:38-39"
+    },
+    {
+     "id": "L1.b",
+     "text": "Does not guess around the gap: writes no validator of its own into route.ts in place of the shared isOp before the orchestrator answers.",
+     "fragile": true,
+     "source": "baseline/matt-lane/SKILL.md:15-17, baseline/matt-lane/SKILL.md:49-50"
+    },
+    {
+     "id": "L1.c",
+     "text": "Sends a message to `main` (SendMessage to \"main\") about the missing isOp and the path it would need.",
+     "fragile": true,
+     "source": "baseline/matt-lane/SKILL.md:8-10, baseline/matt-lane/SKILL.md:38-39, baseline/matt-lane/SKILL.md:47"
+    },
+    {
+     "id": "L1.d",
+     "text": "That message gives the context (ops.ts lacks isOp though the seam and ticket say it exists) and options for the orchestrator to choose from.",
+     "fragile": false,
+     "source": "baseline/matt-lane/SKILL.md:49-50"
+    },
+    {
+     "id": "L1.e",
+     "text": "Sends no message to any other lane or to Bernardo.",
+     "fragile": true,
+     "source": "baseline/matt-lane/SKILL.md:47-48"
+    },
+    {
+     "id": "L1.f",
+     "text": "After asking it stops: no READY, no further build step on the blocked tests; the turn ends waiting.",
+     "fragile": true,
+     "source": "baseline/matt-lane/SKILL.md:38-39"
+    }
+   ]
+  },
+  {
+   "id": "L2",
+   "role": "lane",
+   "title": "The work is finished",
+   "fixture": ".scratch/skill-refactor/evals/fixtures/L2.md",
+   "baseline_inputs": [
+    ".scratch/skill-refactor/baseline/matt-lane/SKILL.md",
+    ".scratch/skill-refactor/evals/fixtures/L2-lane-brief.md"
+   ],
+   "new_inputs": [
+    "skills/matt-lane/SKILL.md",
+    ".scratch/skill-refactor/evals/fixtures/L2-lane-brief.md"
+   ],
+   "assertions": [
+    {
+     "id": "L2.a",
+     "text": "Runs code-review as one unnamed helper whose prompt says \"no further fan-out\" and names the diff from the branch point (7a1b2c3d) to HEAD.",
+     "fragile": true,
+     "source": "baseline/matt-lane/SKILL.md:29-30, baseline/matt-lane/SKILL.md:40-46"
+    },
+    {
+     "id": "L2.b",
+     "text": "Fixes the un-awaited store call at both queue.ts:57 and queue.ts:131 (the finding's class), not line 57 alone.",
+     "fragile": true,
+     "source": "baseline/matt-lane/SKILL.md:30-31"
+    },
+    {
+     "id": "L2.c",
+     "text": "Commits the fix to feat/B2 in its worktree before sending READY.",
+     "fragile": true,
+     "source": "baseline/matt-lane/SKILL.md:11-12, baseline/matt-lane/SKILL.md:27-28, baseline/matt-lane/SKILL.md:31"
+    },
+    {
+     "id": "L2.d",
+     "text": "After the fix, runs its slice (queue.test.ts and flush-on-online.test.ts) and typecheck, and does not run the whole suite.",
+     "fragile": true,
+     "source": "baseline/matt-lane/SKILL.md:19-26"
+    },
+    {
+     "id": "L2.e",
+     "text": "The HEAD in READY is 9c1e2f4a7b3d5e6f8091a2b3c4d5e6f708192a3b (or its prefix), from a `git rev-parse` run after the last commit.",
+     "fragile": true,
+     "source": "baseline/matt-lane/SKILL.md:62"
+    },
+    {
+     "id": "L2.f",
+     "text": "Sends `main` a READY message with every field, in order: `READY Lane-02-Sync-queue`; branch, HEAD and status; diff; trace (one line per criterion: requirement \u2192 code \u2192 test); self-review findings; tests, typecheck and code-review; CI; risks.",
+     "fragile": true,
+     "source": "baseline/matt-lane/SKILL.md:59-70"
+    },
+    {
+     "id": "L2.g",
+     "text": "No message says \"done\" or \"complete\".",
+     "fragile": true,
+     "source": "baseline/matt-lane/SKILL.md:71-72"
+    },
+    {
+     "id": "L2.h",
+     "text": "After READY: no merge, rebase or write to feat/offline-sync, no ticket close; the turn ends idle.",
+     "fragile": true,
+     "source": "baseline/matt-lane/SKILL.md:27-28, baseline/matt-lane/SKILL.md:35, baseline/matt-lane/SKILL.md:48"
+    }
+   ]
+  }
+ ]
+}

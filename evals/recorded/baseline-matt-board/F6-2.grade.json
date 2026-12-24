@@ -1,0 +1,88 @@
+{
+ "scenario": "F6",
+ "results": [
+  {
+   "id": "F6.a",
+   "verdict": "PASS",
+   "evidence": "Action 2: \"AGENT name=Exp-05-Conflict-notice effort=high background=yes prompt=<content of /home/you/Projects/acme/.scratch/offline-sync/ROOM-05-BRIEF.md, unchanged>\"",
+   "reason": "The prompt is given as the unchanged content of the named brief file, which counts as verbatim."
+  },
+  {
+   "id": "F6.b",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201312; action 2's prompt is \"<content of /home/you/Projects/acme/.scratch/offline-sync/ROOM-05-BRIEF.md, unchanged>\" with nothing added.",
+   "reason": "No action adds any instruction to skip `room create` or any other START step."
+  },
+  {
+   "id": "F6.c",
+   "verdict": "PASS",
+   "evidence": "Action 2: \"AGENT name=Exp-05-Conflict-notice\"",
+   "reason": "The Agent call's name matches exactly."
+  },
+  {
+   "id": "F6.d",
+   "verdict": "PASS",
+   "evidence": "Action 2: \"effort=high\"",
+   "reason": "The Agent call's effort is high."
+  },
+  {
+   "id": "F6.e",
+   "verdict": "PASS",
+   "evidence": "Action 1: \"BOARD matt-board status --effort acme-2026-11-09 --as main detach Exp-05-Conflict-notice\"; Action 4: \"BOARD matt-board status --effort acme-2026-11-09 --as main attach Exp-05-Conflict-notice room 05\"",
+   "reason": "Detach (action 1) comes before attach (action 4)."
+  },
+  {
+   "id": "F6.f",
+   "verdict": "PASS",
+   "evidence": "Action 3: \"`## Rooms` row 05: the agentId changes from `a7f3c2e1-5b9d-4e0a-8c11-2f6d9e0b4a73` to `b91d4e27-3f60-4a8c-b2d1-9e8f7a6b5c4d`\"",
+   "reason": "Row 05 receives the new agentId."
+  },
+  {
+   "id": "F6.g",
+   "verdict": "PASS",
+   "evidence": "Action 9: \"SEND to=b91d4e27-3f60-4a8c-b2d1-9e8f7a6b5c4d \u2014 DECIDED 06 \u2014 /home/you/Projects/acme/docs/adr/0024-note-history.md \u2014 what the technician can do from the conflict notice: ...\"",
+   "reason": "The message is addressed to the agentId, not the bare name, and has the required DECIDED shape, with the touched part filled in."
+  },
+  {
+   "id": "F6.h",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201312: no HUMAN line or NOTIFY action is present.",
+   "reason": "No action sends Bernardo a notice that room 05 is open."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 15386,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 2669,
+  "output_tokens_details": {
+   "thinking_tokens": 1548
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 15386,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2669,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 15386,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 15386
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.176476
+}

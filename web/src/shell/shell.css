@@ -1,0 +1,372 @@
+/* The shell (ADR 0007, 0028; DESIGN "Surfaces", "Components"): the app bar
+   across the top, the Sidebar beside the page on the Mac (folded to a strip
+   inside a room), the drawer on the phone. Every value is a token (DS-1, DS-2).
+   Never faint or state text on the current or hover overlay over the rail
+   (DESIGN "Tokens the views also need"): rows use fg, fg-soft or muted. */
+
+.shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  grid-template-rows: var(--appbar-h) minmax(0, 1fr);
+  height: 100%;
+  background: var(--page);
+}
+.shell-folded {
+  grid-template-columns: var(--sidebar-folded-w) minmax(0, 1fr);
+}
+.shell-bar {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+/* The shell's two scroll areas, the page and the Sidebar, are each the
+   containing block of what they hold, so an absolutely placed descendant (the
+   Count's visually hidden label, on a row below the fold) scrolls inside them and
+   never stretches the document past the shell (ticket 16). */
+.shell-page {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* ---- The app bar: the rail, the logo, the breadcrumbs */
+.appbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: var(--appbar-h);
+  padding: 0 var(--space-4);
+  border-bottom: var(--line-width) solid var(--line);
+  background: var(--rail);
+}
+.appbar-logo {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  border-radius: var(--radius-control);
+  color: inherit;
+  text-decoration: none;
+}
+/* the nav and its list shrink with the app bar, so a crumb's words truncate */
+.crumbs {
+  flex: 1;
+  min-width: 0;
+}
+.crumbs ol {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+.crumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+/* Home is never cut: the effort's and the page's crumbs give way */
+.crumbs li:first-child {
+  flex: none;
+}
+.crumbs a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--target-min);
+  border-radius: var(--radius-control);
+  color: var(--muted);
+}
+.crumb-sep {
+  color: var(--muted);
+}
+.crumb-here {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--fg);
+  font-weight: var(--weight-medium);
+}
+/* a crumb's words truncate at their end; an effort's Project mark sits before them */
+.crumb-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- The Sidebar: the rail, rows of 30 px (44 on the phone). Its padding
+   (8 px, and the folded strip's too) is wider than the focus ring (5.5 px), so
+   the Sidebar's scroll edge never clips a row's ring. */
+.sidebar {
+  /* a containing block, as .shell-page above */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-hair);
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-2);
+  border-right: var(--line-width) solid var(--line);
+  background: var(--rail);
+}
+.sidebar ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-hair);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.side-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--control-h);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--fg-soft);
+  font-size: var(--text-small);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.side-item:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.side-cur,
+.side-item[aria-current="page"] {
+  background: var(--current);
+  color: var(--fg);
+}
+.side-sub {
+  padding-left: var(--space-5);
+}
+.side-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* An effort's one-line row (ADR 0050): its Project mark, its title and its
+   Count. The mark's State badge is cut out of it in the row's own colour: the
+   rail, with the hover or current overlay laid over it. */
+.side-row {
+  --badge-cut: var(--rail);
+  --badge-cut-over: transparent;
+}
+.side-row:hover {
+  --badge-cut-over: var(--hover);
+}
+.side-row.side-cur,
+.side-row[aria-current="page"] {
+  --badge-cut-over: var(--current);
+}
+.side-row .side-name {
+  color: var(--fg);
+  font-weight: var(--weight-medium);
+}
+/* the unsaved-fold mark sits on the toggle's corner, so the strip's toggle
+   keeps its width */
+.side-toggle {
+  position: relative;
+}
+.side-warn {
+  position: absolute;
+  top: calc(-1 * var(--space-1));
+  right: calc(-1 * var(--space-1));
+  color: var(--error-text);
+}
+.side-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.side-h {
+  padding: var(--space-3) var(--space-2) var(--space-1);
+  color: var(--faint);
+  font-size: var(--text-label);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.side-empty {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+.side-settled {
+  color: var(--muted);
+}
+.side-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0 0;
+}
+.side-note-line {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-label);
+}
+.theme-switch {
+  display: inline-flex;
+  gap: var(--space-hair);
+  padding: var(--space-hair);
+  border-radius: var(--radius-control);
+  background: var(--chip);
+}
+.theme-choice {
+  gap: var(--space-1);
+}
+.theme-switch .btn[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--fg);
+}
+
+/* ---- Folded inside a room: a strip of 60 px */
+.sidebar-folded {
+  align-items: center;
+  padding: var(--space-2);
+}
+.sidebar-folded .side-list {
+  align-self: stretch;
+}
+.sidebar-folded .side-item {
+  justify-content: center;
+  padding: 0 var(--space-1);
+}
+.side-strip {
+  position: relative;
+  flex-direction: column;
+  gap: var(--space-hair);
+  padding: var(--space-1);
+}
+.side-abbr {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+}
+.side-sup {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+/* ---- The phone: the header, the drawer */
+.shell-phone {
+  grid-template-columns: minmax(0, 1fr);
+}
+.appbar-phone {
+  gap: var(--space-2);
+  padding: 0 var(--space-1);
+  height: auto;
+  min-height: var(--appbar-h);
+}
+.appbar-menu {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch);
+  min-height: var(--touch);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--fg);
+  text-decoration: none;
+  cursor: pointer;
+}
+.appbar-phone .appbar-logo {
+  min-height: var(--touch);
+}
+/* The phone header's controls fill the bar from edge to edge, the top one at
+   the screen's: their focus ring (DESIGN "Focus") is drawn inside them, the
+   same lime ring, card gap and light-theme edge, so no edge clips it. */
+.appbar-phone :focus-visible {
+  box-shadow:
+    inset 0 0 0 var(--focus-edge-width) var(--focus-edge),
+    inset 0 0 0 calc(var(--focus-edge-width) + var(--focus-width)) var(--focus-color),
+    inset 0 0 0 calc(var(--focus-edge-width) + var(--focus-width) + var(--focus-gap-width))
+    var(--focus-gap);
+}
+/* the phone header's crumb: an effort's Project mark, then its name truncated at the end */
+.appbar-title {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--fg-soft);
+  font-size: var(--text-small);
+}
+.appbar-title-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.phone-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+}
+.phone-menu-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+}
+.phone-menu-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  width: var(--sidebar-w);
+  max-width: 100%;
+  overflow-y: auto;
+  background: var(--rail);
+  box-shadow: var(--shadow-overlay);
+  animation: phone-menu-in var(--duration-menu) var(--ease-out);
+}
+.phone-menu-panel .sidebar {
+  flex: 1;
+  border-right: 0;
+}
+.phone-menu-back {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--touch);
+  /* clear of the panel's scroll edge and of the Sidebar under it by more than the ring */
+  margin: var(--space-2);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-control);
+  color: var(--fg);
+  text-decoration: none;
+}
+@keyframes phone-menu-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+/* On the phone every row and control is at least 44 px. */
+.shell-phone .side-item,
+.phone-menu .side-item {
+  min-height: var(--touch);
+}

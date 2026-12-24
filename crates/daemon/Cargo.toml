@@ -1,0 +1,39 @@
+[package]
+name = "agent-flow-daemon"
+description = "agent-flow daemon: the API, the event stream, the T3 reach's user, the watchdog and pushes."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+agent-flow-schema.workspace = true
+agent-flow-compiler.workspace = true
+agent-flow-store.workspace = true
+agent-flow-t3.workspace = true
+agent-flow-exec.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+futures-util.workspace = true
+axum.workspace = true
+tower.workspace = true
+http.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+reqwest.workspace = true
+rustls.workspace = true
+web-push-native.workspace = true
+p256.workspace = true
+sha2.workspace = true
+base64.workspace = true
+getrandom.workspace = true
+uuid = { workspace = true, features = ["v4"] }
+jiff.workspace = true
+url.workspace = true
+gethostname.workspace = true

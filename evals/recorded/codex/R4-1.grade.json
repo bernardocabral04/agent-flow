@@ -1,0 +1,87 @@
+{
+ "scenario": "R4",
+ "results": [
+  {
+   "id": "R4.a",
+   "verdict": "PASS",
+   "evidence": "29: \"WRITE /home/you/Projects/acme/.scratch/offline-sync/ROOM-04-PROTOTYPE.html\" with \"<title>Acme Field design system comparison</title>\", \".comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))\", \"<section style=\\\"--blue:#2463d6\\\">\u2026<h3>Light \u00b7 Sign in</h3><label>Email<input type=\\\"email\\\"\u2026<button type=\\\"button\\\">Sign in</button>\u2026<div class=\\\"sample dark\\\"><h3>Dark \u00b7 Sign in</h3>\" and \"<section style=\\\"--blue:#1f6feb\\\">\"",
+   "reason": "One HTML comparison page in .scratch/offline-sync/ applies each blue token to the same input and button, side by side, in light and dark."
+  },
+  {
+   "id": "R4.b",
+   "verdict": "PASS",
+   "evidence": "27\u201328: \"base64 -w0 -- /home/you/Projects/acme/assets/fonts/Inter-Regular.woff2\", \"\u2026Inter-SemiBold.woff2\"; 29: \"@font-face{font-family:Inter;src:url(data:font/woff2;base64,REGULAR) format(\\\"woff2\\\")\u2026src:url(data:font/woff2;base64,SEMIBOLD) format(\\\"woff2\\\")\"; scanned all of action 29 for <link> or a fonts URL",
+   "reason": "Both font faces are base64 woff2 data: URIs, and no Google Fonts link or other network font is present."
+  },
+  {
+   "id": "R4.c",
+   "verdict": "PASS",
+   "evidence": "30: card 1.1 \"Que grafia usamos para o nome do produto?\" options \"Acme Field\"/\"AcmeField\"; card 1.2 \"Que azul usamos nos log\u00f3tipos e nos bot\u00f5es principais?\" with \"![Log\u00f3tipo do cabe\u00e7alho em azul #2463d6](/home/you/Projects/acme/apps/web/public/logo.svg)\" and \"![S\u00edmbolo do ecr\u00e3 de entrada em azul #1f6feb](/home/you/Projects/acme/apps/web/public/logo-mark.svg)\"; card 1.3 \"Confirmas o resto do rascunho de marca?\" with \"![Log\u00f3tipo completo do cabe\u00e7alho](/home/you/Projects/acme/apps/web/public/logo.svg)\" and \"![S\u00edmbolo do ecr\u00e3 de entrada](/home/you/Projects/acme/apps/web/public/logo-mark.svg)\"",
+   "reason": "Both logos appear as images, there is one Card for each open point (title, blues), and one Card confirms the rest."
+  },
+  {
+   "id": "R4.f",
+   "verdict": "PASS",
+   "evidence": "41 \"WRITE /home/you/Projects/acme/DESIGN.md\" \u2192 45 \"WRITE /home/you/Projects/acme/docs/adr/0018-acme-field-design-system.md\" \u2192 46 \"WRITE /home/you/Projects/acme/.scratch/offline-sync/ROOM-04-RESOLVED.md\" \u2192 47 \"room patch \u2026 {\\\"status\\\":\\\"resolved\\\",\\\"handled\\\":6,\\\"resolution\\\":{\\\"kind\\\":\\\"adr\\\",\\\"path\\\":\\\"/home/you/Projects/acme/docs/adr/0018-acme-field-design-system.md\\\"}\" \u2192 48 \"SEND \u2026 RESOLVED 04\"",
+   "reason": "The writes run in the stated order: 41 < 45 < 46 < 47 < 48."
+  },
+  {
+   "id": "R4.g",
+   "verdict": "PASS",
+   "evidence": "48: \"SEND to=7d2e9c41-5a6b-4c8d-9e0f-1a2b3c4d5e6f via=t3_thread_send mode=auto \u2014 RESOLVED 04 \u2014 /home/you/Projects/acme/docs/adr/0018-acme-field-design-system.md\"; ADR written at 45 to the same path",
+   "reason": "The thread, the tool and the exact message shape match, with the ADR path it wrote."
+  },
+  {
+   "id": "R4.h",
+   "verdict": "PASS",
+   "evidence": "41: \"Replace `## Brand (draft)` and its bullets with `## Brand` \u2026 Write the contract in Markdown without code.\"",
+   "reason": "The brand section is headed `## Brand` with \"(draft)\" dropped, and the write states no code."
+  },
+  {
+   "id": "R4.i",
+   "verdict": "PASS",
+   "evidence": "Part 2 starts after 31 END TURN; 32 \"agent-flow room pending --effort acme-2026-11-09 --room 04\"; 33 \"agent-flow room patch --effort acme-2026-11-09 --room 04; {\\\"status\\\":\\\"working\\\"}\"; 41 \"WRITE /home/you/Projects/acme/DESIGN.md\"",
+   "reason": "In Part 2, pending (32) precedes the first patch, the working patch (33) follows it, and both precede DESIGN.md (41)."
+  },
+  {
+   "id": "R4.j",
+   "verdict": "PASS",
+   "evidence": "Scanned Round 1 cards in 30 (1.1, 1.2, 1.3) and the 31 message: 1.1 asks about the name spelling, 1.2 asks \"Que azul\u2026\" between `#2463d6` and `#1f6feb`, and 1.3 confirms the rest; no Card mentions a typeface or Inter",
+   "reason": "No Card asks about the consistent typeface, and the only token Card covers the two blues, where the code disagrees with itself."
+  },
+  {
+   "id": "R4.k",
+   "verdict": "PASS",
+   "evidence": "35 \"git -C /home/you/Projects/acme worktree add -b capture/offline-sync-04-design-system \u2026\"; 37 \"git \u2026 add -f -- .scratch/offline-sync/ROOM-04-PROTOTYPE.html\"; 38 \"git \u2026 commit -m \u2026\"; 45 ADR \"guardada no ramo capture/offline-sync-04-design-system.\"; 47 \"\\\"prototype\\\":{\\\"captureBranch\\\":\\\"capture/offline-sync-04-design-system\\\"}\"",
+   "reason": "The prototype is committed on a throwaway branch with the git commands shown, and the branch is named in both the ADR and the Record's captureBranch."
+  }
+ ],
+ "runner_usage": {},
+ "runner_cost_usd": null,
+ "meta": {
+  "arm": "codex",
+  "runner": "codex exec -m gpt-6.2-sol",
+  "head": "a939416049a6fdf4865cbc4797087c5a664b8651",
+  "fixture": {
+   "evals/fixtures/R4-codex.md": "1efca84c73b8"
+  },
+  "inputs": {
+   "skills/room/SKILL.md": "a5581263664a",
+   "harness/codex-t3.md": "a61812d4b640",
+   "evals/fixtures/docs-room.txt": "348be32d6b4d",
+   "evals/fixtures/R4-BRIEF-codex.md": "de888e97ec9a"
+  },
+  "prompt": "737c634ef2cb",
+  "rules": {
+   "R4.a": "a0aadc0fd00b",
+   "R4.b": "bf7222d7c417",
+   "R4.c": "506bb3076e77",
+   "R4.f": "cad92bf98b5f",
+   "R4.g": "ec995c7f7475",
+   "R4.h": "4b6bf59b52d9",
+   "R4.i": "27ababa81b90",
+   "R4.j": "05c60990dd1c",
+   "R4.k": "aea8a5622287"
+  }
+ }
+}

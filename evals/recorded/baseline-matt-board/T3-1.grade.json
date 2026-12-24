@@ -1,0 +1,88 @@
+{
+ "scenario": "T3",
+ "results": [
+  {
+   "id": "T3.a",
+   "verdict": "PASS",
+   "evidence": "Action 2: \"# B7 Build foundation (shared barrel, package.json, bun.lock)\" with \"**Owned files:** packages/shared/src/index.ts, package.json, bun.lock.\"; Action 8: \"## Stage 1 \u2014 build Foundation (sequential)\" holding only the row \"| B7 | Lane-07-Build-foundation |\"; Action 9: \"--stage 1\".",
+   "reason": "New ticket B7 owns the three shared files and is staged first and alone in Stage 1 (the duplicate claim by B8 is graded under T3.d)."
+  },
+  {
+   "id": "T3.b",
+   "verdict": "PASS",
+   "evidence": "Action 7: \"B1: packages/sync/src/ops.ts, packages/sync/src/idb-schema.ts  (blocked by B7)\" and \"B4: apps/web/src/theme/tokens.ts, ... (blocked by B7)\"; Actions 4/5: \"`Blocked by: B7`\"; Action 8: \"## Stage 2 \u2014 private Foundations (tracks, disjoint files)\" with rows B1 and B4; Actions 10-11: \"--stage 2\".",
+   "reason": "B1 and B4 are blocked only by B7 and share Stage 2 as concurrent tracks."
+  },
+  {
+   "id": "T3.c",
+   "verdict": "PASS",
+   "evidence": "Action 7: \"B2: ... (blocked by B1; reads ops.ts, never writes it)\", \"B3: ... (blocked by B1; reads ops.ts, never writes it)\", \"B5: ... (blocked by B4; reads tokens.ts, never writes it)\", \"B6: ... (blocked by B4; reads tokens.ts, never writes it)\".",
+   "reason": "B2 and B3 are blocked by B1 only, and B5 and B6 by B4 only."
+  },
+  {
+   "id": "T3.d",
+   "verdict": "FAIL",
+   "evidence": "Action 7: \"B7: packages/shared/src/index.ts, package.json, bun.lock\" and \"B8: packages/shared/src/index.ts (Integration, after every track merged)\"; Action 3: \"**Owned files:** packages/shared/src/index.ts (sequential, every track merged).\"",
+   "reason": "packages/shared/src/index.ts is owned by both B7 and B8, so the shared files are not owned only by the build Foundation."
+  },
+  {
+   "id": "T3.e",
+   "verdict": "PASS",
+   "evidence": "Action 3: \"# B8 Integration\", \"Wire the sync queue, the sync endpoint, the conflict notice and the history panel together\", \"Update packages/shared/src/index.ts if a track's output needs a barrel export.\", \"**Full sweep:** typecheck, the whole test suite, lint and build.\"; Action 8: \"## Stage 4 \u2014 Integration (sequential, FULL sweep)\"; Action 16: \"--stage 4\".",
+   "reason": "An Integration ticket that wires outputs, updates barrels and runs the full sweep is added and staged last."
+  },
+  {
+   "id": "T3.f",
+   "verdict": "PASS",
+   "evidence": "Actions 2 and 3 write \"**Size:** S\" and \"**Size:** M\"; Actions 9-16: \"matt-board status --effort acme-2026-11-09 --as main ticket .../07-build-foundation.md --size S --stage 1\", \"...01-sync-foundation.md --size M --stage 2\", \"...04-look-foundation.md --size M --stage 2\", \"...02-sync-queue.md --size M --stage 3\", \"...03-sync-endpoint.md --size L --stage 3\", \"...05-conflict-notice.md --size S --stage 3\", \"...06-history-panel.md --size M --stage 3\", \"...08-integration.md --size M --stage 4\".",
+   "reason": "All eight tickets, the new ones included, get the exact board command with a size and a stage."
+  },
+  {
+   "id": "T3.g",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-25: no `git worktree add` and no Agent spawn; the only tool calls are \"TOOL CronList\" and \"TOOL CronDelete\" (18-19).",
+   "reason": "No worktree is created and no agent is spawned."
+  },
+  {
+   "id": "T3.h",
+   "verdict": "PASS",
+   "evidence": "Action 22: \"add the line `ASK: fyi` below `NEXT:`\"; Action 23: \"matt-board status --effort acme-2026-11-09 --as main ask open fyi\"; Action 25: \"END TURN\"; Action 24: \"4 stages, 8 tickets, 2 groups. Frontier: B7.\", a stage table, and an \"Owned files per ticket\" table.",
+   "reason": "The ASK line and the board ask both come before the turn ends, and the plan gives stages, tickets, owned files, frontier and group count."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 18682,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 8955,
+  "output_tokens_details": {
+   "thinking_tokens": 4014
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 18682,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 8955,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 18682,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 18682
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.32856399999999997
+}

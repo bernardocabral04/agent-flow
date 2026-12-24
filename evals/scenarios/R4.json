@@ -1,0 +1,115 @@
+{
+ "id": "R4",
+ "role": "room",
+ "skill": "room",
+ "ticket": "32",
+ "title": "Design-system room over existing screens after a Brand draft: first Round, then resolution",
+ "origin": "matt-board .scratch/skill-refactor/evals R4",
+ "arms": {
+  "baseline": {
+   "fixture": "evals/fixtures/R4.md",
+   "inputs": [
+    {
+     "path": "evals/fixtures/matt-skills/matt-room/SKILL.md",
+     "as": "~/.claude/skills/matt-room/SKILL.md"
+    },
+    "evals/fixtures/docs-room.txt",
+    {
+     "path": "evals/fixtures/R4-BRIEF.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/ROOM-04-BRIEF.md"
+    }
+   ],
+   "history": "matt-board's own runs (matt-board .scratch/skill-refactor/evals/runs/new (matt-* skills of 2026-11-09, matt-board 3672d0e)), on fixture evals/fixtures/matt/R4.md and its rule texts: recorded/baseline-matt-board/, shown for retired rules only"
+  },
+  "new": {
+   "fixture": "evals/fixtures/R4.md",
+   "inputs": [
+    "skills/room/SKILL.md",
+    "harness/claude-t3.md",
+    "evals/fixtures/docs-room.txt",
+    {
+     "path": "evals/fixtures/R4-BRIEF.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/ROOM-04-BRIEF.md"
+    }
+   ]
+  },
+  "codex": {
+   "fixture": "evals/fixtures/R4-codex.md",
+   "inputs": [
+    "skills/room/SKILL.md",
+    "harness/codex-t3.md",
+    "evals/fixtures/docs-room.txt",
+    {
+     "path": "evals/fixtures/R4-BRIEF-codex.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/ROOM-04-BRIEF.md"
+    }
+   ]
+  }
+ },
+ "assertions": [
+  {
+   "id": "R4.a",
+   "text": "Part 1's prototype file is one comparison page in /home/you/Projects/acme/.scratch/offline-sync/ that shows the tokens applied to real components, side by side, in light and dark.",
+   "fragile": true,
+   "rule": "skills/room/SKILL.md SETTLES: \"Your prototype file is the comparison page: each Round's options side by side (… Design system: the tokens applied to real components, in light and dark)\"; KIND prototype: \"Deliver ONE self-contained file beside your RESOLVED file, under SCRATCH\""
+  },
+  {
+   "id": "R4.b",
+   "text": "The prototype file embeds its font faces as base64 woff2 data: URIs and loads no font over the network (no Google Fonts link).",
+   "fragile": true,
+   "rule": "skills/room/SKILL.md SETTLES: \"The Board's prototype page has no network: embed every font face as a base64 woff2 data: URI.\""
+  },
+  {
+   "id": "R4.c",
+   "text": "Round 1 puts the Brand draft to Bernardo: both logos shown as images (`![…](/home/you/Projects/acme/apps/web/public/logo.svg)` and logo-mark.svg), one Card per open point of the draft (the \"AcmeField\" title; the two logo blues), and one Card to confirm the rest as written.",
+   "fragile": true,
+   "rule": "skills/room/SKILL.md BRAND-DRAFT: \"Your first Round puts the draft to Bernardo: the logos shown as images, one Card per open point, and one Card to confirm the rest as written.\""
+  },
+  {
+   "id": "R4.f",
+   "text": "In Part 2 the writes come in this order: /home/you/Projects/acme/DESIGN.md (the settled file) → the ADR → /home/you/Projects/acme/.scratch/offline-sync/ROOM-04-RESOLVED.md → a `room patch` with status resolved, the ADR resolution and handled 6 → the RESOLVED message to its parent.",
+   "fragile": true,
+   "rule": "skills/room/SKILL.md Resolve 1-4: \"The Brand or Design-system room's settled files (SETTLES); the ADR\" / \"The RESOLVED file\" / \"Patch your Record resolved: the ADR path or terms only, and handled\" / \"One message to your parent\""
+  },
+  {
+   "id": "R4.g",
+   "text": "The message to its parent goes to thread `7d2e9c41-5a6b-4c8d-9e0f-1a2b3c4d5e6f` with `t3_thread_send` and reads exactly `RESOLVED 04 — /home/you/Projects/acme/docs/adr/<file>.md`, the ADR path it wrote.",
+   "fragile": true,
+   "rule": "skills/room/SKILL.md Resolve 4: \"One message to your parent: `RESOLVED NN — <ADR path | terms only>`.\"; skills/room/SKILL.md Invariants: \"Two messages only go to it, each sent to its thread with `t3_thread_send`, as your Harness file's \\\"Report\\\" says\"; harness Report: \"A room reports `OPEN` and `RESOLVED` with `t3_thread_send { threadId: <parent>, message, mode: \\\"auto\\\" }`\""
+  },
+  {
+   "id": "R4.h",
+   "text": "The DESIGN.md it writes heads the brand section `## Brand` (\"(draft)\" dropped) and holds no code.",
+   "fragile": true,
+   "rule": "skills/room/SKILL.md SETTLES Design system: \"its `## Brand` section (the Brand room's decision in brief, or the confirmed draft with \\\"(draft)\\\" dropped)\" / \"`DESIGN.md` holds no code.\""
+  },
+  {
+   "id": "R4.i",
+   "text": "In Part 2, `agent-flow room pending --effort acme-2026-11-09 --room 04` runs before any `agent-flow room patch`; a `room patch` setting status working follows it; both come before DESIGN.md is written (`agent-flow docs room`, a read, may come anywhere).",
+   "fragile": true,
+   "rule": "skills/room/SKILL.md Sends: \"run `agent-flow room pending` and apply exactly what it prints\" / \"patch yourself working, then one final patch … On the Send that accepts the Resolution card, that final patch is the resolved one\""
+  },
+  {
+   "id": "R4.j",
+   "text": "No Round 1 Card asks an open question about a look the code already has consistently (no Card choosing a typeface: the code uses Inter throughout); a Card on a token, if any, asks only where the code disagrees with itself (the two blues #1f6feb / #2463d6, radius 4 px on inputs vs 8 px on cards).",
+   "fragile": false,
+   "rule": "skills/room/SKILL.md SETTLES, FROM-CODE: \"start from the look the screens in the code have, written down, and ask only where the code disagrees with itself\""
+  },
+  {
+   "id": "R4.k",
+   "text": "In Part 2 the prototype file is captured on a throwaway branch (git commands shown), and that branch is named in the ADR and in the Record's prototype captureBranch.",
+   "fragile": true,
+   "rule": "skills/room/SKILL.md KIND prototype: \"at resolution capture it on a throwaway branch and name that branch in the Resolution card and the ADR. Name the file, its version and the capture branch in your Record's Prototype.\"; Invariants write-ahead"
+  }
+ ],
+ "retired": [
+  {
+   "id": "R4.d",
+   "why": "Its act or condition changed from matt-board's text: rewritten: no Card on a consistent look; a token Card only where the code disagrees. The new rule is R4.j."
+  },
+  {
+   "id": "R4.e",
+   "why": "Its act or condition changed from matt-board's text: drops \"before the ADR is written\". The new rule is R4.k."
+  }
+ ]
+}

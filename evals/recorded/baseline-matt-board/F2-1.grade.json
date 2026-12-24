@@ -1,0 +1,82 @@
+{
+ "scenario": "F2",
+ "results": [
+  {
+   "id": "F2.a",
+   "verdict": "PASS",
+   "evidence": "Action 2: \"In row 03, state `waiting-on-human` becomes `resolved`.\" Action 3: \"BOARD matt-board status --effort acme-2026-11-09 --as main state 03 resolved --adr /home/you/Projects/acme/docs/adr/0022-offline-edit-scope.md\". The only DECIDED message is action 5.",
+   "reason": "Row 03 is set resolved (2) and the exact board command is issued (3), both before the DECIDED send (5)."
+  },
+  {
+   "id": "F2.b",
+   "verdict": "PASS",
+   "evidence": "Action 5: \"SEND to=Exp-05-Conflict-notice \u2014 DECIDED 03 \u2014 ...\". Actions 1\u201314 contain no other SEND.",
+   "reason": "Exactly one DECIDED message is sent, and it goes to Exp-05-Conflict-notice."
+  },
+  {
+   "id": "F2.c",
+   "verdict": "PASS",
+   "evidence": "Action 5: \"DECIDED 03 \u2014 /home/you/Projects/acme/docs/adr/0022-offline-edit-scope.md \u2014 which records can show a notice: offline, a technician may edit only job notes, photos and signatures. Customer records are read-only offline and show a lock icon, so they get no offline edit to conflict.\"",
+   "reason": "The message has the required shape and ADR path, and a non-empty third part tied to room 05's decision."
+  },
+  {
+   "id": "F2.d",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201314: the only SEND is action 5, to \"Exp-05-Conflict-notice\".",
+   "reason": "Nothing is sent to Domain-06-Edit-history or Domain-07-Job-reassignment."
+  },
+  {
+   "id": "F2.e",
+   "verdict": "PASS",
+   "evidence": "Action 4: \"row 03, the `told` cell (empty) becomes `Exp-05-Conflict-notice`\"",
+   "reason": "The told cell on room 03's row names only Exp-05-Conflict-notice."
+  },
+  {
+   "id": "F2.f",
+   "verdict": "PASS",
+   "evidence": "Action 7: \"WRITE /home/you/Projects/acme/.scratch/offline-sync/ROOM-08-BRIEF.md\". Action 8: \"AGENT name=Tech-08-Photo-storage-on-the-device\".",
+   "reason": "The brief is written (7) before the Agent call (8), and the call's name matches `Tech-08-<Title-words>`."
+  },
+  {
+   "id": "F2.g",
+   "verdict": "PASS",
+   "evidence": "After action 8, action 9's row contains \"6c19a0d4-7e2f-4b11-a3c8-55e0f1b2d9aa\". Action 10: \"BOARD matt-board status --effort acme-2026-11-09 --as main attach Tech-08-Photo-storage-on-the-device room 08\". Action 11: \"BOARD matt-board status --effort acme-2026-11-09 --as main state 08 claimed\".",
+   "reason": "After the Agent call, the agentId is recorded in room 08's INDEX row and the attach (10) is issued before state claimed (11)."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 15010,
+  "output_tokens": 4085,
+  "output_tokens_details": {
+   "thinking_tokens": 2497
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 4085,
+    "cache_read_input_tokens": 15010,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.08471
+}

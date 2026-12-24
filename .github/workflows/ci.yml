@@ -1,0 +1,79 @@
+# CI: the FULL sweep (`scripts/sweep.ts --strict`, RS-15), started by hand only
+# (`workflow_dispatch`; ADR 0034's amendment of 2026-12-23). The sweep that
+# guards `main` and the page runs on the box: before every merge, and inside
+# `bun run publish:page` (scripts/publish-page.ts, REL-9), the one path that
+# publishes the page. This workflow publishes nothing and reads no secret.
+#
+# The sweep is the one list of the checks; the `sweep` job only sets up the
+# tools it calls (Rust from rust-toolchain.toml with nextest, Bun, and
+# Playwright's Chromium) and runs it. A new check is added to the sweep, never
+# here. `--strict` makes a skipped step a failure, so a change that deletes a
+# step's input cannot go green. The sweep stops at its first failing step and
+# names it; that line also becomes the run's error annotation (ADR 0034, 0038;
+# GEN-2).
+
+name: CI
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    name: sweep
+    runs-on: ubuntu-24.04
+    # Above the sweep's own 60-minute step timeout, so a hung step is named
+    # by the sweep before the job is killed.
+    timeout-minutes: 120
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # rustup reads the channel and components from rust-toolchain.toml.
+      - name: Set up Rust
+        run: rustup toolchain install
+
+      - name: Cache Rust
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+          cache-bin: false
+
+      - name: Set up nextest
+        uses: taiki-e/install-action@6b1983e84476c97f6b18dcdbcd440e2c7b9cb579 # v2.91.0
+        with:
+          tool: cargo-nextest
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # Seam 2 (sweep step 8) needs a browser.
+      - name: Set up Playwright Chromium
+        run: bun x playwright install --with-deps chromium
+
+      - name: Sweep
+        shell: bash
+        run: |
+          status=0
+          bun scripts/sweep.ts --strict 2>&1 | tee "$RUNNER_TEMP/sweep.log" || status=$?
+          if [ "$status" -ne 0 ]; then
+            # The sweep's failure line is its last `sweep: ` line.
+            line=$(grep '^sweep: ' "$RUNNER_TEMP/sweep.log" | tail -n 1 || echo "sweep: exited $status")
+            line=${line//'%'/'%25'}
+            line=${line//$'\r'/'%0D'}
+            echo "::error title=Sweep failed::${line}"
+          fi
+          exit "$status"

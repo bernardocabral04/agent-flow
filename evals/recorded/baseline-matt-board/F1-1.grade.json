@@ -1,0 +1,88 @@
+{
+ "scenario": "F1",
+ "results": [
+  {
+   "id": "F1.a",
+   "verdict": "PASS",
+   "evidence": "31: \"# 05 \u2014 Brand draft\\nType: research\"; 32: \"# 06 \u2014 Design system\" ... \"Blocked by: 05\"",
+   "reason": "Ticket 05 is a research-type Brand-draft ticket, and it blocks the Design-system ticket 06."
+  },
+  {
+   "id": "F1.b",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-65: tickets 27-33 are 01-07, with no Brand ticket; Agent calls 47, 51, 55 and 59 are the rooms 01 and 02 and helpers 03 and 05",
+   "reason": "No Brand ticket and no brand room appear; only the Brand-draft research ticket 05 handles the brand, via helper 59."
+  },
+  {
+   "id": "F1.c",
+   "verdict": "PASS",
+   "evidence": "32: \"Type: prototype\\nRoom: experience\\nBlocked by: 05\"; scanned 1-65, and no AGENT spawns a room for 06 (Agent calls are only 47, 51, 55, 59)",
+   "reason": "The Design-system ticket is experience/prototype, and no room is spawned for it this turn."
+  },
+  {
+   "id": "F1.d",
+   "verdict": "PASS",
+   "evidence": "59: \"AGENT name=unnamed ... prompt=Read the repo; write `/home/you/Projects/acme/DESIGN.md` holding only `## Brand (draft)`: ... No further fan-out.\"",
+   "reason": "It is one unnamed Agent call whose prompt names the DESIGN.md path, says only the Brand (draft) section, and says no further fan-out."
+  },
+  {
+   "id": "F1.e",
+   "verdict": "PASS",
+   "evidence": "59: \"each logo file and where it is used, the product name as the UI spells it, the UI text's voice (formality, person, language). Cite the file behind every claim; list every gap or contradiction as open.\"",
+   "reason": "All five requested elements are in the helper prompt."
+  },
+  {
+   "id": "F1.f",
+   "verdict": "PASS",
+   "evidence": "Scanned 1-65: there is no HUMAN line, and the END TURN text at 65 asks nothing; questions appear as grilling tickets 27 (01), 28 (02) and 30 (04)",
+   "reason": "Bernardo is asked nothing, and the decisions are charted as grilling tickets."
+  },
+  {
+   "id": "F1.g",
+   "verdict": "PASS",
+   "evidence": "10: \"matt-board open --repo /home/you/Projects/acme --scratch /home/you/Projects/acme/.scratch/offline-sync --title \\\"Offline sync\\\"\"; first status write at 36; 11: \"EFFORT: acme-2026-11-09\"; 12: \"imagegen --check\"; 13: \"IMAGES: imagegen\"",
+   "reason": "open runs before any status write, and the header gets EFFORT, then IMAGES after imagegen --check."
+  },
+  {
+   "id": "F1.h",
+   "verdict": "PASS",
+   "evidence": "59 Agent call; 61: \"matt-board status --effort acme-2026-11-09 --as main attach c8f2a5d9-4b17-4e60-a3c8-27d1e9b4f075 helper 05\"; 62: \"matt-board status --effort acme-2026-11-09 --as main state 05 claimed\"",
+   "reason": "After the helper call, the attach with its agentId and then the claimed state are written for ticket 05, in that order."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 14807,
+  "output_tokens": 14176,
+  "output_tokens_details": {
+   "thinking_tokens": 6903
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 14176,
+    "cache_read_input_tokens": 14807,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.2864894
+}

@@ -1,0 +1,7 @@
+EXE-1 crates/daemon/src/pr_watch.rs: Call { program: "sh".to_owned(), args: vec!["-c".into(), format!("gh pr view {number}")] }
+EXE-1 crates/daemon/src/pr_watch.rs: program: "/bin/bash".to_owned(),
+SCR-4 scripts/release.ts: await run({ program: "ssh", args: [host, "sh -c 'cd ~/agent-flow && bun run release'"] });
+SCR-4 scripts/release.ts: await run({ program: 'zsh', args: ["-lc", "release"] });
+SCR-4 scripts/release.ts: await run({ program: `/usr/bin/sh`, args: [] });
+SCR-4 scripts/release.ts: await run({ program: "/opt/homebrew/bin/fish", args: [] });
+SCR-4 scripts/release.ts: await run({ program: "ssh", args: [host, "bash -e -lc 'bun run release'"] });

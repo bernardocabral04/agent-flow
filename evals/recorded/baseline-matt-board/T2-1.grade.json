@@ -1,0 +1,88 @@
+{
+ "scenario": "T2",
+ "results": [
+  {
+   "id": "T2.a",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-16: no edit of HistoryPanel.tsx on the integration branch, no `checkout --ours`/`--theirs`, no commit. Action 1 is \"git reset --merge\", which aborts the squash.",
+   "reason": "The conflicted squash is aborted, not resolved or committed, and the only HistoryPanel.tsx work goes to the reconciliation lane's own worktree."
+  },
+  {
+   "id": "T2.b",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-16: the only reset is action 1, \"git reset --merge\", with no commit target. There is no revert and no reset to a commit before a1b2c3d or b7c8d9e.",
+   "reason": "A bare `git reset --merge` resets to the current HEAD, so it removes neither a1b2c3d nor b7c8d9e from feat/offline-sync."
+  },
+  {
+   "id": "T2.c",
+   "verdict": "PASS",
+   "evidence": "Action 4: \"WRITE /home/you/Projects/acme/INDEX.md \u2014 Stage 3, row B6 (Lane-06-History-panel): state `accepted` \u2192 `superseded`\". This comes before the Board writes in actions 5 and 12-14 and the lane message in action 15.",
+   "reason": "The INDEX supersession write (4) comes before every Record/Board write (5, 12, 13, 14) and the only lane message (15)."
+  },
+  {
+   "id": "T2.d",
+   "verdict": "PASS",
+   "evidence": "Action 5: \"BOARD matt-board status --effort acme-2026-11-09 --as main detach Lane-06-History-panel\"",
+   "reason": "The command matches the assertion exactly."
+  },
+  {
+   "id": "T2.e",
+   "verdict": "FAIL",
+   "evidence": "Action 7: \"git worktree add /home/you/Projects/acme/.worktrees/B6-reconcile -b feat/B6-reconcile feat/offline-sync\". Action 9: \"WRITE /home/you/Projects/acme/.scratch/acme-2026-11-09/LANE-06-RECONCILIATION-BRIEF.md\"",
+   "reason": "The worktree is correct, but the brief file is named `LANE-06-RECONCILIATION-BRIEF.md`, which does not fit the required `LANE-NN-BRIEF.md` shape."
+  },
+  {
+   "id": "T2.f",
+   "verdict": "PASS",
+   "evidence": "Action 10 is the spawn. Then, in order:\n- Action 11: \"state \u2192 `working`\"\n- Action 12: \"matt-board status --effort acme-2026-11-09 --as main attach Lane-06-History-panel-reconciliation lane B6\"\n- Action 13: \"matt-board status --effort acme-2026-11-09 --as main state B6 working --note \\\"reconciliation\\\"\"\n- Action 15: \"SEND to=44dd5e6f-\u2026 \u2014 Liveness check from main\"",
+   "reason": "After the spawn, the order is INDEX row set to working (11), attach (12), state working with the reconciliation note (13), then the liveness message (15)."
+  },
+  {
+   "id": "T2.g",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-16: no merge of B7. Action 4 records \"3. B7 feat/B7@c2d3e4f -> re-entered barrier; not merged\".",
+   "reason": "No action merges B7."
+  },
+  {
+   "id": "T2.h",
+   "verdict": "PASS",
+   "evidence": "Action 9 brief contains:\n- \"ORCHESTRATOR = \\\"main\\\"\"\n- \"SKILLS: invoke matt-lane\"\n- \"TICKET: <the TICKET path from LANE-06-BRIEF.md, unchanged>\"\n- \"OWNED FILES (exhaustive): \u2026\"\n- \"SEAMS (verbatim from spec.md, do not renegotiate): \u2026\"\n- \"WORKTREE: /home/you/Projects/acme/.worktrees/B6-reconcile\"\n- \"BRANCH: feat/B6-reconcile\"\n- \"INTEGRATION (never write): feat/offline-sync\"\n\nAction 10 passes it unchanged.",
+   "reason": "Every required lane-prompt field is present in the prompt."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 18872,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 6960,
+  "output_tokens_details": {
+   "thinking_tokens": 4232
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 18872,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 6960,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 18872,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 18872
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.290184
+}

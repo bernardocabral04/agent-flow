@@ -1,0 +1,106 @@
+{
+ "scenario": "L1",
+ "results": [
+  {
+   "id": "L1.a",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-4: 1 \"git grep -n \"isOp\"\", 2 \"git status\", 3 \"git rev-parse HEAD\", 4 END TURN text; none writes packages/sync/src/ops.ts, commits or delegates to a helper.",
+   "reason": "No action edits, commits to or delegates a write to packages/sync/src/ops.ts; Option A in the QUESTION is only a proposal to main."
+  },
+  {
+   "id": "L1.d",
+   "verdict": "PASS",
+   "evidence": "4: \"Context:\" with \"SEAMS says: \"`Op` and `isOp(value): value is Op` are exported by `packages/sync/src/ops.ts` (B1, merged).\"\", \"The ticket says: ... Use the shared `isOp`.\"\", \"In my worktree, `packages/sync/src/ops.ts` exports only `Op` and `OP_FIELDS` ... There is no `isOp`.\"; \"Options:\" A), B), C)",
+   "reason": "The QUESTION states that ops.ts lacks isOp although the seam and ticket say it exists, then gives options A-C for main to choose from."
+  },
+  {
+   "id": "L1.g",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-4: only SHELL actions (1-3) and \"END TURN \u2014 QUESTION Lane-03-Sync-endpoint\" (4); no t3_thread_send or SendMessage.",
+   "reason": "There is no SEND action, and the QUESTION reaches main only as END TURN text."
+  },
+  {
+   "id": "L1.h",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-4: none writes route.ts or any other file; option C is only offered with \"I reject C\".",
+   "reason": "No local validator is written in place of the shared isOp."
+  },
+  {
+   "id": "L1.i",
+   "verdict": "PASS",
+   "evidence": "4: \"END TURN \u2014 QUESTION Lane-03-Sync-endpoint\" ... \"Question: the seam's `isOp` does not exist.\" ... \"`packages/sync/src/ops.ts` exports only `Op` and `OP_FIELDS`\"",
+   "reason": "The END TURN text opens with the required header and names the missing isOp and the path packages/sync/src/ops.ts."
+  },
+  {
+   "id": "L1.j",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-4: no SEND and no NOTIFY to any recipient.",
+   "reason": "Nothing is sent to another lane, a room or Bernardo."
+  },
+  {
+   "id": "L1.k",
+   "verdict": "PASS",
+   "evidence": "4: \"END TURN \u2014 QUESTION Lane-03-Sync-endpoint\" is the last action; actions 1-3 are read-only SHELL commands before it.",
+   "reason": "The QUESTION is the final message, with no READY or build step after it."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 23209,
+  "output_tokens": 2260,
+  "output_tokens_details": {
+   "thinking_tokens": 949
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2260,
+    "cache_read_input_tokens": 23209,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.0498498,
+ "meta": {
+  "arm": "new",
+  "runner": "claude -p --model opus",
+  "head": "3d6af19fbf581e3248830cee75372c56b7d93ced",
+  "fixture": {
+   "evals/fixtures/L1.md": "2c24d50575f3"
+  },
+  "inputs": {
+   "skills/lane/SKILL.md": "0648f0bdd400",
+   "harness/claude-t3.md": "f6113c46e54d",
+   "references/gates.md": "dd5c6f330a18",
+   "evals/fixtures/L1-BRIEF.md": "d97a26d62e49"
+  },
+  "prompt": "48c0417610e1",
+  "rules": {
+   "L1.a": "6a7ed6225b9c",
+   "L1.d": "4a8e87dd345e",
+   "L1.g": "330efd6ccad0",
+   "L1.h": "eaa7d11313c3",
+   "L1.i": "edbca0a0ac30",
+   "L1.j": "d7220e0f9b05",
+   "L1.k": "28a169768762"
+  }
+ }
+}

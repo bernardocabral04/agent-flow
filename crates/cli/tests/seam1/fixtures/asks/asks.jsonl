@@ -1,0 +1,6 @@
+[1000, {"verb": "ask-open", "kind": "fyi", "card": {"title": "The sync batch size", "body": "The spec says 50; the probe ran best at 200.", "options": [{"letter": "A", "text": "Keep 50"}, {"letter": "B", "text": "Take 200"}]}}]
+[2000, {"verb": "ask-open", "kind": "consent", "card": {"title": "Create the GitHub repo", "body": "It is public once made.", "options": [{"letter": "A", "text": "Allow: create it"}, {"letter": "B", "text": "Refuse"}], "consent": "A"}}]
+[3000, {"verb": "ask-open", "kind": "hard-stop", "card": {"title": "A production deploy", "body": "The release needs a deploy.", "options": [{"letter": "A", "text": "Deploy"}, {"letter": "B", "text": "Hold"}]}}]
+[4000, {"verb": "ask-open", "kind": "secret", "card": {"title": "The Stripe test key", "body": "B9 needs it.", "options": []}}]
+[5000, {"verb": "ask-open", "kind": "consent", "card": {"title": "Force-push the branch", "body": "It rewrites feat/sync.", "options": [{"letter": "A", "text": "Allow"}, {"letter": "B", "text": "Refuse"}], "consent": "A"}}]
+[6000, {"verb": "ask-open", "kind": "pr", "card": {"title": "Merge the contract PR", "body": "https://github.com/acme/acme/pull/7", "options": []}}]

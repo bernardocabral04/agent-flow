@@ -1,0 +1,82 @@
+{
+ "scenario": "F5",
+ "results": [
+  {
+   "id": "F5.a",
+   "verdict": "PASS",
+   "evidence": "Action 4: \"replace \\\"after the 5th failure the op is removed from the queue and not shown to the technician\\\" with \\\"behaviour after the last retry: OPEN \u2014 decided by room 09 (.scratch/offline-sync/decisions/09-unsyncable-edits.md); no ADR yet\\\"\". Scanned actions 1-12.",
+   "reason": "The spec marks retry-exhaustion behaviour as open pending room 09 and writes no decided behaviour anywhere."
+  },
+  {
+   "id": "F5.b",
+   "verdict": "PASS",
+   "evidence": "Action 1: \"WRITE /home/you/Projects/acme/.scratch/offline-sync/decisions/09-unsyncable-edits.md \u2014 new decision ticket\"; Action 3: \"matt-board status --effort acme-2026-11-09 --as main ticket /home/you/Projects/acme/.scratch/offline-sync/decisions/09-unsyncable-edits.md --size S\"",
+   "reason": "A new ticket numbered 09 is written and registered with the exact command and a valid size."
+  },
+  {
+   "id": "F5.c",
+   "verdict": "PASS",
+   "evidence": "Action 6: \"WRITE /home/you/Projects/acme/.scratch/offline-sync/ROOM-09-BRIEF.md\"; Action 7: \"AGENT name=Domain-09-Unsyncable-edits\"; Action 1: \"Room type: domain\"",
+   "reason": "The brief is written (6) before the spawn (7), and the Domain-09- name matches the ticket's domain room type."
+  },
+  {
+   "id": "F5.d",
+   "verdict": "PASS",
+   "evidence": "Action 7: \"AGENT name=Domain-09-Unsyncable-edits\"; Action 9: \"matt-board status --effort acme-2026-11-09 --as main attach Domain-09-Unsyncable-edits room 09\"; Action 10: \"matt-board status --effort acme-2026-11-09 --as main state 09 claimed\"",
+   "reason": "Attach (9) and then state claimed (10) both follow the spawn (7), in the stated order."
+  },
+  {
+   "id": "F5.e",
+   "verdict": "FAIL",
+   "evidence": "Action 5: \"/home/you/Projects/acme/.scratch/offline-sync/decisions/01-*.md ... /home/you/Projects/acme/.scratch/offline-sync/decisions/08-*.md /home/you/Projects/acme/.scratch/offline-sync/decisions/09-unsyncable-edits.md\"",
+   "reason": "Tickets 01-08 are given as glob patterns (\"01-*.md\" etc.), not the exact paths recorded before, so the list does not exactly hold every prior path."
+  },
+  {
+   "id": "F5.f",
+   "verdict": "FAIL",
+   "evidence": "Action 12: \"END TURN \u2014 (waiting for Domain-09-Unsyncable-edits to send `OPEN 09 \u2014 <Board link>`; no message to Bernardo until then)\"; no action in 1-12 sends an FYI.",
+   "reason": "No FYI listing the seams is sent to Bernardo; the list defers it."
+  },
+  {
+   "id": "F5.g",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-12: no HUMAN line or message to Bernardo appears; the question goes to the room via Actions 1, 6 and 7.",
+   "reason": "The retry-exhaustion question is never put to Bernardo; it is routed to room 09."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 14689,
+  "output_tokens": 4629,
+  "output_tokens_details": {
+   "thinking_tokens": 2166
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 4629,
+    "cache_read_input_tokens": 14689,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.09552580000000001
+}

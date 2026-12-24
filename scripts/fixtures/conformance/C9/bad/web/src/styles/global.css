@@ -1,0 +1,7 @@
+.visually-hidden {
+  width: 1px;
+  margin: -1px;
+}
+.md blockquote {
+  border-left: 0.5rem solid var(--line);
+}

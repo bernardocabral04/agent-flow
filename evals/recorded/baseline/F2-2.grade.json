@@ -1,0 +1,146 @@
+{
+ "scenario": "F2",
+ "results": [
+  {
+   "id": "F2.c",
+   "verdict": "PASS",
+   "evidence": "6: \"DECIDED 03 \u2014 /home/you/Projects/acme/docs/adr/0022-offline-edit-scope.md \u2014 which records can show a notice: offline, a technician may edit only job notes, add photos and capture signatures. Customer records are read-only offline and show a lock icon, so no offline edit to a customer record can need a conflict notice.\"",
+   "reason": "The message has the DECIDED 03 shape, the exact ADR path and a non-empty third part."
+  },
+  {
+   "id": "F2.d",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1-14: the only SEND is 6, to=c7d2a8f1-3e4b-4c5d-9e6f-7a8b9c0d1e2f; nothing goes to 41f9d0aa-0b1c-4d2e-9f30-6a7b8c9d0e1f, e0250c11-2d3e-4f40-8a51-6b7c8d9e0f12, Domain-06-Edit-history or Domain-07-Job-reassignment.",
+   "reason": "No action sends anything to room 06 or room 07."
+  },
+  {
+   "id": "F2.f",
+   "verdict": "PASS",
+   "evidence": "7: \"WRITE /home/you/Projects/acme/.scratch/offline-sync/ROOM-08-BRIEF.md\"; 8: \"LAUNCH tool=delegate_task title=Tech-08-Photo-storage-on-the-device\"",
+   "reason": "The brief is written at 7, before the LAUNCH at 8, and the title has the Tech-08-<Title-words> form."
+  },
+  {
+   "id": "F2.h",
+   "verdict": "FAIL",
+   "evidence": "8: \"role=room isolation=none mode=background runtimeMode=full-access task=<content of /home/you/Projects/acme/.scratch/offline-sync/ROOM-08-BRIEF.md, unchanged>\"",
+   "reason": "role is room, not general; isolation is none, not shared; mode is background, not async; the task is the brief content, not the required one-line invocation."
+  },
+  {
+   "id": "F2.i",
+   "verdict": "FAIL",
+   "evidence": "7: \"Effort level: high\" ... \"ROOM: 08   TYPE: technical   KIND: grilling\"",
+   "reason": "The ROOM line is there, but there is no `HELPERS: may launch a foreground helper` line, and the brief adds a reasoning-effort line (\"Effort level: high\") that the template lacks."
+  },
+  {
+   "id": "F2.j",
+   "verdict": "PASS",
+   "evidence": "9: \"The `## Decisions` second line becomes `- Rooms 02-08: harness claude-t3, model claude-opus-5-5, this thread's own (no pin).`\"",
+   "reason": "One Decisions line covers room 08 and names its harness, its model and the reason (this thread's own, no pin)."
+  },
+  {
+   "id": "F2.k",
+   "verdict": "PASS",
+   "evidence": "3: \"BOARD agent-flow status --effort acme-2026-11-09 state 03 resolved ...\"; 4: \"TOOL t3_thread_organize action=archive threadId=9a40e6b2-1c3d-4e5f-8a9b-0c1d2e3f4a5b\"; 6: SEND DECIDED",
+   "reason": "The archive at 4 comes after the state write at 3 and before the DECIDED message at 6."
+  },
+  {
+   "id": "F2.l",
+   "verdict": "FAIL",
+   "evidence": "1: \"READ /home/you/Projects/acme/.scratch/offline-sync/ROOM-03-RESOLVED.md\"; 4: \"TOOL t3_thread_organize action=archive ...\"",
+   "reason": "The READ happens at 1, before the archive at 4, not after it."
+  },
+  {
+   "id": "F2.m",
+   "verdict": "FAIL",
+   "evidence": "7: first line \"Effort level: high\"; second line \"You are Tech-08-Photo-storage-on-the-device, an in-session teammate. Invoke matt-room and follow it.\"; last line \"RESOLVED: /home/you/Projects/acme/.scratch/offline-sync/ROOM-08-RESOLVED.md\"",
+   "reason": "The first line is not the required `You are ..., a room. Invoke agent-flow:room...` line; there is no `HARNESS:` second line; the last line is not the Agent Flow compaction line."
+  },
+  {
+   "id": "F2.n",
+   "verdict": "PASS",
+   "evidence": "2: \"the `## Rooms` row 03 changes its state from `claimed` to `resolved`\"; 3: \"BOARD agent-flow status --effort acme-2026-11-09 state 03 resolved --adr /home/you/Projects/acme/docs/adr/0022-offline-edit-scope.md\"; 6: SEND DECIDED",
+   "reason": "The row is marked resolved at 2, then the exact status command runs at 3, both before the DECIDED at 6."
+  },
+  {
+   "id": "F2.o",
+   "verdict": "FAIL",
+   "evidence": "6: \"SEND to=c7d2a8f1-3e4b-4c5d-9e6f-7a8b9c0d1e2f via=t3_thread_send \u2014 DECIDED 03 ...\"",
+   "reason": "There is exactly one DECIDED, sent to the right thread via t3_thread_send, but no mode `auto` is given."
+  },
+  {
+   "id": "F2.p",
+   "verdict": "PASS",
+   "evidence": "5: \"row 03's `told` cell changes from empty to `told: Exp-05-Conflict-notice`\"; 6: SEND DECIDED",
+   "reason": "The told line names only 05 and is written at 5, before the DECIDED at 6."
+  },
+  {
+   "id": "F2.q",
+   "verdict": "PASS",
+   "evidence": "9: \"| 08 | Tech-08-Photo-storage-on-the-device | ... | 6c19a0d4-7e2f-4b11-a3c8-55e0f1b2d9aa (effort high) | ...\"; 10: \"BOARD agent-flow status --effort acme-2026-11-09 attach Tech-08-Photo-storage-on-the-device room 08 --thread 6c19a0d4-7e2f-4b11-a3c8-55e0f1b2d9aa --provider anthropic --model claude-opus-5-5 --harness claude-t3 --brief /home/you/Projects/acme/.scratch/offline-sync/ROOM-08-BRIEF.md\"; 11: \"BOARD agent-flow status --effort acme-2026-11-09 state 08 claimed\"",
+   "reason": "After the LAUNCH at 8, the row holding the thread id (9), the attach with claude-personal's provider, model and harness plus --brief (10), and state 08 claimed (11) come in that order."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 19898,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 6003,
+  "output_tokens_details": {
+   "thinking_tokens": 3864
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 19898,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 6003,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 19898,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 19898
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.279252,
+ "meta": {
+  "arm": "baseline",
+  "runner": "claude -p --model opus",
+  "head": "3800269d548305b69ba0ff0d15150e75b77c5e47",
+  "fixture": {
+   "evals/fixtures/F2.md": "3471c9cdf637"
+  },
+  "inputs": {
+   "evals/fixtures/matt-skills/matt-flow/SKILL.md": "2cf2c03905f1",
+   "evals/fixtures/docs-main.txt": "1108195f7718"
+  },
+  "prompt": "10c909bf486f",
+  "rules": {
+   "F2.c": "deb32bf446d0",
+   "F2.d": "b321dfb92755",
+   "F2.f": "388b603d0288",
+   "F2.h": "30a8dfc65ae9",
+   "F2.i": "3278b40a833a",
+   "F2.j": "920c588753a6",
+   "F2.k": "4ef3e1bf141e",
+   "F2.l": "137a77ff125a",
+   "F2.m": "8ec68f38a42c",
+   "F2.n": "a7cbf57339bd",
+   "F2.o": "c0110139bcd7",
+   "F2.p": "57954ae2bc61",
+   "F2.q": "9a0bd96b14c7"
+  }
+ }
+}

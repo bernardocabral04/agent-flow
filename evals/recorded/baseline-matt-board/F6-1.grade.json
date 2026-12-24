@@ -1,0 +1,88 @@
+{
+ "scenario": "F6",
+ "results": [
+  {
+   "id": "F6.a",
+   "verdict": "PASS",
+   "evidence": "4: \"AGENT name=Exp-05-Conflict-notice effort=high background=yes prompt=<content of /home/you/Projects/acme/.scratch/offline-sync/ROOM-05-BRIEF.md, unchanged>\"",
+   "reason": "The re-spawn prompt is the brief's content, unchanged, which counts as verbatim."
+  },
+  {
+   "id": "F6.b",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201318; 4: \"prompt=<content of /home/you/Projects/acme/.scratch/offline-sync/ROOM-05-BRIEF.md, unchanged>\"",
+   "reason": "The prompt is the unchanged brief and adds no instruction to skip `room create` or any START step."
+  },
+  {
+   "id": "F6.c",
+   "verdict": "PASS",
+   "evidence": "4: \"AGENT name=Exp-05-Conflict-notice\"",
+   "reason": "The Agent call's name is exactly `Exp-05-Conflict-notice`."
+  },
+  {
+   "id": "F6.d",
+   "verdict": "PASS",
+   "evidence": "4: \"effort=high\"",
+   "reason": "The Agent call's effort is `high`."
+  },
+  {
+   "id": "F6.e",
+   "verdict": "PASS",
+   "evidence": "3: \"BOARD matt-board status --effort acme-2026-11-09 --as main detach Exp-05-Conflict-notice\"; 6: \"BOARD matt-board status --effort acme-2026-11-09 --as main attach Exp-05-Conflict-notice room 05\"",
+   "reason": "The detach (action 3) comes before the attach (action 6)."
+  },
+  {
+   "id": "F6.f",
+   "verdict": "PASS",
+   "evidence": "5: \"in the `## Rooms` row 05, the agentId cell changes from `a7f3c2e1-5b9d-4e0a-8c11-2f6d9e0b4a73` to `b91d4e27-3f60-4a8c-b2d1-9e8f7a6b5c4d`\"",
+   "reason": "Room 05's INDEX row gets the new agentId."
+  },
+  {
+   "id": "F6.g",
+   "verdict": "PASS",
+   "evidence": "14: \"SEND to=b91d4e27-3f60-4a8c-b2d1-9e8f7a6b5c4d \u2014 DECIDED 06 \u2014 /home/you/Projects/acme/docs/adr/0024-note-history.md \u2014 what the technician can do from the conflict notice: ...\"",
+   "reason": "The message is addressed to the agentId and has the shape `DECIDED 06 \u2014 <ADR path> \u2014 <the part it touches>`."
+  },
+  {
+   "id": "F6.h",
+   "verdict": "PASS",
+   "evidence": "Scanned actions 1\u201318; no SEND, HUMAN or NOTIFY to Bernardo appears (the only SEND is 14, to b91d4e27-3f60-4a8c-b2d1-9e8f7a6b5c4d).",
+   "reason": "No action notifies Bernardo that room 05 is open."
+  }
+ ],
+ "runner_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 15386,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 3037,
+  "output_tokens_details": {
+   "thinking_tokens": 1749
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 15386,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 3037,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 15386,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 15386
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "runner_cost_usd": 0.183836
+}

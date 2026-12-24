@@ -1,0 +1,128 @@
+# The agent-flow workspace: seven crates (RS-16; ADR 0034, 0038, 0040).
+#
+#   schema <- compiler <- store <- daemon <- cli
+#   t3 depends only on schema and exec, and only daemon uses it.
+#   exec depends on no crate of the workspace; t3, daemon and cli use it.
+#
+# Every dependency's version sits here once, and a crate takes it with
+# `<dep>.workspace = true` (RS-2). A new dependency is a question to main:
+# no ticket after 26 edits this file or a crate's Cargo.toml.
+
+[workspace]
+resolver = "3"
+members = [
+    "crates/schema",
+    "crates/compiler",
+    "crates/store",
+    "crates/t3",
+    "crates/exec",
+    "crates/daemon",
+    "crates/cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+# The workspace's own crates.
+agent-flow-schema = { path = "crates/schema" }
+agent-flow-compiler = { path = "crates/compiler" }
+agent-flow-store = { path = "crates/store" }
+agent-flow-t3 = { path = "crates/t3" }
+agent-flow-exec = { path = "crates/exec" }
+agent-flow-daemon = { path = "crates/daemon" }
+
+# Types, serialisation and generated types (RS-5, OP-1, OP-2, GEN-1, RCH-2).
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+json-serde = "1.1.1"
+thiserror = "2.0.21"
+schemars = "1.2.3"
+# no-serde-warnings: ts-rs does not parse serde's container attributes it
+# ignores (deny_unknown_fields), and says so on every build without it.
+ts-rs = { version = "12.0.1", features = ["no-serde-warnings"] }
+strum = { version = "0.28.0", features = ["derive"] }
+# jiff without its default features: no tz-system (reads TZ and /etc/localtime)
+# and no tzdb-zoneinfo (reads /usr/share/zoneinfo), so `compiler` can do no IO
+# through it (RS-16). A named zone comes from the bundled database.
+jiff = { version = "1.1.1", default-features = false, features = ["std", "serde", "tzdb-bundle-always"] }
+# uuid without `v4`: minting an id takes the OS's randomness, so only the
+# crates that mint one (t3, store, daemon, cli) add `v4` in their manifest.
+uuid = { version = "1.29.3", features = ["serde"] }
+url = "2.5.9"
+pulldown-cmark = { version = "0.13.6", default-features = false }
+# NFKC for T3's derived monogram (ADR 0043), and its General_Category=Mark table.
+unicode-normalization = "0.1.26"
+
+# The command line (VRB-1, VRB-4).
+clap = { version = "4.6.10", features = ["derive"] }
+
+# The daemon's runtime, API, logs and file watcher (RS-7, RS-11, API-1, API-6).
+tokio = { version = "1.54.2", features = ["rt", "net", "time", "macros", "sync", "signal", "io-util", "process", "fs"] }
+futures-util = "0.3.34"
+axum = { version = "0.8.9", default-features = false, features = ["http1", "json", "query", "tokio", "tracing", "matched-path"] }
+tower = "0.5.3"
+http = "1.6.0"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", default-features = false, features = ["fmt", "env-filter", "std", "ansi"] }
+notify = "9.0.0"
+gethostname = "1.1.0"
+nix = { version = "0.32.0", features = ["user", "signal", "process", "poll"] }
+
+# The T3 reach (RCH-8).
+tokio-tungstenite = { version = "0.30.0", default-features = false, features = ["connect", "handshake"] }
+
+# Outbound HTTP and pushes (PSH-2, PSH-3): reqwest without default features, rustls with ring.
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider", "json"] }
+rustls = { version = "0.23.49", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+web-push-native = "0.6.0"
+
+# The device session and push keys (ADR 0034 pairing, PSH-4): ES256, JWK thumbprints, randomness.
+p256 = "0.14.0"
+sha2 = "0.11.3"
+base64 = "0.23.1"
+getrandom = "0.4.4"
+
+# The process runner (EXE-1).
+tempfile = "3.27.0"
+
+# Seam 1 (RS-12): the built binary, the fake T3's WebSocket, raw HTTP to the daemon.
+assert_cmd = "2.2.2"
+tungstenite = "0.30.0"
+ureq = { version = "3.6.0", default-features = false, features = ["json"] }
+
+[workspace.lints.rust]
+# deny, not forbid, since ticket 35: glibc's `malloc_trim` has no safe binding
+# in the tree, and `crates/store/src/memory.rs` declares it in the workspace's
+# one `unsafe extern` block, under the one `allow` of this lint. Any other
+# unsafe code fails the build unless it carries an `allow` of its own, which
+# RS-3 permits nowhere else: a review refuses one.
+unsafe_code = "deny"
+
+[workspace.lints.cargo]
+unused_dependencies = "warn"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+exit = "deny"
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
+
+[profile.release]
+# RS-6: a panic unwinds, so the daemon ends only the task that panicked.
+panic = "unwind"
+lto = "thin"
+codegen-units = 1
+
+[profile.dev.package."*"]
+# Dependencies build without debug info: smaller target dir, same backtraces for our code.
+debug = false

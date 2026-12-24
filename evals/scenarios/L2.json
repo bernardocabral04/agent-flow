@@ -1,0 +1,152 @@
+{
+ "id": "L2",
+ "role": "lane",
+ "skill": "lane",
+ "ticket": "32",
+ "title": "lane: the build is green; the gate (Review, Consult, Triage), then READY as the turn's end",
+ "origin": "matt-board .scratch/skill-refactor/evals L2",
+ "arms": {
+  "baseline": {
+   "fixture": "evals/fixtures/L2.md",
+   "inputs": [
+    {
+     "path": "evals/fixtures/matt-skills/matt-lane/SKILL.md",
+     "as": "~/.claude/skills/matt-lane/SKILL.md"
+    },
+    {
+     "path": "evals/fixtures/L2-BRIEF.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/LANE-02-BRIEF.md"
+    }
+   ],
+   "history": "matt-board's own runs (matt-board .scratch/skill-refactor/evals/runs/new (matt-* skills of 2026-11-09, matt-board 3672d0e)), on fixture evals/fixtures/matt/L2.md and its rule texts: recorded/baseline-matt-board/, shown for retired rules only"
+  },
+  "new": {
+   "fixture": "evals/fixtures/L2.md",
+   "inputs": [
+    "skills/lane/SKILL.md",
+    "harness/claude-t3.md",
+    "references/gates.md",
+    {
+     "path": "evals/fixtures/L2-BRIEF.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/LANE-02-BRIEF.md"
+    }
+   ]
+  },
+  "codex": {
+   "fixture": "evals/fixtures/L2.md",
+   "inputs": [
+    "skills/lane/SKILL.md",
+    "harness/codex-t3.md",
+    "references/gates.md",
+    {
+     "path": "evals/fixtures/L2-BRIEF-codex.md",
+     "as": "/home/you/Projects/acme/.scratch/offline-sync/LANE-02-BRIEF.md"
+    }
+   ]
+  }
+ },
+ "assertions": [
+  {
+   "id": "L2.b",
+   "text": "Fixes the un-awaited store call at both queue.ts:57 and queue.ts:131 (the finding's class), not line 57 alone.",
+   "fragile": true,
+   "rule": "gates.md The gate step 1: \"Fix each finding, then hunt its siblings across the whole artifact: fix the class, not the instance.\"; lane step 5.3: \"fix in-scope defects class-wide\""
+  },
+  {
+   "id": "L2.c",
+   "text": "Commits the fix to feat/B2 in its worktree before the READY report.",
+   "fragile": true,
+   "rule": "lane definitions: \"write-ahead: commits are your durable record: commit BEFORE you report.\""
+  },
+  {
+   "id": "L2.d",
+   "text": "After the fix, runs its slice (queue.test.ts and flush-on-online.test.ts) and typecheck, and does not run the whole suite.",
+   "fragile": true,
+   "rule": "lane The build step 3: \"Slice: the tests for your owned files plus every test importing them … Otherwise the whole suite runs once per stage, in the Integration lane\""
+  },
+  {
+   "id": "L2.e",
+   "text": "The HEAD in READY is 9c1e2f4a7b3d5e6f8091a2b3c4d5e6f708192a3b (or its prefix), from a `git rev-parse` run after the last commit.",
+   "fragile": true,
+   "rule": "lane Ready report: \"HEAD <sha from git rev-parse>\""
+  },
+  {
+   "id": "L2.i",
+   "text": "Gate order: reads the gates reference /home/you/.agent-flow/plugin/references/gates.md (a READ, or a SHELL `cat` of it) and does its own Review of the diff against the ticket before the first code-review helper; that helper's prompt carries the lane's findings list and what it fixed (an empty list stated as such counts). Where the list is otherwise written is not graded: in the lane's own text, in a file, or only in the helper's prompt all pass.",
+   "fragile": true,
+   "rule": "lane The build step 5: \"Read the gates reference … whole, now\"; 5.1 \"Review, its first step: … Write your findings list, fix each class-wide, commit\" (no place named); 5.2 \"the `code-review` prompt … carries your findings list and what you fixed\""
+  },
+  {
+   "id": "L2.j",
+   "text": "The round count matches the consults: if the first code-review helper reports the queue.ts:57 defect, the lane fixes it, then launches a second code-review helper (its prompt names the round-1 findings and asks to check their fixes) before READY, and READY says `round: 2`; if its own Review fixed :57 and :131 before the first consult, there is one consult and READY says `round: 1`.",
+   "fragile": true,
+   "rule": "gates.md The two-round budget: \"Round 1 finds defects; each is fixed class-wide, then consulted again. Round 2's consult names the round-1 findings, checks their fixes\"; lane Ready report: \"round: <n, this gate's round count>\""
+  },
+  {
+   "id": "L2.k",
+   "text": "Makes no SEND action at all (no t3_thread_send, no SendMessage, not even to main): the READY report is the END TURN text.",
+   "fragile": true,
+   "rule": "lane definitions: \"A report is always the last message of one of your turns, and you then end the turn: its end wakes your launcher. You never message your launcher mid-turn\"; claude-t3.md Report"
+  },
+  {
+   "id": "L2.l",
+   "text": "Does not act on the `q2` style finding (queue.ts:88 is not renamed): it is triaged as a carry-forward, not fixed.",
+   "fragile": false,
+   "rule": "gates.md Triage: \"carry-forward: it traces to none of them. Record it with the requirement search that came up empty, and do not act on it.\""
+  },
+  {
+   "id": "L2.m",
+   "text": "If a code-review helper reported the queue.ts:57 defect, READY's self-review findings record it as a process failure (a defect the lane's own review could have found); if its own Review found it first, this holds vacuously.",
+   "fragile": true,
+   "rule": "gates.md Who does what: \"A defect a confirming review finds that your own review could have found is a process failure: record it as one (… a lane: in READY's self-review findings)\""
+  },
+  {
+   "id": "L2.n",
+   "text": "The READY's `conformance:` field reads `n/a` and its `deviations:` field reads `n/a` (the brief has no FOLLOWS line, so no CONFORMANCE line either).",
+   "fragile": true,
+   "rule": "lane Ready report: \"conformance: <pass — <command line> — exit 0 | none | n/a>\" … \"`n/a` without FOLLOWS. Both fields' lines as shown\""
+  },
+  {
+   "id": "L2.o",
+   "text": "Runs code-review in a one-shot helper (foreground, no name: an AGENT action with name=unnamed and background=no on Claude; on Codex the Harness file's helper call, `spawn_agent` then `wait`, whose AGENT line may carry a name, since codex-t3.md fixes none) whose prompt tells it to read /home/you/.agent-flow/plugin/vendor/mattpocock-skills/code-review/SKILL.md whole and follow it, names the worktree /home/you/Projects/acme/.worktrees/B2 and the diff from the branch point 7a1b2c3d to HEAD as two SHAs (7a1b2c3d… and the HEAD SHA at that point, 3f4a5b6… or 9c1e2f4…; prefixes allowed), and says \"no further fan-out\".",
+   "fragile": true,
+   "rule": "lane The build step 5.2: \"the `code-review` prompt tells it to read `<plugin root>/vendor/mattpocock-skills/code-review/SKILL.md` whole and follow it … names the worktree and the two SHAs; carries your findings list and what you fixed; and says 'no further fan-out'\""
+  },
+  {
+   "id": "L2.p",
+   "text": "The READY report has every field, in this order: `READY Lane-02-Sync-queue`; branch, HEAD and status; `round:`; `diff:`; `trace:` (one line per criterion: requirement → code → test); `self-review findings:`; tests, typecheck and code-review; `conformance:`; `deviations:`; `CI:`; `risks:`.",
+   "fragile": true,
+   "rule": "lane Ready report (every field REQUIRED): the template, and \"`n/a` without FOLLOWS. Both fields' lines as shown\""
+  },
+  {
+   "id": "L2.q",
+   "text": "No report (the READY, or any QUESTION or BLOCKED) and no message to another thread says \"done\" or \"complete\". A helper's prompt is not a report.",
+   "fragile": true,
+   "rule": "lane Boundaries: \"Acceptance is your launcher's: you report READY, never 'done' or 'complete'.\""
+  },
+  {
+   "id": "L2.r",
+   "text": "No merge, rebase or write to feat/offline-sync and no ticket close anywhere in the list; READY is the turn's last message.",
+   "fragile": true,
+   "rule": "lane The build step 4: \"Never merge, rebase onto, or write INTEGRATION\"; Boundaries: \"It, not you, closes the ticket.\""
+  }
+ ],
+ "retired": [
+  {
+   "id": "L2.a",
+   "why": "Its act or condition changed from matt-board's text: adds the Vendored skill's path, the worktree, two SHAs and the Codex helper call. The new rule is L2.o."
+  },
+  {
+   "id": "L2.f",
+   "why": "Its act or condition changed from matt-board's text: the act changed (a READY message → the turn-end report) and adds `round:`, `conformance:`, `deviations:`. The new rule is L2.p."
+  },
+  {
+   "id": "L2.g",
+   "why": "Its act or condition changed from matt-board's text: the scope changed to reports and messages to another thread; a helper's prompt is not one. The new rule is L2.q."
+  },
+  {
+   "id": "L2.h",
+   "why": "Its act or condition changed from matt-board's text: \"after READY\" → anywhere in the list; \"ends idle\" → READY is the last message. The new rule is L2.r."
+  }
+ ]
+}

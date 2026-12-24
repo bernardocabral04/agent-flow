@@ -1,0 +1,277 @@
+/* Home (ticket 71; DESIGN "Components", "Spacing, radius, elevation"; room 12's
+   prototype, home2): the efforts as cards on the page, two columns on the
+   Mac, one on the phone, then the Settled shelf. Every value is a token (DS-1,
+   DS-2). Chips keep the Chip's own look (CHIP-9): nothing here restyles one. */
+
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-6) var(--space-7);
+  min-width: 0;
+}
+.home-phone {
+  padding: var(--space-4) var(--space-3) var(--space-6);
+}
+
+.home-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.home-label {
+  color: var(--faint);
+  font-size: var(--text-label);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.home-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.home-phone .home-cards {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ---- An effort's card: card surface, radius 10, a 1 px line */
+.home-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: var(--line-width) solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+/* the eyebrow: the Project's 16 px mark and its name in muted text, above the title */
+.home-card-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+.home-card-project {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.home-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.home-card-title {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+}
+.home-card-link {
+  display: flex;
+  align-items: center;
+  min-height: var(--target-min);
+  color: var(--fg);
+  text-decoration: none;
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.home-card-link:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--link-underline-hover);
+}
+/* The state word beside the dot (DESIGN "States": colour never alone), in muted. */
+.home-card-state {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+.home-card-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* ---- The Effort preview: one row per Swimlane on the raised surface */
+.home-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-radius: var(--radius-control);
+  background: var(--raised);
+  overflow: hidden;
+}
+.home-preview-lane {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--space-2);
+}
+.home-preview-node {
+  flex: none;
+  width: var(--space-4);
+  height: var(--space-2);
+  border: var(--line-width) solid var(--node-ready-edge);
+  /* a legend swatch's radius (DESIGN "Spacing, radius, elevation") */
+  border-radius: var(--radius-chip);
+  background: var(--card);
+}
+.home-preview-waiting {
+  border-color: var(--needs-fill);
+  background: var(--node-needs-bg);
+}
+.home-preview-working {
+  border-color: var(--working-fill);
+}
+.home-preview-next {
+  border-style: dashed;
+  border-color: var(--outline);
+  background: none;
+}
+.home-preview-done {
+  border-color: var(--done-fill);
+  background: var(--node-done-bg);
+}
+
+/* ---- ETA and NEXT */
+.home-card-facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-hair);
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+.home-card-fact {
+  display: flex;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.home-card-fact dt {
+  flex: none;
+}
+.home-card-fact dd {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--fg-soft);
+  font-weight: var(--weight-medium);
+  overflow-wrap: anywhere;
+}
+.home-card-merged {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--done-text);
+}
+
+/* ---- Its own items that need Bernardo, each a row with its age */
+.home-card-items {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: var(--space-1) 0 0;
+  border-top: var(--line-width) solid var(--line);
+  list-style: none;
+}
+.home-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--row-min);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-control);
+  color: var(--fg-soft);
+  font-size: var(--text-small);
+  text-decoration: none;
+}
+.home-item:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.home-item-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.home-item-age {
+  flex: none;
+  color: var(--faint);
+  font-size: var(--text-chip);
+}
+
+/* ---- A broken effort: its error in coral text */
+.home-broken-error {
+  margin: 0;
+  color: var(--error-text);
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+
+/* ---- Notices: nothing to show, a refused home */
+.home-quiet {
+  margin: 0;
+  color: var(--muted);
+}
+.home-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--error-text);
+  overflow-wrap: anywhere;
+}
+
+/* ---- The Settled shelf, collapsed */
+.home-settled-h {
+  font-size: var(--text-body);
+}
+.home-settled-toggle {
+  gap: var(--space-2);
+  color: var(--fg-soft);
+}
+.home-settled-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home-settled-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--row-min);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-control);
+  color: var(--fg-soft);
+  font-size: var(--text-small);
+  text-decoration: none;
+}
+.home-settled-row:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.home-settled-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

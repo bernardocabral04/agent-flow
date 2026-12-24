@@ -1,0 +1,3 @@
+["main", 0, {"verb": "open", "repoRoot": "/home/b/acme", "scratchDir": "/home/b/acme/.scratch/e", "title": "acme", "environment": "env-af-seam1", "main": {"harness": "claude-t3", "threadId": "t-main"}}]
+["main", 1000, {"verb": "ticket", "path": "/home/b/acme/.scratch/e/issues/04-which.md", "id": "decision:04", "title": "Which one?", "type": "grilling", "blockers": []}]
+["room:04", 2000, {"verb": "create", "address": {"harness": "claude-t3", "threadId": "t-r4"}, "agent": {"provider": "anthropic", "model": "claude-opus-5-5"}, "ticket": "decision:04", "name": "room-4", "kind": "grilling", "type": "technical", "resolvedPath": "/home/b/acme/.scratch/e/RESOLVED-04.md"}]

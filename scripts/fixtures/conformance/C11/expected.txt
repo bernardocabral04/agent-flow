@@ -1,0 +1,5 @@
+CHIP-14 web/src/ui/QueuedChip.tsx: no QueuedChip
+CHIP-14 web/src/ui/QueuedChip.tsx: no title
+CHIP-14 web/src/ui/ReadOnlyChip.tsx: export function ThreadReadOnlyChip() {
+CHIP-14 web/src/ui/SizeChip.tsx: no title
+CHIP-14 web/src/ui/SizeChip.tsx: no data-* attribute

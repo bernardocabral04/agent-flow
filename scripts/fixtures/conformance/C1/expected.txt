@@ -1,0 +1,11 @@
+DS-1 web/src/views/Card.css: color: #fa0;
+DS-1 web/src/views/Card.css: background: hsl(120 50% 50%);
+DS-1 web/src/views/Card.css: outline-color: #ffeedd;
+DS-1 web/src/views/Card.css: fill: #ffeedd80;
+DS-1 web/src/views/Card.css: stroke: #abcd;
+DS-1 web/src/views/Card.css: caret-color: rgb(1 2 3);
+DS-1 web/src/views/Card.css: accent-color: hsla(1 2% 3% / 0.5);
+DS-1 web/src/views/Card.css: text-decoration-color: oklch(0.5 0.1 20);
+DS-1 web/src/views/Card.tsx: return <div style={{ color: "rgba(0, 0, 0, 0.5)" }} />;
+DS-1 web/src/views/Card.tsx: return <path fill="#c0ffee" />;
+DS-1 web/src/views/Card.tsx: color: #c0ffe0;
