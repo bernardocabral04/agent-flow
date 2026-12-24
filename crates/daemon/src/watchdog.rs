@@ -122,12 +122,13 @@
 //! for before still asks, or while the ring rule's alarm stands. Otherwise
 //! nothing asked main in between, and the new ring counts alone. Nothing
 //! counts from before main last linked (a turn taken while T3 did not answer
-//! was never seen) or before the last silence ended: a ring from before with
-//! a row that still asks counts from there, whatever rings after it (ticket
-//! 71), and one whose rows all ended counts no more. A pass judges Drill late
-//! once its rings are sent, so an answer time that passed by then is acted on
-//! in that pass; a held ring T3 took only later dates the alarm from itself,
-//! for its pushes are timed from its `since`.
+//! was never seen) or before the last silence ended (but for what a short
+//! silence leaves, above): a ring from before with a row that still asks
+//! counts from there, whatever rings after it (ticket 71), and one whose rows
+//! all ended counts no more. A pass judges Drill late once its rings are
+//! sent, so an answer time that passed by then is acted on in that pass; a
+//! held ring T3 took only later dates the alarm from itself, for its pushes
+//! are timed from its `since`.
 //!
 //! **Named deadlines** (RS-8), each per effort, each a pass of that effort
 //! when it fires: [`MAIN_DOWN_DEADLINE`] (the 3 minutes), [`DRILL_LATE_DEADLINE`]
@@ -1890,8 +1891,8 @@ fn main_ring(kept: &EffortWatch) -> Option<&KeptRing> {
 /// asking within its answer time: past it with nothing asking, there was
 /// nothing to answer. That last holds only for a ring sent since main last
 /// linked (a turn taken in the gap was not seen) and since the last silence
-/// (main waited on Bernardo; ticket 68). One that counts does so from no
-/// earlier than there ([`answer_from`]; ticket 71).
+/// (main waited on Bernardo; ticket 68). Since when one counts is
+/// [`answer_from`]'s (ticket 71).
 fn earlier_ring<'a>(kept: &'a EffortWatch, wanted: &RingWanted) -> Option<&'a KeptRing> {
     let ring = kept
         .rings

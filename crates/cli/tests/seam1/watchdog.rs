@@ -981,9 +981,7 @@ fn a_ring_after_a_link_still_counts_for_a_row_that_began_within_its_answer_time(
     dog.at(rung_at + MIN);
     t3_gap(&dog, effort, rung_at + 3 * MIN, &[main, &lane], || {});
     dog.at(rung_at + 4 * MIN);
-    dog.after(effort, "asking=2 rung=0", || {
-        ready_lane(&dog, effort, main, 2);
-    });
+    ready_lane(&dog, effort, main, 2);
     dog.at(rung_at + 5 * MIN);
     assert_eq!(dog.rings(), vec![main, main]);
 
@@ -1426,9 +1424,12 @@ fn a_silence_an_older_version_kept_no_word_of_restarts_mains_limits_when_it_ends
     silence_only_the_grace_saw("older-2026-12-13", false);
 }
 
-/// build:`n` recorded with its lane, `ready` for main's review.
+/// build:`n` recorded with its lane, `ready` for main's review, and a pass
+/// that read it so over: its row asks from now. Between the writes the row
+/// asks and stops, so no pass before the last one says it.
 fn ready_lane(dog: &Dog, effort: &str, main: &str, n: u32) {
     let (ticket, lane) = (format!("build:{n:02}"), format!("{main}-lane-{n}"));
+    dog.show(&lane, "dispatch");
     dog.write(effort, "main", build(n, &format!("src/{n}.rs")));
     dog.write(effort, "main", state(&ticket, "working"));
     dog.write(
@@ -1437,7 +1438,14 @@ fn ready_lane(dog: &Dog, effort: &str, main: &str, n: u32) {
         attach(&format!("lane-{n}"), "lane", &ticket, &lane),
     );
     dog.write(effort, "main", state(&ticket, "ready"));
-    dog.show(&lane, "dispatch");
+    let now = dog.now();
+    dog.until(effort, "the lane's row asking", |m| {
+        let row = row(m, &ticket);
+        row["diagnosis"] == "READY-UNREVIEWED" && row["askingSince"] == now
+    });
+    dog.after(effort, "rung=0", || {
+        dog.write(effort, "main", json!({ "verb": "next", "line": "wait" }));
+    });
 }
 
 #[test]
@@ -1456,7 +1464,7 @@ fn a_short_silence_keeps_the_limit_of_the_late_row_alone() {
     });
     let asked = asking_since(&dog.model(effort), "build:01");
     dog.at(asked + 36 * MIN);
-    dog.after(effort, "asking=2", || ready_lane(&dog, effort, main, 2));
+    ready_lane(&dog, effort, main, 2);
     dog.at(asked + 45 * MIN);
     let alarm = dog.alarm(effort);
     assert_eq!(alarm["since"], asked + 45 * MIN, "{alarm}");
@@ -1466,7 +1474,7 @@ fn a_short_silence_keeps_the_limit_of_the_late_row_alone() {
         dog.write(effort, "main", ask("fyi", None));
     });
     dog.at(asked + 47 * MIN);
-    dog.after(effort, "asking=3", || ready_lane(&dog, effort, main, 3));
+    ready_lane(&dog, effort, main, 3);
     let spoke = asked + 66 * MIN;
     dog.at(spoke);
     dog.after(effort, "alarm=drill-late", || {
