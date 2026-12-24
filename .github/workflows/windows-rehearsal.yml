@@ -1,0 +1,84 @@
+# Windows rehearsal: tries, on GitHub's Windows runner, what an install needs
+# from Windows (ADR 0052, 0054), started by hand only (`workflow_dispatch`). It
+# is a rehearsal and proves nothing by itself. It writes nothing to the repo and
+# reads no secret, and its log is public.
+#
+# The job only sets up Bun and runs `scripts/rehearse-windows.ts` of the commit
+# it is given. A new check goes there, never here. A change to this file runs
+# from its own branch: `gh workflow run windows-rehearsal.yml --ref <branch>`.
+
+name: Windows rehearsal
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: The commit whose script runs, 40 hex digits
+        type: string
+        required: true
+      part:
+        description: The part to rehearse
+        type: choice
+        required: true
+        options:
+          - task
+          - ports
+          - idle
+          - install
+          - all
+      version:
+        description: A test Release, such as 0.2.0-test.1 (only for install and all)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+# Not bash: Git's own would put its whoami, curl and tar before Windows's.
+defaults:
+  run:
+    shell: pwsh
+
+jobs:
+  rehearse:
+    name: ${{ inputs.part }}
+    # This image has WSL 2 preinstalled, with no distro.
+    runs-on: windows-2025
+    timeout-minutes: 120
+    env:
+      COMMIT: ${{ inputs.commit }}
+      PART: ${{ inputs.part }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - name: Check the commit's form
+        run: |
+          if ($env:COMMIT -cnotmatch '^[0-9a-f]{40}$') {
+            Write-Output "::error::commit must be 40 hex digits"
+            exit 1
+          }
+
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit }}
+          persist-credentials: false
+
+      - name: Check that the script exists
+        run: |
+          if (-not (Test-Path -PathType Leaf scripts/rehearse-windows.ts)) {
+            Write-Output "::error::this commit has no scripts/rehearse-windows.ts"
+            exit 1
+          }
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.2
+
+      - name: Rehearse
+        run: |
+          $arguments = @($env:PART)
+          if ($env:VERSION -and $env:PART -in 'install', 'all') {
+            $arguments += '--version', $env:VERSION
+          }
+          bun scripts/rehearse-windows.ts @arguments
