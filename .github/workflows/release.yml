@@ -1,0 +1,141 @@
+# Release: builds, proves and attests the three programs of one commit, started
+# by hand only (`workflow_dispatch`; ADR 0058, REL-11). It writes nothing to
+# the repo and reads no secret: signing and publishing are
+# `scripts/publish-release.ts`, on the publisher's machine.
+#
+# Each job only sets up the tools and runs `scripts/build-release.ts` of the
+# commit it is given, which builds the program, proves it and leaves the archive
+# in `dist/`. A new step of the build goes there, never here. A change to this
+# file runs from its own branch: `gh workflow run release.yml --ref <branch>`.
+#
+# The attestation names the commit the run was started from (`--ref`), which the
+# publish command compares with the commit it asked for.
+
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: The commit to build, 40 hex digits
+        type: string
+        required: true
+      version:
+        description: The Release's version, such as 0.2.0 or 0.2.0-test.1
+        type: string
+        required: true
+      test:
+        description: Build a test Release
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: ${{ matrix.program }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Ubuntu 22.04's glibc, 2.35, is the oldest a program runs on.
+          - program: linux-x64
+            runner: ubuntu-24.04
+            container: ubuntu:22.04
+          - program: linux-arm64
+            runner: ubuntu-24.04-arm
+            container: ubuntu:22.04
+          - program: macos-arm64
+            runner: macos-15
+            container: ""
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.container }}
+    timeout-minutes: 120
+    env:
+      COMMIT: ${{ inputs.commit }}
+      VERSION: ${{ inputs.version }}
+      TEST: ${{ inputs.test }}
+      PROGRAM: ${{ matrix.program }}
+    steps:
+      - name: Check the commit's form
+        run: |
+          if ! [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::commit must be 40 hex digits"
+            exit 1
+          fi
+
+      # The image has none of these. git comes before the checkout, which would
+      # otherwise download the files without a repo; build-essential brings the
+      # C compiler and readelf.
+      - name: Set up the container
+        if: matrix.container != ''
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential ca-certificates curl git unzip
+
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit }}
+          persist-credentials: false
+
+      - name: Check that the script exists
+        run: |
+          if [ ! -f scripts/build-release.ts ]; then
+            echo "::error::this commit has no scripts/build-release.ts"
+            exit 1
+          fi
+
+      # The checkout belongs to the runner's user and the container runs as
+      # root, so git refuses it unless told. `--system` holds under any HOME.
+      - name: Mark the checkout safe
+        if: matrix.container != ''
+        run: git config --system --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Set up rustup
+        if: matrix.container != ''
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
+            sh -s -- -y --no-modify-path --profile minimal --default-toolchain none
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      # rustup reads the channel and components from rust-toolchain.toml.
+      - name: Set up Rust
+        run: rustup toolchain install
+
+      - name: Set up nextest
+        uses: taiki-e/install-action@6b1983e84476c97f6b18dcdbcd440e2c7b9cb579 # v2.91.0
+        with:
+          tool: cargo-nextest
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.2
+
+      - name: Build and prove the program
+        run: |
+          args=(--program "$PROGRAM" --version "$VERSION")
+          if [ "$TEST" = true ]; then args+=(--test); fi
+          bun scripts/build-release.ts "${args[@]}"
+
+      - name: Attest the archive
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/agent-flow-${{ inputs.version }}-${{ matrix.program }}.tar.gz
+
+      - name: Upload the archive
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: agent-flow-${{ inputs.version }}-${{ matrix.program }}.tar.gz
+          path: dist/agent-flow-${{ inputs.version }}-${{ matrix.program }}.tar.gz
+          if-no-files-found: error
