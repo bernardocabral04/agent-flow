@@ -42,7 +42,7 @@ None of the Windows part has been run. It is read from the docs and source of WS
 
 - On Windows nothing runs between a restart and the sign-in, and signing out stops everything. The guide says to lock the screen instead. Closing the lid still sleeps the laptop.
 - When WSL stops, T3 continues the cut turns when it is back, as after any restart of T3.
-- The same yes covers the steps in the distro that need `sudo`: linger, and, below WSL 3.1.0, turning off Ubuntu's `systemd-timesyncd`, which fights WSL's own clock. The gate refuses a proof more than 60 s off.
+- The same yes covers the steps in the distro that need `sudo`: linger, and, below WSL 3.1.0, turning off Ubuntu's `systemd-timesyncd`, which fights WSL's own clock. The device session refuses a proof more than 60 s off.
 - WSL's PATH carries Windows folders with spaces, which the Release refuses today (`SAFE_PATH`, `scripts/release.ts`). They are left out of the daemon's PATH.
 - Repos belong on the distro's disk, not under `/mnt/c`.
 - The Release writes outside the Linux home for the first time, and sets up T3's service on Linux too (REL-1, REL-5; ticket 11).

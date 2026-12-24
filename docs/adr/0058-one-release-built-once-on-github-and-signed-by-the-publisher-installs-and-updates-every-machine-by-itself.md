@@ -21,7 +21,7 @@ Every machine used to build Agent Flow from a clean clone, with Rust, a C compil
 
 **Installing**
 - `curl -fsSL https://github.com/bernardocabral04/agent-flow/releases/latest/download/install.sh | sh`. The script picks the program for the machine, checks its SHA-256 and hands over to it.
-- The install steps live in the `agent-flow` program itself, in Rust. They still put the plugin in Claude Code and Codex, with no marketplace, so daemon and skills are always one version.
+- The install steps live in the `agent-flow` program itself, in Rust. They still put the plugin in Claude Code and Codex, from the Release's own directory as a local marketplace, never a public one, so daemon and skills are always one version.
 - A machine with no program for it, or with an older system, gets a clear message and nothing is installed.
 
 **Updating**
@@ -49,7 +49,7 @@ Every machine used to build Agent Flow from a clean clone, with Rust, a C compil
 
 ## Consequences
 
-- **Prove first:** that this account can run GitHub Actions. No run exists yet. If it cannot, where a Release is built is decided again.
+- **Proven on 2026-12-24:** this account can run GitHub Actions (one whole CI run, on Linux x64). The arm64 and macOS runners are still to be tried; if one of them cannot be used, where its program is built is decided again.
 - The signature protects Updates. A first install trusts GitHub.
 - A lost or stolen key means a new key, and every machine installs again by hand.
 - An open effort may change skills between two turns.

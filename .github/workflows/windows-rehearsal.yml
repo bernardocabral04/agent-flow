@@ -78,5 +78,7 @@ jobs:
       - name: Rehearse
         run: |
           $arguments = @($env:PART)
-          if ($env:VERSION) { $arguments += '--version', $env:VERSION }
+          if ($env:VERSION -and $env:PART -in 'install', 'all') {
+            $arguments += '--version', $env:VERSION
+          }
           bun scripts/rehearse-windows.ts @arguments

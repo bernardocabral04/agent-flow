@@ -2,7 +2,7 @@
 status: accepted
 ticket: decision:06 (effort agent-flow-2026-12-24, Room 06)
 date: 2026-12-24
-amends: 0005, 0031 and 0034 (their "only Bernardo" is the User of each Environment), 0051 (its "the person" is the User), by reference; their text is unchanged
+amends: 0005 (its Allowed login is the User's), 0031 and 0034 (their "only Bernardo" is the User of each Environment), 0009 and 0030 (the heading of a Send and of an answer), 0024 (the language rooms speak), 0051 (its "the person" is the User), by reference; their text is unchanged
 ---
 
 # An install belongs to one person, the texts call them the user, and nothing of theirs comes back to the publisher

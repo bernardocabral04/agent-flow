@@ -2,7 +2,7 @@
 status: accepted
 ticket: decision:13 (effort agent-flow-2026-12-24, Room 13)
 date: 2026-12-24
-amends: 0037 (`init` is no longer invoked by Bernardo only), 0027 (the terminal path: an agent may take it on a Start request)
+amends: '0037 (`init` is no longer invoked by Bernardo only), 0027 (the terminal path: an agent may take it on a Start request)'
 ---
 
 # An agent may start an effort when the person asked for it, by one rule in T3 and in the terminal, and the effort shows who started it

@@ -22,7 +22,7 @@ Every build ran the drill: main at the end of each turn and after each merge, th
 | Main down; the pushes for rooms, asks and the PR; T3's permission prompts | yes | yes |
 | The Dispatch check: which tickets may start, and what the others wait for | yes | yes |
 
-- **Off, a stopped lane is main's to notice when T3 wakes it.** A lane whose turn ended with no `READY`, `BLOCKED` or `QUESTION`, or failed, is handled in that turn, by the same steps as the recovery ladder: wake, re-spawn, then a hard stop.
+- **Off, a stopped lane is main's to notice when T3 wakes it.** A lane whose turn ended with no `READY`, `BLOCKED` or `QUESTION`, or failed, save the two ends the `build` skill expects (a hold after `accepted`, a repeat of its last report), is handled in that turn, by the same steps as the recovery ladder: wake, re-spawn, then a hard stop.
 - **Off, nobody is told of the rest.** A lane hung inside a turn, or an effort in which nothing moves and nothing waits on the user, raises no push and no ring. The Board shows how long there has been no sign, for whoever looks.
 - **The user decides, at any moment, both ways:** at invocation, by telling main, or with a switch on the effort's page. The last change wins. Main may propose the drill in the ask that lists the tickets; unanswered, it stays off.
 - **The effort's page always says in words** whether the drill is on or off.

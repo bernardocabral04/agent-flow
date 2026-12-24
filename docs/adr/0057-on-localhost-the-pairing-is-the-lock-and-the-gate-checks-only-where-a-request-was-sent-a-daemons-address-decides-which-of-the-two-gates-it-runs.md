@@ -9,7 +9,7 @@ amends: 0005 (a second gate, for localhost; Funnel is checked only on a tailnet)
 
 The gate of ADR 0005 asks Tailscale who is calling. An install with no Tailscale (ADR 0052) has nobody to ask: any program, account or web page on the computer can reach a loopback port, and an address of `127.0.0.1` proves nothing. Today such a daemon does not even start.
 
-What already works without Tailscale is the device session of ADR 0034: every request but the pairing ones is signed by a key that never leaves a paired browser.
+What already works without Tailscale is the device session of ADR 0034: every request is signed by a key that never leaves a paired browser, save the pairing ones, a CORS preflight, and those that carry a ticket a signed request minted.
 
 Nothing here has been run on Windows.
 
@@ -23,7 +23,7 @@ Nothing here has been run on Windows.
   | `https://<name>.ts.net`, on any port | tailnet: ADR 0005, unchanged |
   | missing, or anything else | a live daemon does not start, and says why |
 
-  Whether Tailscale is installed or running never decides it. A wrong edit locks out rather than opens: a proof is bound to `serve_url` (`session.rs`), so browsers paired at the other address are refused.
+  Whether Tailscale is installed or running never decides it. A wrong edit locks out rather than opens: a proof is bound to `serve_url` (`session.rs`), so browsers paired at the other address are refused while the daemon is at this one. `agent-flow way-in`, which changes it on purpose, also ends every session, so that going back does not let an old pairing in (ADR 0056).
 - **The gate on localhost** lets a request through when all of these hold:
   1. `Host` is exactly the listener's own address: `127.0.0.1:4480` for the API, `127.0.0.1:4481` for Prototypes.
   2. It carries no header that Tailscale or a proxy adds (`Tailscale-*`, `X-Forwarded-*`, `Forwarded`).
@@ -56,7 +56,7 @@ Nothing here has been run on Windows.
   | ID | Rule | Example | Check |
   |---|---|---|---|
   | API-2 | Superseded by API-9. | none | retired |
-  | API-9 | Every request passes two layers, applied once to the whole router in `api/mod.rs`: the gate, then the device session (ADR 0034: a request signed by the paired device key). The gate has one rule per Way in, read from the Instance's `serve_url` alone. Tailnet: ADR 0005's checks, unchanged. Localhost (ADR 0057): `Host` is exactly the listener's own `127.0.0.1` address and port, no header of Tailscale's or of a proxy is present, and an `Origin`, when there is one, is the page's. A live daemon whose `serve_url` is missing or is neither kind does not start. No handler checks either layer or reads a header the gate judges: it asks the gate what it found. Only the pairing routes skip the device session, by a flag in their `ROUTES` entry. Nothing skips the gate. | crates/daemon/src/gate.rs, crates/daemon/src/api/mod.rs | review |
+  | API-9 | Every request passes two layers, applied once to the whole router in `api/mod.rs`: the gate, then the device session (ADR 0034: a request signed by the paired device key or, on the events, image and Prototype routes, one that carries a ticket such a request minted). A CORS preflight from the page passes the gate alone. The gate has one rule per Way in, read from the Instance's `serve_url` alone. Tailnet: ADR 0005's checks, unchanged. Localhost (ADR 0057): `Host` is exactly the listener's own `127.0.0.1` address and port, no header of Tailscale's or of a proxy is present, and an `Origin`, when there is one, is the page's. A live daemon whose `serve_url` is missing or is neither kind does not start. No handler checks either layer or reads a header the gate judges: it asks the gate what it found. Only the pairing routes skip the device session, by a flag in their `ROUTES` entry. Nothing skips the gate. | crates/daemon/src/gate.rs, crates/daemon/src/api/mod.rs | review |
 
   Offenders today:
 

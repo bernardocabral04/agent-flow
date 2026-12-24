@@ -13,7 +13,7 @@ The flow was written for one T3 setup: instances named `claude-<pool>` and `code
 
 **One provider is enough.** The install puts the plugin in each harness it finds and stops only when it finds none. With one provider, review on another provider (CAP-10) and Sub-sessions on another (CAP-8) are missing: `init` says so once, the judge's helper reviews, and the PR lists the tickets, as ADR 0036 already has it.
 
-**Each launch asks T3.** T3 names every instance's driver, whether it is enabled and signed in, and its models. Nothing is read from an instance's name, and no choice is stored.
+**Each launch asks T3.** T3 names every instance's driver, whether it is enabled and signed in, and its models. No driver, provider or Pool is read from an instance's name, and no choice is stored; a common suffix only breaks a tie, below.
 - Main runs on the instance the user started it in, and its Sub-sessions run on the same one.
 - The other provider's instance is one of the other driver that is ready: the one with the same suffix when there is one, else the first ready.
 - A model is chosen from the instance's live list, by what the work asks (strong to judge and decide, ordinary to build, light for helpers), and used exactly as listed. No text or code fixes a model id, and the `openai/` prefix goes. A pin still wins.
