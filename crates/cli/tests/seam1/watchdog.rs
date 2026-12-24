@@ -1721,7 +1721,7 @@ fn a_failed_read_before_a_short_silence_restarts_no_limit() {
     chmod(&aside, 0o000);
     dog.show(&format!("{main}-lane"), "dispatch");
     dog.daemon().wait_for("a failed read", ARRIVAL, |d| {
-        d.stderr().contains("was not read")
+        d.stderr().contains(&format!("{effort} was not read"))
     });
     // The next read that does not fail finds the FYI open.
     dog.at(asked + 47 * MIN);
@@ -1909,13 +1909,12 @@ fn a_rung_row_that_turns_after_a_link_or_a_silence_keeps_the_answer_time() {
     assert_eq!(dog.alarm(effort)["since"], alarm["since"], "the same alarm");
 }
 
-#[test]
-fn a_t3_gap_while_an_effort_cannot_be_read_restarts_mains_limits() {
-    // Ticket 71, round 1 (the pairs walked by hand): BLOCKED at 0, its reads
-    // fail from 43, T3 is gone from 44 to 45, and it reads again at 50: main
-    // has its 45 minutes from 45.
+/// BLOCKED at 0, T3 gone from 44 to 45, and `effort`'s reads fail from 43, or
+/// (`read_in_gap`) from 44.5, once a pass read it with main down. It reads
+/// again at 50: main has its 45 minutes from 45.
+fn link_nobody_could_read(effort: &str, read_in_gap: bool) {
     let dog = Dog::running();
-    let (effort, main) = ("blindgap-2026-12-13", "t-blindgap-main");
+    let main = &format!("t-{effort}-main");
     let lane = format!("{main}-lane");
     let asked = busy_world(&dog, effort, main, "blocked");
     let journal = dog
@@ -1929,13 +1928,16 @@ fn a_t3_gap_while_an_effort_cannot_be_read_restarts_mains_limits() {
     let (other, other_main) = ("other-2026-12-13", "t-other-main");
     dog.show(other_main, "dispatch");
     dog.after(other, "main=idle", || dog.open(other, other_main));
-    dog.at(asked + 43 * MIN);
-    chmod(&aside, 0o000);
-    dog.show(&lane, "dispatch");
-    dog.daemon().wait_for("a failed read", ARRIVAL, |d| {
-        d.stderr().contains("was not read")
-    });
+    if !read_in_gap {
+        dog.at(asked + 43 * MIN);
+        chmod(&aside, 0o000);
+        dog.show(&lane, "dispatch");
+        dog.daemon().wait_for("a failed read", ARRIVAL, |d| {
+            d.stderr().contains(&format!("{effort} was not read"))
+        });
+    }
     dog.at(asked + 44 * MIN);
+    let before = dog.mark(effort);
     t3_gap_showing(
         &dog,
         other,
@@ -1946,13 +1948,20 @@ fn a_t3_gap_while_an_effort_cannot_be_read_restarts_mains_limits() {
             (&lane, "dispatch"),
         ],
         "main=idle",
-        || {},
+        || {
+            if read_in_gap {
+                dog.next_pass(effort, before, "main=down");
+                dog.at(asked + 44 * MIN + 30_000);
+                chmod(&aside, 0o000);
+            }
+        },
     );
     // Each failed read is logged once: a second effort's pass after its own
     // says it was tried since the link.
     dog.after(other, "main=idle", || {
         dog.write(other, "main", json!({ "verb": "next", "line": "wait" }));
     });
+    assert_eq!(dog.daemon_lines(&format!("{effort} was not read")), 1);
     dog.at(asked + 50 * MIN);
     chmod(&aside, 0o600);
     dog.after(effort, "main=busy alarm=none", || {
@@ -1962,6 +1971,18 @@ fn a_t3_gap_while_an_effort_cannot_be_read_restarts_mains_limits() {
     assert_eq!(dog.alarm(effort), Value::Null);
     dog.at(asked + 90 * MIN);
     assert_eq!(dog.alarm(effort)["since"], asked + 90 * MIN);
+}
+
+#[test]
+fn a_t3_gap_while_an_effort_cannot_be_read_restarts_mains_limits() {
+    // Ticket 71, round 1 (the pairs walked by hand).
+    link_nobody_could_read("blindgap-2026-12-13", false);
+}
+
+#[test]
+fn a_link_nobody_could_read_after_a_gap_a_pass_saw_is_where_mains_limits_count_from() {
+    // Ticket 71, round 2.
+    link_nobody_could_read("blindlink-2026-12-13", true);
 }
 
 #[test]
@@ -1990,7 +2011,7 @@ fn a_silence_that_ends_after_a_gap_nobody_could_read_counts_from_its_end() {
     chmod(&aside, 0o000);
     dog.show(&lane, "dispatch");
     dog.daemon().wait_for("a failed read", ARRIVAL, |d| {
-        d.stderr().contains("was not read")
+        d.stderr().contains(&format!("{effort} was not read"))
     });
     dog.at(asked + 13 * MIN);
     let shown = [
@@ -2016,24 +2037,25 @@ fn a_silence_that_ends_after_a_gap_nobody_could_read_counts_from_its_end() {
     assert_eq!(dog.alarm(effort)["since"], reads + 45 * MIN);
 }
 
-#[test]
-fn a_ring_for_one_row_is_not_unanswered_for_another_main_answered_before() {
-    // Ticket 71, round 1: main is rung for build:01 at 0 and answers: it
-    // accepts it, and its drill record lists the row as it now is. At 10 it is
-    // rung for build:02 alone, which ends at 12: nothing it was rung for
-    // since its turn still asks, so nothing is late at 15.
+/// Main is rung for build:01 at 0 and takes a turn at 1, in which it leaves
+/// that row asking as it was, or (`accepts`) accepts the ticket and drills. At
+/// 10 it is rung for build:02 alone, which ends at 12: nothing it was rung for
+/// since its turn still asks, so nothing is late at 15.
+fn answered_before(effort: &str, accepts: bool) {
     let dog = Dog::running();
-    let (effort, main) = ("answered-2026-12-13", "t-answered-main");
+    let main = &format!("t-{effort}-main");
     rung_world(&dog, effort, main);
     let rung_at = dog.now();
     dog.at(rung_at + MIN);
     dog.after(effort, "main=busy", || dog.show(main, "launch-thread"));
-    dog.write(effort, "main", state("build:01", "accepted"));
-    dog.write(
-        effort,
-        "main",
-        drill_record(&[("build:01", "ACCEPTED-UNMERGED")]),
-    );
+    if accepts {
+        dog.write(effort, "main", state("build:01", "accepted"));
+        dog.write(
+            effort,
+            "main",
+            drill_record(&[("build:01", "ACCEPTED-UNMERGED")]),
+        );
+    }
     dog.at(rung_at + 10 * MIN);
     ready_lane(&dog, effort, main, 2);
     dog.after(effort, "main=idle rung=1", || dog.show(main, "dispatch"));
@@ -2052,7 +2074,53 @@ fn a_ring_for_one_row_is_not_unanswered_for_another_main_answered_before() {
     dog.at(rung_at + 15 * MIN);
     dog.at(rung_at + 20 * MIN);
     assert_eq!(dog.alarm(effort), Value::Null);
-    assert_eq!(dog.rings(), vec![main, main]);
+    assert_eq!(dog.rings(), vec![main.as_str(), main]);
+}
+
+#[test]
+fn a_ring_for_one_row_is_not_unanswered_for_another_main_answered_before() {
+    // Ticket 71, round 1.
+    answered_before("answered-2026-12-13", true);
+}
+
+#[test]
+fn a_ring_for_one_row_is_not_unanswered_for_one_main_answered_and_left_as_it_was() {
+    // Ticket 71, round 2.
+    answered_before("leftas-2026-12-13", false);
+}
+
+#[test]
+fn a_link_in_the_grace_is_where_mains_limits_count_from_after_another_restart() {
+    // Ticket 71, round 2: BLOCKED at 0, restart at 43, T3 gone from 44 to 45,
+    // and a second restart at 45.5, its grace over at 48.5: due at 90.
+    let mut dog = Dog::new(2);
+    dog.start();
+    dog.advance(GRACE);
+    let (effort, main) = ("gracelink-2026-12-13", "t-gracelink-main");
+    let lane = format!("{main}-lane");
+    let asked = busy_world(&dog, effort, main, "blocked");
+    until_kept(&dog, effort, "the row kept", |e| {
+        e["rows"][0]["askingSince"] == asked
+    });
+    dog.at(asked + 40 * MIN);
+    dog.stop();
+    dog.advance_clock(Duration::from_secs(3 * 60));
+    restart(&mut dog, effort, main, "launch-thread");
+    dog.at(asked + 44 * MIN);
+    let linked = asked + 45 * MIN;
+    let shown = [(main, "launch-thread"), (lane.as_str(), "dispatch")];
+    t3_gap_showing(&dog, effort, linked, &shown, "main=busy", || {});
+    dog.stop();
+    dog.advance_clock(Duration::from_secs(30));
+    // The gap took a connection of its own: one more for this start.
+    dog.fixture.t3().replay(&scene("shell-subscribe"));
+    restart(&mut dog, effort, main, "launch-thread");
+    dog.at(asked + 48 * MIN + 30_000);
+    assert_eq!(dog.alarm(effort), Value::Null);
+    dog.at(linked + 45 * MIN - 1000);
+    assert_eq!(dog.alarm(effort), Value::Null);
+    dog.at(linked + 45 * MIN);
+    assert_eq!(dog.alarm(effort)["since"], linked + 45 * MIN);
 }
 
 #[test]

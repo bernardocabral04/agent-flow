@@ -1889,11 +1889,10 @@ fn an_alarm_a_silence_ends_while_the_daemon_is_stopped_sends_no_emergency_as_the
     assert!(emergencies(&bell).is_empty(), "{:?}", emergencies(&bell));
 }
 
-#[test]
-fn alarms_kept_over_a_restart_still_share_one_emergency_as_the_grace_ends() {
-    // Ticket 71, the control (ADR 0020: efforts that alarm together share one
-    // push): two mains are down past their Emergency when the grace ends.
-    // The watchdog judges one effort at a time; their push waits for both.
+/// Two mains are down past their Emergency when the grace after a restart
+/// ends. The watchdog judges one effort at a time; their push waits for both,
+/// when the efforts could be listed only a minute later (`unlisted`) too.
+fn kept_alarms_share_a_push(unlisted: bool) {
     let mut bell = Bell::new(push_fakes::install, 2);
     bell.start();
     bell.advance(GRACE);
@@ -1922,10 +1921,65 @@ fn alarms_kept_over_a_restart_still_share_one_emergency_as_the_grace_ends() {
         bell.archive(effort, main);
     }
     assert!(emergencies(&bell).is_empty(), "none in the grace");
+    let folder = bell.fixture.instance().efforts_dir();
+    let open = mode(&folder);
+    if unlisted {
+        chmod(&folder, 0o300);
+    }
     bell.advance(GRACE);
+    if unlisted {
+        bell.until_lines("were not listed", 1);
+        chmod(&folder, open);
+        assert!(emergencies(&bell).is_empty(), "none judged yet");
+        bell.advance(Duration::from_secs(60));
+    }
     let sent = emergencies(&bell);
     assert_eq!(sent.len(), 1, "{sent:?}");
     assert_eq!(sent[0]["title"], "2 efforts need you", "{sent:?}");
+}
+
+#[test]
+fn alarms_kept_over_a_restart_still_share_one_emergency_as_the_grace_ends() {
+    // Ticket 71, the control (ADR 0020: efforts that alarm together share one
+    // push).
+    kept_alarms_share_a_push(false);
+}
+
+#[test]
+fn alarms_kept_over_a_restart_share_one_emergency_when_the_efforts_are_listed_a_minute_late() {
+    // Ticket 71, round 2.
+    kept_alarms_share_a_push(true);
+}
+
+#[test]
+fn an_alarm_raised_after_a_grace_whose_end_listed_no_effort_is_still_pushed() {
+    // Ticket 71, round 2, the control: with no alarm kept, no other look is
+    // armed, so nothing waits for one.
+    let mut bell = Bell::new(push_fakes::install, 1);
+    bell.start();
+    bell.pushover_set();
+    let (effort, main) = ("fresh-2026-12-13", "t-fresh-main");
+    bell.open(effort, main);
+    let folder = bell.fixture.instance().efforts_dir();
+    let open = mode(&folder);
+    chmod(&folder, 0o300);
+    bell.advance(GRACE);
+    bell.until_lines("were not listed", 1);
+    chmod(&folder, open);
+    let down = bell.now();
+    bell.archive(effort, main);
+    bell.at(down + 3 * MIN);
+    bell.alarm_row(effort, |alarm| alarm["kind"] == "main-down");
+    bell.at(down + 33 * MIN);
+    assert_eq!(emergencies(&bell).len(), 1);
+}
+
+/// The mode of `path`.
+fn mode(path: &std::path::Path) -> u32 {
+    std::fs::metadata(path)
+        .expect("its mode")
+        .permissions()
+        .mode()
 }
 
 /// Main idle and rung at 0, Drill late at 5, the daemon stopped at 6 with
@@ -2016,10 +2070,7 @@ fn held_alarm(effort: &str, shut: u32, path: impl Fn(&Bell) -> PathBuf, said: &s
     let mut shuts = PathBuf::new();
     let rung_at = restarted_late(&mut bell, effort, 10, |bell| shuts = path(bell));
     bell.barrier();
-    let open = std::fs::metadata(&shuts)
-        .expect("its mode")
-        .permissions()
-        .mode();
+    let open = mode(&shuts);
     chmod(&shuts, shut);
     bell.at(rung_at + 13 * MIN);
     bell.until_lines(said, 1);
@@ -2056,7 +2107,7 @@ fn an_alarm_held_because_its_effort_was_not_read_as_the_grace_ended_is_looked_at
             let journal = bell.fixture.instance().status_journal(effort);
             unwatched(&bell.fixture, &journal.expect("the journal's path"))
         },
-        "was not read",
+        &format!("{effort} was not read"),
     );
 }
 

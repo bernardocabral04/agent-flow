@@ -275,8 +275,10 @@ struct ThisRun {
     read: bool,
     /// Since when its reads have failed, while they do.
     failing_since: Option<EpochMs>,
-    /// Main's thread, when the last pass that read it found main linked.
-    linked: Option<ThreadId>,
+    /// Main's thread, as the last pass that read it found it, linked or not.
+    main: Option<ThreadId>,
+    /// The last pass, one that could not read the effort too, saw main linked.
+    linked: bool,
     /// Main went down, as a pass saw, one that could not read the effort
     /// too, and no pass past the grace has found it linked since.
     gone: bool,
@@ -287,14 +289,18 @@ struct ThisRun {
 }
 
 impl ThisRun {
-    /// A pass at `now` saw main go down, or linked, or neither.
-    fn see_main(&mut self, went_down: bool, linked: bool, now: EpochMs) {
-        if went_down {
+    /// A pass at `now` saw main `linked` or not, its thread `shown` by T3 or
+    /// not. In the `grace` a main T3 does not show is down only when this run
+    /// saw it linked: before, the reach is still syncing, and a restart is not
+    /// main going down.
+    fn see_main(&mut self, grace: bool, shown: bool, linked: bool, now: EpochMs) {
+        if !linked && (!grace || self.linked || shown) {
             self.gone = true;
             self.back = None;
         } else if self.gone && linked {
             self.back.get_or_insert(now);
         }
+        self.linked = linked;
     }
 }
 
@@ -448,7 +454,8 @@ pub async fn serve(daemon: Arc<Daemon>) {
 
 /// Passes every effort as the start grace ends, then plans the pushes, so
 /// every alarm due by now shares one. Efforts that could not be listed are
-/// tried again while a kept alarm waits to be judged.
+/// tried again while a kept alarm waits to be judged, and until then no alarm
+/// is pushed; with none waiting, nothing is armed and nothing waits.
 fn grace_ends(daemon: Arc<Daemon>) -> PassFuture {
     Box::pin(async move {
         let listed = pass_all(&daemon).await;
@@ -457,6 +464,7 @@ fn grace_ends(daemon: Arc<Daemon>) -> PassFuture {
             daemon
                 .deadlines
                 .arm(START_GRACE_DEADLINE, again, grace_ends);
+            return;
         }
         daemon.watchdog.grace_passed.store(true, Ordering::Relaxed);
         crate::push::plan(&daemon).await;
@@ -735,18 +743,18 @@ async fn pass(daemon: Arc<Daemon>, effort: EffortId, why: Why) {
     let last_read = {
         let mut runs = lock(&watchdog.this_run);
         let run = runs.entry(effort.clone()).or_default();
-        // In the grace a main T3 does not show is down only when this run saw
-        // it linked: before, the reach is still syncing, and a restart is not
-        // main going down.
-        let went_down = !linked && (!grace || run.linked.is_some() || input.main_shown);
-        run.see_main(went_down, linked, now);
+        run.see_main(grace, input.main_shown, linked, now);
         let last_read = run.clone();
         // A pass past the grace that finds it linked acts on it.
         let acted_on = !grace && linked;
         *run = ThisRun {
             read: true,
             failing_since: None,
-            linked: input.main_run.as_ref().map(|main| main.thread.clone()),
+            main: input
+                .recipients
+                .get(&Writer::main())
+                .map(|main| main.thread.clone()),
+            linked,
             gone: run.gone && !acted_on,
             back: run.back.filter(|_| !acted_on),
             judged: run.judged || !grace,
@@ -871,20 +879,20 @@ async fn pass(daemon: Arc<Daemon>, effort: EffortId, why: Why) {
 /// While that holds an alarm kept from before the start out of the push plan,
 /// its read is tried again.
 fn not_read(daemon: &Daemon, effort: &EffortId, facts: &T3Facts, now: EpochMs) {
+    let grace_end = later(daemon.watchdog.started_at, DAEMON_START_GRACE);
     {
         let mut runs = lock(&daemon.watchdog.this_run);
         let run = runs.entry(effort.clone()).or_default();
         run.failing_since.get_or_insert(now);
         // Main is linked as the compiler reads it (`liveness`), on the thread
         // it was last read on; with none, there is nothing to tell.
-        if let Some(main) = run.linked.clone() {
-            let shows =
-                |f: &ThreadFacts| f.thread == main && !f.archived && f.run != ThreadRun::Failed;
-            let linked = facts.answers && facts.threads.iter().any(shows);
-            run.see_main(!linked, linked, now);
+        if let Some(main) = run.main.clone() {
+            let main = facts.threads.iter().find(|f| f.thread == main);
+            let linked =
+                facts.answers && main.is_some_and(|f| !f.archived && f.run != ThreadRun::Failed);
+            run.see_main(now < grace_end, main.is_some(), linked, now);
         }
     }
-    let grace_end = later(daemon.watchdog.started_at, DAEMON_START_GRACE);
     if now >= grace_end && unjudged_alarms(daemon).contains(effort) {
         daemon.deadlines.arm(
             format!("{UNJUDGED_DEADLINE}:{effort}"),
@@ -1730,7 +1738,7 @@ fn decide(cx: &Cx, input: &Input, before: EffortWatch) -> Decision {
         kept.silent_since = cx.opens_from;
     }
     if cx.main_gone {
-        kept.linked_since = None;
+        kept.linked_since = cx.main_back;
         nothing_late(&mut kept);
     }
     if cx.grace {
@@ -1741,8 +1749,7 @@ fn decide(cx: &Cx, input: &Input, before: EffortWatch) -> Decision {
     }
     let linked = input.down_since.is_none();
     if linked {
-        kept.linked_since
-            .get_or_insert(cx.main_back.unwrap_or(cx.now));
+        kept.linked_since.get_or_insert(cx.now);
     }
     if kept.silent && !input.silent() {
         silence_ends(cx, &mut kept);
@@ -2048,12 +2055,7 @@ fn main_ring<'a>(cx: &Cx, input: &Input, kept: &'a EffortWatch) -> Option<&'a Ke
 
 /// Main's last ring, while a row it was for still asks too.
 fn asking_ring<'a>(cx: &Cx, input: &Input, kept: &'a EffortWatch) -> Option<&'a KeptRing> {
-    main_ring(cx, input, kept).filter(|ring| still_asks(ring))
-}
-
-/// Whether a row `ring` was for still asks, whatever its diagnosis since.
-fn still_asks(ring: &KeptRing) -> bool {
-    !ring.asks.is_empty() || !ring.rows.is_empty()
+    main_ring(cx, input, kept).filter(|ring| !ring.asks.is_empty())
 }
 
 /// The earlier ring the answer time of main's ring `wanted` counts from: one
@@ -2082,7 +2084,7 @@ fn earlier_ring<'a>(
         .is_some_and(|a| a.rule == Some(AlarmRule::Ring));
     let within = kept.linked_since.is_none_or(|linked| ring.at >= linked)
         && wanted.rows.iter().any(|row| row.asking_since < limit);
-    (still_asks(ring) || stands || within).then_some(ring)
+    (!ring.asks.is_empty() || stands || within).then_some(ring)
 }
 
 /// Since when the answer time of main's `ring` counts: since it was first
