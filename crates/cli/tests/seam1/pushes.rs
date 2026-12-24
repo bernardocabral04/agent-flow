@@ -23,6 +23,7 @@
 
 use std::cell::Cell;
 use std::os::unix::fs::PermissionsExt;
+use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use agent_flow_schema::room_record::RoomOp;
@@ -42,6 +43,7 @@ use crate::support::frames;
 use crate::support::push_fakes::{
     self, APP_TOKEN, PushFakes, SUBSCRIPTION_ENDPOINT, Subscriber, USER_KEY,
 };
+use crate::watchdog::{chmod, close_ask, unwatched};
 
 /// A minute, in milliseconds.
 const MIN: u64 = 60_000;
@@ -335,6 +337,39 @@ impl Bell {
         }
     }
 
+    /// A barrier on the delivery (ticket 71): every pass asked for so far has
+    /// run ([`Bell::barrier`]), and every batch its plan decided was answered
+    /// by its service. A push goes on its own task after the plan, so a count
+    /// read once the plan is over can miss one still on its way: every check
+    /// that no push came yet waits here first. Never with a service held.
+    fn settled(&self) {
+        self.barrier();
+        let started = Instant::now();
+        loop {
+            let decided = self
+                .lines("pushes: planned")
+                .iter()
+                .filter(|l| !l.split_whitespace().any(|w| w == "sends=0"))
+                .count();
+            let sent = self.lines("pushes: sent").len();
+            if sent >= decided {
+                return;
+            }
+            assert!(
+                started.elapsed() < ARRIVAL,
+                "{decided} batches decided, {sent} sent: {}",
+                self.daemon().stderr()
+            );
+            std::thread::sleep(POLL);
+        }
+    }
+
+    /// Every Web Push received, once none is on its way ([`Bell::settled`]).
+    fn web_pushes(&self) -> Vec<push_fakes::Received> {
+        self.settled();
+        self.fakes().web_push.received()
+    }
+
     /// Waits until `n` batches were sent and their outcomes kept, and,
     /// after the `n`th when one of its pushes was not sent, the plan that
     /// arms its try a minute on.
@@ -519,8 +554,10 @@ fn is_alarm_row(row: &Value) -> bool {
     ["down", "late"].contains(&row["subject"]["kind"].as_str().unwrap_or(""))
 }
 
-/// A Pushover push's fields.
+/// Each Pushover push's fields, once none is on its way
+/// ([`Bell::settled`]).
 fn emergencies(bell: &Bell) -> Vec<Value> {
+    bell.settled();
     bell.fakes()
         .pushover
         .received()
@@ -574,7 +611,7 @@ fn a_normal_push_carries_the_cards_title_encrypted_for_the_subscription_and_not_
         "Which region hosts the replica"
     );
     bell.advance(Duration::from_secs(60));
-    assert_eq!(bell.fakes().web_push.received().len(), 2);
+    assert_eq!(bell.web_pushes().len(), 2);
     bell.assert_secret_kept();
 }
 
@@ -658,7 +695,7 @@ fn a_room_waiting_with_a_send_outstanding_is_never_pushed_and_its_next_round_is(
     ] }));
     bell.barrier();
     bell.advance(Duration::from_secs(60));
-    assert_eq!(bell.fakes().web_push.received().len(), 0);
+    assert_eq!(bell.web_pushes().len(), 0);
 
     patch(json!({ "status": "working" }));
     patch(json!({ "status": "waiting", "handled": 1, "cards": [
@@ -696,7 +733,7 @@ fn an_alarm_is_pushed_normal_after_two_minutes_and_emergency_after_thirty_unseen
     bell.alarm_row(effort, |alarm| alarm["kind"] == "main-down");
     // Gathered 2 minutes from the alarm.
     bell.at(down + 5 * MIN - 1000);
-    assert_eq!(bell.fakes().web_push.received().len(), 1);
+    assert_eq!(bell.web_pushes().len(), 1);
     bell.at(down + 5 * MIN);
     let pushes = bell.fakes().web_push.until(2);
     assert_eq!(
@@ -738,8 +775,8 @@ fn an_alarm_is_pushed_normal_after_two_minutes_and_emergency_after_thirty_unseen
 
     // One push per alarm: nothing more while it stands.
     bell.at(down + 60 * MIN);
-    assert_eq!(bell.fakes().pushover.received().len(), 2);
-    assert_eq!(bell.fakes().web_push.received().len(), 2);
+    assert_eq!(emergencies(&bell).len(), 2);
+    assert_eq!(bell.web_pushes().len(), 2);
     bell.assert_secret_kept();
     let home = bell.fixture.http().get("/api/home", &[]).body.to_string();
     for secret in [APP_TOKEN, USER_KEY, SUBSCRIPTION_ENDPOINT] {
@@ -783,8 +820,8 @@ fn opening_the_effort_acknowledges_and_without_pushover_conf_the_main_down_row_a
         Value::Null,
         "acknowledged"
     );
-    assert!(bell.fakes().pushover.received().is_empty());
-    assert!(bell.fakes().web_push.received().is_empty());
+    assert!(emergencies(&bell).is_empty());
+    assert!(bell.web_pushes().is_empty());
 
     let shown = bell.fixture.run(&["show", unseen]);
     assert_eq!(shown.code, 0, "{shown:?}");
@@ -1034,7 +1071,7 @@ fn a_drill_late_raised_with_a_second_ring_is_pushed_once_and_goes_emergency_once
     assert_eq!(row["subject"]["alarm"]["since"], due, "{row}");
 
     bell.at(due + 2 * MIN - 1000);
-    assert!(bell.fakes().web_push.received().is_empty());
+    assert!(bell.web_pushes().is_empty());
     bell.at(due + 2 * MIN);
     let pushes = bell.fakes().web_push.until(1);
     assert_eq!(
@@ -1048,7 +1085,7 @@ fn a_drill_late_raised_with_a_second_ring_is_pushed_once_and_goes_emergency_once
     bell.at(due + 30 * MIN);
     bell.fakes().pushover.until(1);
     bell.at(due + 40 * MIN);
-    assert_eq!(bell.fakes().web_push.received().len(), 1);
+    assert_eq!(bell.web_pushes().len(), 1);
     assert_eq!(emergencies(&bell).len(), 1);
     assert_eq!(emergencies(&bell)[0]["message"], "Drill late for 30 min");
 }
@@ -1095,18 +1132,15 @@ fn a_ring_after_a_quiet_gap_gives_main_its_answer_time_before_drill_late_and_its
     bell.at(rung_at + 60 * MIN);
     let rung_again = bell.now();
     bell.after_pass(effort, "rung=1", || {
-        bell.write(
-            effort,
-            json!({ "verb": "ask-closed", "ask": 1,
-                "answer": { "kind": "text", "text": "yes" }, "via": { "kind": "conversation" } }),
-        );
+        bell.write(effort, close_ask(1));
     });
     // The ring's pass is over, its push plan with it.
     bell.barrier();
     assert!(bell.lines("alarm raised").is_empty());
     bell.at(rung_again + 5 * MIN - 1000);
+    bell.barrier();
     assert!(bell.lines("alarm raised").is_empty());
-    assert_eq!(bell.fakes().web_push.received().len(), 1);
+    assert_eq!(bell.web_pushes().len(), 1);
     assert_eq!(emergencies(&bell).len(), 1);
     bell.at(rung_again + 5 * MIN);
     let row = bell.alarm_row(effort, |alarm| alarm["kind"] == "drill-late");
@@ -1116,7 +1150,7 @@ fn a_ring_after_a_quiet_gap_gives_main_its_answer_time_before_drill_late_and_its
         "{row}"
     );
     bell.at(rung_again + 7 * MIN - 1000);
-    assert_eq!(bell.fakes().web_push.received().len(), 1);
+    assert_eq!(bell.web_pushes().len(), 1);
     bell.at(rung_again + 7 * MIN);
     bell.fakes().web_push.until(2);
     bell.at(rung_again + 35 * MIN - 1000);
@@ -1124,6 +1158,48 @@ fn a_ring_after_a_quiet_gap_gives_main_its_answer_time_before_drill_late_and_its
     bell.at(rung_again + 35 * MIN);
     bell.fakes().pushover.until(2);
     assert_eq!(emergencies(&bell)[1]["message"], "Drill late for 30 min");
+}
+
+#[test]
+fn a_second_ring_after_a_silence_loses_no_push_of_a_due_drill_late() {
+    // Ticket 71 (fix-forward of 68): main is rung for build:01, then waits on
+    // Bernardo's answer to an FYI from 1 to 3 minutes. build:01 still asks
+    // and main takes no turn: Drill late comes at 8. build:02 rings main at 9,
+    // which gives it no more time: the Normal push comes at 10.
+    let bell = Bell::running();
+    bell.pushover_set();
+    let _ = bell.subscribe(Value::Null);
+    let effort = "again-2026-12-13";
+    let rung_at = rung(&bell, effort, "t-again-main", "t-again-lane");
+    bell.at(rung_at + MIN);
+    bell.ask(effort, "fyi", "Which region hosts the replica");
+    let fyi = bell.fakes().web_push.until(1).len();
+    bell.barrier();
+    let spoke = rung_at + 3 * MIN;
+    bell.at(spoke);
+    bell.write(effort, close_ask(1));
+    bell.barrier();
+    bell.at(spoke + 5 * MIN);
+    let row = bell.alarm_row(effort, |alarm| alarm["kind"] == "drill-late");
+    let alarm = &row["subject"]["alarm"];
+    assert_eq!(alarm["since"], spoke + 5 * MIN, "{row}");
+
+    bell.at(spoke + 6 * MIN);
+    bell.after_pass(effort, "rung=1", || {
+        bell.write(
+            effort,
+            json!({ "verb": "ticket", "path": "/home/b/issues/build:02.md", "id": "build:02",
+                "title": "t", "type": null, "blockers": [], "owns": ["src/b.rs"] }),
+        );
+    });
+    bell.at(spoke + 7 * MIN);
+    let pushes = bell.fakes().web_push.until(fyi + 1);
+    assert_eq!(
+        Subscriber::fixture().decrypt(&pushes[fyi].body)["title"],
+        "Drill late"
+    );
+    bell.barrier();
+    assert!(bell.lines("alarm cleared").is_empty());
 }
 
 #[test]
@@ -1148,7 +1224,7 @@ fn an_open_that_served_the_raised_alarm_acknowledges_it_and_no_emergency_comes()
 
     bell.at(since + 30 * MIN);
     bell.at(since + 40 * MIN);
-    assert!(bell.fakes().pushover.received().is_empty());
+    assert!(emergencies(&bell).is_empty());
     let row = bell.alarm_row(effort, |alarm| alarm["kind"] == "drill-late");
     assert_eq!(row["subject"]["alarm"]["pushNotSent"], Value::Null);
 }
@@ -1270,7 +1346,7 @@ fn an_open_after_the_alarm_was_raised_acknowledges_it_though_an_earlier_open_was
         bell.at(since + 30 * MIN);
         bell.at(since + 60 * MIN);
         assert!(
-            bell.fakes().pushover.received().is_empty(),
+            emergencies(&bell).is_empty(),
             "{kind}: {:?}",
             emergencies(&bell)
         );
@@ -1303,12 +1379,7 @@ fn cleared_by_an_fyi(bell: &Bell, effort: &str, at: u64) {
 /// 30 minutes as the same alarm, its `since` still `since`.
 fn raised_again(bell: &Bell, effort: &str, at: u64, kind: &str, since: u64) {
     bell.clock().set(at);
-    bell.write(
-        effort,
-        json!({ "verb": "ask-closed", "ask": 2,
-            "answer": { "kind": "text", "text": "noted" },
-            "via": { "kind": "conversation" } }),
-    );
+    bell.write(effort, close_ask(2));
     let row = bell.alarm_row(effort, |alarm| alarm["kind"] == kind);
     assert_eq!(row["subject"]["alarm"]["since"], since, "the same alarm");
 }
@@ -1383,9 +1454,7 @@ fn an_open_while_the_alarm_first_stood_still_acknowledges_it_raised_again_and_no
         // Its Normal push, 2 minutes from the alarm.
         bell.at(limit + 3 * MIN);
         let normal = |bell: &Bell| {
-            bell.fakes()
-                .web_push
-                .received()
+            bell.web_pushes()
                 .iter()
                 .filter(|p| Subscriber::fixture().decrypt(&p.body)["title"] == word)
                 .count()
@@ -1410,7 +1479,7 @@ fn an_open_while_the_alarm_first_stood_still_acknowledges_it_raised_again_and_no
         bell.at(since + 30 * MIN);
         bell.at(since + 60 * MIN);
         assert!(
-            bell.fakes().pushover.received().is_empty(),
+            emergencies(&bell).is_empty(),
             "{kind}: {:?}",
             emergencies(&bell)
         );
@@ -1444,15 +1513,12 @@ fn long_silence(effort: &str, event: bool) {
     let closed = rung_at + 211 * MIN;
     bell.at(closed);
     bell.after_pass(effort, "asking=1", || {
-        bell.write(
-            effort,
-            json!({ "verb": "ask-closed", "ask": 1,
-                "answer": { "kind": "text", "text": "noted" }, "via": { "kind": "conversation" } }),
-        );
+        bell.write(effort, close_ask(1));
     });
     bell.barrier();
     assert_eq!(bell.lines("alarm raised").len(), 1);
     bell.at(closed + 90 * MIN - 1000);
+    bell.barrier();
     assert_eq!(
         bell.lines("alarm raised").len(),
         1,
@@ -1498,7 +1564,7 @@ fn a_row_late_as_it_turns_is_pushed_two_minutes_later_and_goes_emergency_after_t
     assert_eq!(row["subject"]["alarm"]["since"], late, "{row}");
     bell.barrier();
     bell.at(late + 2 * MIN - 1000);
-    assert!(bell.fakes().web_push.received().is_empty());
+    assert!(bell.web_pushes().is_empty());
     bell.at(late + 2 * MIN);
     bell.fakes().web_push.until(1);
     bell.at(late + 30 * MIN - 1000);
@@ -1549,11 +1615,7 @@ fn a_watchdog_json_kept_before_ticket_100_loads_unchanged() {
     let since = since.as_u64().expect("since");
     bell.at(since + 30 * MIN);
     bell.at(since + 40 * MIN);
-    assert!(
-        bell.fakes().pushover.received().is_empty(),
-        "{:?}",
-        emergencies(&bell)
-    );
+    assert!(emergencies(&bell).is_empty(), "{:?}", emergencies(&bell));
 }
 
 #[test]
@@ -1594,7 +1656,7 @@ fn without_pushover_conf_the_drill_late_row_and_banner_say_push_not_sent() {
         .cloned()
         .unwrap_or(Value::Null);
     assert_eq!(banner["pushNotSent"], why, "{}", model["banners"]);
-    assert!(bell.fakes().pushover.received().is_empty());
+    assert!(emergencies(&bell).is_empty());
 }
 
 #[test]
@@ -1686,8 +1748,8 @@ fn a_lanes_permission_prompt_is_pushed_normal_and_never_escalates() {
         json!({ "title": "a permission prompt waits in T3", "body": effort, "link": bell.link(effort) })
     );
     bell.at(asked + 31 * MIN);
-    assert!(bell.fakes().pushover.received().is_empty());
-    assert_eq!(bell.fakes().web_push.received().len(), 1);
+    assert!(emergencies(&bell).is_empty());
+    assert_eq!(bell.web_pushes().len(), 1);
 }
 
 #[test]
@@ -1711,14 +1773,14 @@ fn an_emergency_not_sent_is_tried_again_each_minute_until_one_is_sent_and_then_n
         alarm["pushNotSent"] == "no pushover.conf in the config directory"
     });
     bell.delivered(1);
-    assert!(bell.fakes().pushover.received().is_empty());
+    assert!(emergencies(&bell).is_empty());
 
     // The keys are written, and Pushover refuses: tried again a minute on,
     // not before, and read from the file then (no restart).
     bell.pushover_set();
     bell.fakes().pushover.refuse(Some(503));
     bell.at(due + MIN - 1000);
-    assert!(bell.fakes().pushover.received().is_empty());
+    assert!(emergencies(&bell).is_empty());
     bell.at(due + MIN);
     bell.fakes().pushover.until(1);
     bell.alarm_row(effort, |alarm| {
@@ -1770,7 +1832,7 @@ fn an_emergency_still_awaiting_its_answer_when_the_daemon_stops_is_tried_after_t
     bell.alarm_row(effort, |alarm| {
         alarm["pushNotSent"] == "the daemon stopped before Pushover answered"
     });
-    assert_eq!(bell.fakes().pushover.received().len(), 1);
+    assert_eq!(emergencies(&bell).len(), 1);
     bell.advance(GRACE);
     bell.fakes().pushover.until(2);
     bell.alarm_row(effort, |alarm| alarm["pushNotSent"].is_null());
@@ -1785,7 +1847,279 @@ fn an_emergency_still_awaiting_its_answer_when_the_daemon_stops_is_tried_after_t
     );
     bell.delivered(1);
     bell.advance(Duration::from_secs(10 * 60));
-    assert_eq!(bell.fakes().pushover.received().len(), 2, "sent once");
+    assert_eq!(emergencies(&bell).len(), 2, "sent once");
+}
+
+#[test]
+fn an_alarm_a_silence_ends_while_the_daemon_is_stopped_sends_no_emergency_as_the_grace_ends() {
+    // Ticket 71: Drill late stands, the daemon stops, main waits on
+    // Bernardo's answer to an FYI, and the daemon starts 38 minutes later,
+    // past the kept alarm's Emergency. As the grace ends the watchdog clears
+    // it, so nothing is pushed for it: not by the push deadline, due at the
+    // same moment, nor by the plan another effort's pass runs before its own.
+    let mut bell = Bell::new(push_fakes::install, 2);
+    bell.start();
+    bell.advance(GRACE);
+    bell.pushover_set();
+    bell.open("early-2026-12-13", "t-early-main");
+    let (effort, main, lane) = ("stale-2026-12-13", "t-stale-main", "t-stale-lane");
+    let rung_at = rung(&bell, effort, main, lane);
+    let since = rung_at + 5 * MIN;
+    bell.at(since);
+    bell.alarm_row(effort, |alarm| alarm["since"] == since);
+    bell.settled();
+    bell.stop();
+    let kept = std::fs::read_to_string(bell.fixture.instance().watchdog_state());
+    assert!(kept.is_ok_and(|text| text.contains("\"drill-late\"")));
+    bell.write(
+        effort,
+        json!({ "verb": "ask-open", "kind": "fyi", "card": { "title": "Which region hosts it",
+            "body": "", "options": [{ "letter": "A", "text": "x" }] } }),
+    );
+    bell.clock().advance(Duration::from_secs(38 * 60));
+
+    bell.start();
+    bell.show(lane);
+    bell.after_pass(effort, "main=idle", || bell.show(main));
+    bell.alarm_row(effort, |alarm| alarm["since"] == since);
+    bell.advance(GRACE);
+    until_no_alarm_row(&bell, effort);
+    assert!(emergencies(&bell).is_empty(), "{:?}", emergencies(&bell));
+    bell.advance(Duration::from_secs(10 * 60));
+    assert!(emergencies(&bell).is_empty(), "{:?}", emergencies(&bell));
+}
+
+/// Two mains are down past their Emergency when the grace after a restart
+/// ends. The watchdog judges one effort at a time; their push waits for both,
+/// when the efforts could be listed only a minute later (`unlisted`) too.
+fn kept_alarms_share_a_push(unlisted: bool) {
+    let mut bell = Bell::new(push_fakes::install, 2);
+    bell.start();
+    bell.advance(GRACE);
+    bell.pushover_set();
+    let efforts = [
+        ("both-a-2026-12-13", "t-both-a-main"),
+        ("both-b-2026-12-13", "t-both-b-main"),
+    ];
+    for (effort, main) in efforts {
+        bell.open(effort, main);
+    }
+    let down = bell.now();
+    for (effort, main) in efforts {
+        bell.archive(effort, main);
+    }
+    bell.at(down + 3 * MIN);
+    for (effort, _) in efforts {
+        bell.alarm_row(effort, |alarm| alarm["kind"] == "main-down");
+    }
+    bell.settled();
+    bell.stop();
+    bell.clock().advance(Duration::from_secs(38 * 60));
+
+    bell.start();
+    for (effort, main) in efforts {
+        bell.archive(effort, main);
+    }
+    assert!(emergencies(&bell).is_empty(), "none in the grace");
+    let folder = bell.fixture.instance().efforts_dir();
+    let open = mode(&folder);
+    if unlisted {
+        chmod(&folder, 0o300);
+    }
+    bell.advance(GRACE);
+    if unlisted {
+        bell.until_lines("were not listed", 1);
+        chmod(&folder, open);
+        assert!(emergencies(&bell).is_empty(), "none judged yet");
+        bell.advance(Duration::from_secs(60));
+    }
+    let sent = emergencies(&bell);
+    assert_eq!(sent.len(), 1, "{sent:?}");
+    assert_eq!(sent[0]["title"], "2 efforts need you", "{sent:?}");
+}
+
+#[test]
+fn alarms_kept_over_a_restart_still_share_one_emergency_as_the_grace_ends() {
+    // Ticket 71, the control (ADR 0020: efforts that alarm together share one
+    // push).
+    kept_alarms_share_a_push(false);
+}
+
+#[test]
+fn alarms_kept_over_a_restart_share_one_emergency_when_the_efforts_are_listed_a_minute_late() {
+    // Ticket 71, round 2.
+    kept_alarms_share_a_push(true);
+}
+
+#[test]
+fn an_alarm_raised_after_a_grace_whose_end_listed_no_effort_is_still_pushed() {
+    // Ticket 71, round 2, the control: with no alarm kept, no other look is
+    // armed, so nothing waits for one.
+    let mut bell = Bell::new(push_fakes::install, 1);
+    bell.start();
+    bell.pushover_set();
+    let (effort, main) = ("fresh-2026-12-13", "t-fresh-main");
+    bell.open(effort, main);
+    let folder = bell.fixture.instance().efforts_dir();
+    let open = mode(&folder);
+    chmod(&folder, 0o300);
+    bell.advance(GRACE);
+    bell.until_lines("were not listed", 1);
+    chmod(&folder, open);
+    let down = bell.now();
+    bell.archive(effort, main);
+    bell.at(down + 3 * MIN);
+    bell.alarm_row(effort, |alarm| alarm["kind"] == "main-down");
+    bell.at(down + 33 * MIN);
+    assert_eq!(emergencies(&bell).len(), 1);
+}
+
+/// The mode of `path`.
+fn mode(path: &std::path::Path) -> u32 {
+    std::fs::metadata(path)
+        .expect("its mode")
+        .permissions()
+        .mode()
+}
+
+/// Main idle and rung at 0, Drill late at 5, the daemon stopped at 6 with
+/// `effort`'s journal kept, and started again at `starts`, its passes in the
+/// grace over; `stopped` runs before the start. When main was rung.
+fn restarted_late(bell: &mut Bell, effort: &str, starts: u64, stopped: impl FnOnce(&Bell)) -> u64 {
+    let (main, lane) = (format!("t-{effort}-main"), format!("t-{effort}-lane"));
+    let rung_at = rung(bell, effort, &main, &lane);
+    let since = rung_at + 5 * MIN;
+    bell.at(since);
+    bell.alarm_row(effort, |alarm| alarm["since"] == since);
+    bell.settled();
+    bell.stop();
+    bell.clock().set(rung_at + 7 * MIN);
+    stopped(bell);
+    bell.clock().set(rung_at + starts * MIN);
+    bell.start();
+    bell.show(&lane);
+    bell.after_pass(effort, "main=idle", || bell.show(&main));
+    bell.alarm_row(effort, |alarm| alarm["since"] == since);
+    rung_at
+}
+
+/// An FYI opens with the daemon stopped and closes at `closes`: main waited on
+/// Bernardo for as long as the watchdog knows, so it is rung again at
+/// `rings`, and with no turn Drill late is a new alarm 5 minutes on, with its
+/// own Normal push 2 minutes later and its own Emergency 30.
+fn unseen_silence(effort: &str, closes: u64, rings: u64) {
+    let mut bell = Bell::new(push_fakes::install, 2);
+    bell.start();
+    bell.advance(GRACE);
+    bell.pushover_set();
+    let _ = bell.subscribe(Value::Null);
+    let rung_at = restarted_late(&mut bell, effort, 44, |bell| {
+        bell.write(
+            effort,
+            json!({ "verb": "ask-open", "kind": "fyi", "card": { "title": "Which region hosts it",
+                "body": "", "options": [{ "letter": "A", "text": "x" }] } }),
+        );
+    });
+    if closes > 47 {
+        bell.at(rung_at + 47 * MIN);
+    }
+    bell.at(rung_at + closes * MIN);
+    bell.write(effort, close_ask(1));
+    bell.barrier();
+    let late = rung_at + (rings + 5) * MIN;
+    bell.at(late - 5 * MIN);
+    bell.barrier();
+    assert_eq!(bell.lines("ring dispatched").len(), 1);
+    bell.at(late - 1000);
+    until_no_alarm_row(&bell, effort);
+    bell.at(late);
+    let row = bell.alarm_row(effort, |alarm| alarm["kind"] == "drill-late");
+    assert_eq!(row["subject"]["alarm"]["since"], late, "a new alarm: {row}");
+    let before = bell.web_pushes().len();
+    bell.at(late + 2 * MIN);
+    assert_eq!(bell.web_pushes().len(), before + 1, "its Normal push");
+    bell.at(late + 30 * MIN - 1000);
+    assert!(emergencies(&bell).is_empty(), "{:?}", emergencies(&bell));
+    bell.at(late + 30 * MIN);
+    let sent = emergencies(&bell);
+    assert_eq!(sent.len(), 1, "{sent:?}");
+    assert_eq!(sent[0]["message"], "Drill late for 30 min");
+}
+
+#[test]
+fn an_idle_mains_drill_late_after_an_unseen_silence_past_the_grace_is_a_new_alarm() {
+    // Ticket 71, round 1.
+    unseen_silence("past-2026-12-13", 50, 50);
+}
+
+#[test]
+fn an_idle_mains_drill_late_after_an_unseen_silence_in_the_grace_is_a_new_alarm() {
+    // Ticket 71, round 1.
+    unseen_silence("within-2026-12-13", 46, 47);
+}
+
+/// Drill late stands over a restart at 10, and as the grace ends at 13
+/// `path` cannot be read (`shut`); it can again by 14, and nothing else
+/// changes. The watchdog looks again: main has been silent all along, so the
+/// Emergency goes at 35, and no look is armed any longer.
+fn held_alarm(effort: &str, shut: u32, path: impl Fn(&Bell) -> PathBuf, said: &str) {
+    let mut bell = Bell::new(push_fakes::install, 2);
+    bell.start();
+    bell.advance(GRACE);
+    bell.pushover_set();
+    let mut shuts = PathBuf::new();
+    let rung_at = restarted_late(&mut bell, effort, 10, |bell| shuts = path(bell));
+    bell.barrier();
+    let open = mode(&shuts);
+    chmod(&shuts, shut);
+    bell.at(rung_at + 13 * MIN);
+    bell.until_lines(said, 1);
+    // Still so at the next look: it is tried again after that one too.
+    bell.at(rung_at + 14 * MIN);
+    chmod(&shuts, open);
+    bell.at(rung_at + 15 * MIN);
+    bell.barrier();
+    let looks = |bell: &Bell| {
+        bell.lines("deadline fired")
+            .iter()
+            .filter(|l| l.contains("watchdog-"))
+            .count()
+    };
+    let looked = looks(&bell);
+    bell.at(rung_at + 20 * MIN);
+    bell.at(rung_at + 35 * MIN - 1000);
+    assert!(emergencies(&bell).is_empty(), "{:?}", emergencies(&bell));
+    bell.at(rung_at + 35 * MIN);
+    let sent = emergencies(&bell);
+    assert_eq!(sent.len(), 1, "{sent:?}");
+    assert_eq!(sent[0]["message"], "Drill late for 30 min");
+    assert_eq!(looks(&bell), looked, "judged, it is looked at no more");
+}
+
+#[test]
+fn an_alarm_held_because_its_effort_was_not_read_as_the_grace_ended_is_looked_at_again() {
+    // Ticket 71, round 1.
+    let effort = "reread-2026-12-13";
+    held_alarm(
+        effort,
+        0o000,
+        |bell| {
+            let journal = bell.fixture.instance().status_journal(effort);
+            unwatched(&bell.fixture, &journal.expect("the journal's path"))
+        },
+        &format!("{effort} was not read"),
+    );
+}
+
+#[test]
+fn an_alarm_held_because_no_effort_was_listed_as_the_grace_ended_is_looked_at_again() {
+    // Ticket 71, round 1: the folder can be entered, never listed.
+    held_alarm(
+        "relist-2026-12-13",
+        0o300,
+        |bell| bell.fixture.instance().efforts_dir(),
+        "were not listed",
+    );
 }
 
 #[test]
@@ -1839,7 +2173,7 @@ fn a_gone_subscription_is_dropped_and_its_device_reads_subscription_expired() {
 
     // Nothing more goes to it.
     bell.hard_stop(effort, "Which queue takes the retries");
-    assert_eq!(bell.fakes().web_push.received().len(), 1);
+    assert_eq!(bell.web_pushes().len(), 1);
 
     // Subscribed again: on, and pushed.
     bell.fakes().web_push.refuse(None);
@@ -1865,8 +2199,8 @@ fn quiet_hours_hold_normal_pushes_end_with_one_summary_and_hold_a_hard_stops_esc
     bell.advance(Duration::from_secs(60));
     bell.hard_stop(effort, "Which queue takes the retries");
     bell.at(midnight + 2 * 60 * MIN - 1000);
-    assert!(bell.fakes().web_push.received().is_empty());
-    assert!(bell.fakes().pushover.received().is_empty());
+    assert!(bell.web_pushes().is_empty());
+    assert!(emergencies(&bell).is_empty());
 
     // The quiet hours end: one summary, linking to home.
     let ended = midnight + 2 * 60 * MIN;
@@ -1879,11 +2213,11 @@ fn quiet_hours_hold_normal_pushes_end_with_one_summary_and_hold_a_hard_stops_esc
 
     // The hard stops escalate 30 minutes after the quiet hours ended.
     bell.at(ended + 30 * MIN - 1000);
-    assert!(bell.fakes().pushover.received().is_empty());
+    assert!(emergencies(&bell).is_empty());
     bell.at(ended + 30 * MIN);
     let sent = bell.fakes().pushover.until(2);
     assert_eq!(sent.len(), 2);
-    assert_eq!(bell.fakes().web_push.received().len(), 1);
+    assert_eq!(bell.web_pushes().len(), 1);
 }
 
 #[test]
@@ -1944,8 +2278,8 @@ fn with_no_endpoints_nothing_is_sent_and_the_log_says_why() {
     let asked = bell.now();
     bell.hard_stop(effort, CARD);
     bell.at(asked + 30 * MIN);
-    assert!(bell.fakes().web_push.received().is_empty());
-    assert!(bell.fakes().pushover.received().is_empty());
+    assert!(bell.web_pushes().is_empty());
+    assert!(emergencies(&bell).is_empty());
     let not_sent = bell.until_lines("push not sent", 2);
     for why in [
         "no Web Push endpoint is configured",

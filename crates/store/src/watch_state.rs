@@ -15,6 +15,8 @@
 //!     "cleared": { "mainDown": <ClearedAlarm> | null, "drillLate": <ClearedAlarm> | null },
 //!     "linkedSince": <epoch ms> | null,
 //!     "silent": true,
+//!     "silentSince": <epoch ms>,
+//!     "late": [<LateRow>, …],
 //!     "opened": <epoch ms> | null,
 //!     "rings": { "main": <KeptRing>, "orch:<name>": <KeptRing>, … } } } }
 //! ```
@@ -35,9 +37,11 @@
 //!   kind raised again within the same-alarm time is that alarm.
 //! - `linkedSince`: since when main has been linked as the watchdog saw it
 //!   (a daemon restart is not main going down), or since the last silence
-//!   that restarted main's limits ended.
-//! - `silent`: the last pass that decided was silent on the effort; absent
-//!   while it was not.
+//!   ended.
+//! - `silent`: the watchdog is silent on the effort; absent while it is not.
+//!   `silentSince`: since when it can have opened, absent when no run saw it.
+//! - `late`: main's rows once past their limit that ask on, each with since
+//!   when its limit counts; absent while there is none.
 //! - `opened`: when an Allowed device last opened the effort on the Board,
 //!   which acknowledges its pushes (ADR 0035).
 //! - `rings`: per recipient (main, or an Orch by its writer), its last ring
@@ -93,16 +97,28 @@ pub struct EffortWatch {
     #[serde(default)]
     pub cleared: ClearedAlarms,
     /// Since when main has been linked, as the watchdog saw it, or since the
-    /// last silence that restarted its limits ended, the later; `None` while
-    /// it is not linked.
+    /// last silence ended, the later; `None` while it is not linked.
     #[serde(default)]
     pub linked_since: Option<EpochMs>,
-    /// The last pass that decided was silent on it (main waited on
-    /// Bernardo): the first one that is not restarts main's limits, even
-    /// when no pass ran inside the silence or the daemon was stopped as it
-    /// ended (ticket 68). Absent while `false`.
+    /// The watchdog is silent on it (main waits on Bernardo), noted by any
+    /// pass, one in the start grace too: the first pass to decide that finds
+    /// it over restarts main's limits (tickets 68, 71). Absent while `false`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub silent: bool,
+    /// Since when that silence can have opened, by a run of the daemon that had
+    /// read the effort before it: as it was found, or as the reads before it
+    /// began to fail. Absent when no run saw it open (it
+    /// opened with the daemon stopped, or the file is from before ticket 71):
+    /// it may be of any length.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub silent_since: Option<EpochMs>,
+    /// Main's rows once past their limit, while they ask without a break:
+    /// their limits count from there through a silence shorter than the
+    /// same-alarm time, whatever their diagnosis since (ticket 71). Gone when
+    /// main goes down, after a longer silence, and outside the build. Absent
+    /// while empty.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub late: Vec<LateRow>,
     /// When an Allowed device last opened it on the Board.
     #[serde(default)]
     pub opened: Option<EpochMs>,
@@ -214,19 +230,60 @@ pub struct KeptRing {
     pub thread: ThreadId,
     /// When T3 took the ring.
     pub at: EpochMs,
-    /// When the ring answer time starts: at the first ring its recipient
-    /// took no turn after, while that one still counts, else at this ring
-    /// (the watchdog's module doc says when a ring again restarts it;
-    /// ticket 68).
+    /// The first ring its recipient took no turn after, while that one still
+    /// counts, else this ring (the watchdog's module doc says when a ring
+    /// again counts alone; ticket 68). The ring answer time starts there, or
+    /// when main could last act, the later.
     #[serde(default)]
     pub first_at: Option<EpochMs>,
     /// Since when the thread had held its run state when it was rung: a
     /// run state begun since is a turn taken.
     #[serde(default)]
     pub run_since: Option<EpochMs>,
+    /// Main took a turn after it, as a pass saw (never noted for an Orch,
+    /// whose ring raises nothing): a restart forgets the run state, never
+    /// this. Absent while `false`: main took none, or the file is from
+    /// before ticket 71.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub answered: bool,
+    /// Once the ring rule held for it: since when its answer time counts,
+    /// kept as [`EffortWatch::late`] is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub late_from: Option<EpochMs>,
     /// Every row that had started asking it for an action and was rung
-    /// for, this ring or an earlier one, while the row still asks.
+    /// for, this ring or an earlier one, while the row still asks for the
+    /// same: turned to another diagnosis, it is rung for again.
     pub rows: Vec<RungRow>,
+    /// The asking each row was in that this ring, or an earlier one it counts
+    /// from, was for, while it lasts, whatever the row's diagnosis since:
+    /// unanswered, the ring still has something to answer (ticket 71). Absent
+    /// while empty; a file from before that ticket has `rows` alone.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub asks: Vec<Asking>,
+}
+
+/// One row's asking, from its start to its first break: the same row asking
+/// again later is a new one.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Asking {
+    /// The row's subject.
+    pub subject: DrillSubject,
+    /// Since when it has asked.
+    pub since: EpochMs,
+}
+
+/// A row once past its limit: its subject and since when it asked (the same row
+/// asking again later is a new start), and since when its limit counts.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LateRow {
+    /// Its subject.
+    pub subject: DrillSubject,
+    /// Since when it asked.
+    pub asking_since: EpochMs,
+    /// Since when its limit counts.
+    pub from: EpochMs,
 }
 
 /// A row a ring was for: its subject, diagnosis and rung, and since when it

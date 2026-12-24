@@ -5,12 +5,17 @@
 //! **What it plans over.** The watchdog compiles every watched effort in its
 //! passes and hands each model here ([`hand_over`]), its `alarm` the one the
 //! pass decided (none for an alarm from before the watchdog's first start,
-//! never pushed for that spell). An effort with nothing waiting is not
-//! held, and a held model keeps only what the plan reads (RS-9). Each hand
-//! over plans, as does the push deadline ([`PUSH_DEADLINE`], RS-8): the next
-//! moment the plan may change with no other event (the start grace's end, an
-//! alarm's gathering, an escalation, a push not sent tried again, a
-//! device's quiet hours ending), armed through [`crate::deadlines`].
+//! never pushed for that spell). An alarm kept from before a daemon start is
+//! planned for only once the watchdog has judged its effort past the start
+//! grace, and has looked at every effort since: the push deadline is due as
+//! the grace ends too, and the watchdog may clear the alarm (ticket 71). What
+//! was pushed for one held out is kept meanwhile. An effort with nothing
+//! waiting is not held, and a held model keeps only what the plan reads
+//! (RS-9). Each hand over plans, as do the watchdog once it has looked at
+//! every effort past the grace, and the push deadline ([`PUSH_DEADLINE`],
+//! RS-8): the next moment the plan may change with no other event (the start
+//! grace's end, an alarm's gathering, an escalation, a push not sent tried
+//! again, a device's quiet hours ending), armed through [`crate::deadlines`].
 //!
 //! **A plan.** One at a time, under the plan lock: the devices paired now
 //! with their push settings, the efforts an Allowed device's presence shows
@@ -67,11 +72,20 @@ use crate::{Base, Daemon, StartError};
 /// The push deadline: the next moment the plan may change.
 pub const PUSH_DEADLINE: &str = "push";
 
-/// The efforts the plan reads, as the watchdog last compiled them, and the
-/// VAPID public key `push-settings` answers with.
+/// One effort the plan reads, as the watchdog last compiled it.
+#[derive(Debug)]
+struct Held {
+    model: EffortModel,
+    /// The pass that handed it over judged its alarm: it ran past the start
+    /// grace.
+    judged: bool,
+}
+
+/// The efforts the plan reads, and the VAPID public key `push-settings`
+/// answers with.
 #[derive(Debug, Default)]
 pub struct Pushes {
-    efforts: Mutex<BTreeMap<EffortId, EffortModel>>,
+    efforts: Mutex<BTreeMap<EffortId, Held>>,
     plan: tokio::sync::Mutex<()>,
     vapid_public_key: Option<B64Url>,
 }
@@ -163,14 +177,21 @@ pub fn acknowledge(daemon: &Arc<Daemon>, effort: &EffortId, caller: &Caller, ser
     tracing::debug!(hook = "push::acknowledge", effort = %effort, kept, "opened");
 }
 
-/// The watchdog's hand-over: `effort` as its pass compiled it (`None`: no
-/// longer watched), then a plan.
-pub(crate) async fn hand_over(daemon: &Arc<Daemon>, effort: &EffortId, model: Option<EffortModel>) {
+/// The watchdog's hand-over: `effort` as its pass compiled it (`None`:
+/// nothing waits in it), its alarm `judged` by that pass or only kept, then a
+/// plan.
+pub(crate) async fn hand_over(
+    daemon: &Arc<Daemon>,
+    effort: &EffortId,
+    model: Option<EffortModel>,
+    judged: bool,
+) {
     {
         let mut efforts = lock(&daemon.push.efforts);
         match model.filter(|m| m.alarm.is_some() || !m.attention.is_empty()) {
             Some(model) => {
-                efforts.insert(effort.clone(), trimmed(model));
+                let model = trimmed(model);
+                efforts.insert(effort.clone(), Held { model, judged });
             }
             None => {
                 efforts.remove(effort);
@@ -211,7 +232,7 @@ fn trimmed(model: EffortModel) -> EffortModel {
 /// One plan: decided and kept under the plan lock, then sent outside it,
 /// on its own task: a watchdog pass that hands over never waits on a
 /// service.
-async fn plan(daemon: &Arc<Daemon>) {
+pub(crate) async fn plan(daemon: &Arc<Daemon>) {
     let (at, sends) = decide(daemon).await;
     if !sends.is_empty() {
         let daemon = Arc::clone(daemon);
@@ -229,12 +250,33 @@ struct Outgoing {
     subscription: Option<PushSubscription>,
 }
 
+/// Every held model; and, while an alarm waits for the watchdog to judge it
+/// past the start grace, what the plan decides over: the same without it.
+fn held_models(daemon: &Daemon) -> (Vec<EffortModel>, Option<Vec<EffortModel>>) {
+    let looked = crate::watchdog::grace_passed(daemon);
+    let held = lock(&daemon.push.efforts);
+    let waits = |held: &Held| !(looked && held.judged) && held.model.alarm.is_some();
+    let all = held.values().map(|held| held.model.clone()).collect();
+    let judged = held.values().any(waits).then(|| {
+        held.values()
+            .map(|held| {
+                let mut model = held.model.clone();
+                if waits(held) {
+                    model.alarm = None;
+                }
+                model
+            })
+            .collect()
+    });
+    (all, judged)
+}
+
 /// Decides, keeps every push decided as sent, arms the push deadline:
 /// when, and what to send.
 async fn decide(daemon: &Arc<Daemon>) -> (EpochMs, Vec<Outgoing>) {
     let _one = daemon.push.plan.lock().await;
     let now = daemon.deadlines.now();
-    let efforts: Vec<EffortModel> = lock(&daemon.push.efforts).values().cloned().collect();
+    let (efforts, judged) = held_models(daemon);
     let settings = {
         let instance = daemon.instance.clone();
         tokio::task::spawn_blocking(move || read_device_push_settings(&instance))
@@ -268,7 +310,7 @@ async fn decide(daemon: &Arc<Daemon>) -> (EpochMs, Vec<Outgoing>) {
     let kept = crate::watchdog::push_state(daemon);
     let opened: Vec<Opened> = kept.opened;
     let inputs = PushInputs {
-        efforts: &efforts,
+        efforts: judged.as_deref().unwrap_or(&efforts),
         devices: &devices,
         visible: &visible,
         opened: &opened,
@@ -277,7 +319,13 @@ async fn decide(daemon: &Arc<Daemon>) -> (EpochMs, Vec<Outgoing>) {
         now,
     };
     let planned = plan_pushes(&inputs);
-    let pushed = kept_pushes(&inputs, &planned);
+    let pushed = kept_pushes(
+        &PushInputs {
+            efforts: &efforts,
+            ..inputs
+        },
+        &planned,
+    );
     let next = next_push_at(&PushInputs {
         pushed: &pushed,
         ..inputs
