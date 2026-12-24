@@ -277,13 +277,25 @@ struct ThisRun {
     failing_since: Option<EpochMs>,
     /// Main's thread, when the last pass that read it found main linked.
     linked: Option<ThreadId>,
-    /// That main went down since, as a pass that could not read the effort
-    /// saw.
+    /// Main went down, as a pass saw, one that could not read the effort
+    /// too, and no pass past the grace has found it linked since.
     gone: bool,
-    /// Since when such a pass has seen it linked again.
+    /// Since when it has been linked again.
     back: Option<EpochMs>,
     /// A pass past the start grace decided on it.
     judged: bool,
+}
+
+impl ThisRun {
+    /// A pass at `now` saw main go down, or linked, or neither.
+    fn see_main(&mut self, went_down: bool, linked: bool, now: EpochMs) {
+        if went_down {
+            self.gone = true;
+            self.back = None;
+        } else if self.gone && linked {
+            self.back.get_or_insert(now);
+        }
+    }
 }
 
 /// The watchdog's state: what it keeps, and what this run knows beside it.
@@ -719,16 +731,27 @@ async fn pass(daemon: Arc<Daemon>, effort: EffortId, why: Why) {
         }
     }
     let grace = now < later(watchdog.started_at, DAEMON_START_GRACE);
+    let linked = input.down_since.is_none();
     let last_read = {
         let mut runs = lock(&watchdog.this_run);
         let run = runs.entry(effort.clone()).or_default();
-        let read = ThisRun {
+        // In the grace a main T3 does not show is down only when this run saw
+        // it linked: before, the reach is still syncing, and a restart is not
+        // main going down.
+        let went_down = !linked && (!grace || run.linked.is_some() || input.main_shown);
+        run.see_main(went_down, linked, now);
+        let last_read = run.clone();
+        // A pass past the grace that finds it linked acts on it.
+        let acted_on = !grace && linked;
+        *run = ThisRun {
             read: true,
+            failing_since: None,
             linked: input.main_run.as_ref().map(|main| main.thread.clone()),
+            gone: run.gone && !acted_on,
+            back: run.back.filter(|_| !acted_on),
             judged: run.judged || !grace,
-            ..ThisRun::default()
         };
-        std::mem::replace(run, read)
+        last_read
     };
     let cx = Cx {
         now,
@@ -738,8 +761,8 @@ async fn pass(daemon: Arc<Daemon>, effort: EffortId, why: Why) {
         opens_from: last_read
             .read
             .then(|| last_read.failing_since.unwrap_or(now)),
-        main_was_linked: last_read.linked.is_some(),
-        main_back: last_read.gone.then(|| last_read.back.unwrap_or(now)),
+        main_gone: last_read.gone,
+        main_back: last_read.back,
     };
     let (was, rings) = {
         let mut kept = lock(&watchdog.kept);
@@ -852,20 +875,13 @@ fn not_read(daemon: &Daemon, effort: &EffortId, facts: &T3Facts, now: EpochMs) {
         let mut runs = lock(&daemon.watchdog.this_run);
         let run = runs.entry(effort.clone()).or_default();
         run.failing_since.get_or_insert(now);
-        // Main is down as the compiler reads it (`liveness`), from the thread
-        // it was last read on.
-        let live = |main: &ThreadId| {
-            facts.answers
-                && facts
-                    .threads
-                    .iter()
-                    .any(|f| &f.thread == main && !f.archived && f.run != ThreadRun::Failed)
-        };
-        if run.linked.as_ref().is_some_and(|main| !live(main)) {
-            run.gone = true;
-            run.back = None;
-        } else if run.gone {
-            run.back.get_or_insert(now);
+        // Main is linked as the compiler reads it (`liveness`), on the thread
+        // it was last read on; with none, there is nothing to tell.
+        if let Some(main) = run.linked.clone() {
+            let shows =
+                |f: &ThreadFacts| f.thread == main && !f.archived && f.run != ThreadRun::Failed;
+            let linked = facts.answers && facts.threads.iter().any(shows);
+            run.see_main(!linked, linked, now);
         }
     }
     let grace_end = later(daemon.watchdog.started_at, DAEMON_START_GRACE);
@@ -1400,10 +1416,9 @@ struct Cx {
     /// this run read the effort before: it may have opened long ago, with the
     /// daemon stopped.
     opens_from: Option<EpochMs>,
-    /// The last pass of this run that read the effort found main linked.
-    main_was_linked: bool,
-    /// Main went down since, while the effort could not be read, and could
-    /// act again from here.
+    /// This run saw main go down, and no pass has acted on its link since.
+    main_gone: bool,
+    /// Since when it has been linked again.
     main_back: Option<EpochMs>,
 }
 
@@ -1714,26 +1729,24 @@ fn decide(cx: &Cx, input: &Input, before: EffortWatch) -> Decision {
         kept.silent = true;
         kept.silent_since = cx.opens_from;
     }
-    let down = input.down_since.is_some();
-    // In the grace a main T3 does not show is down only when this run saw it
-    // linked: before, the reach is still syncing, and a restart is not main
-    // going down.
-    let went_down = down && (!cx.grace || cx.main_was_linked || input.main_shown);
-    if went_down || cx.main_back.is_some() {
-        kept.linked_since = cx.main_back.filter(|_| !down);
+    if cx.main_gone {
+        kept.linked_since = None;
         nothing_late(&mut kept);
-    }
-    if !cx.grace && kept.silent && !input.silent() {
-        silence_ends(cx, &mut kept);
-    }
-    if !down {
-        kept.linked_since.get_or_insert(cx.now);
     }
     if cx.grace {
         return Decision {
             kept,
             rings: Vec::new(),
         };
+    }
+    let linked = input.down_since.is_none();
+    if linked {
+        kept.linked_since
+            .get_or_insert(cx.main_back.unwrap_or(cx.now));
+    }
+    if kept.silent && !input.silent() {
+        silence_ends(cx, &mut kept);
+        kept.linked_since = linked.then_some(cx.now);
     }
     let mut rings = Vec::new();
     if input.silent() {
@@ -1770,7 +1783,7 @@ fn decide(cx: &Cx, input: &Input, before: EffortWatch) -> Decision {
     Decision { kept, rings }
 }
 
-/// The silence kept is over: main could last act from now on. One shorter than
+/// The silence kept is over. One shorter than
 /// [`SAME_ALARM`] leaves the count of what was late, and Drill late comes back
 /// as the same alarm. After a longer one, or one whose opening no run saw
 /// (`silent_since`), every limit starts anew, and what comes later is a new
@@ -1781,7 +1794,6 @@ fn silence_ends(cx: &Cx, kept: &mut EffortWatch) {
         .is_some_and(|since| cx.now < later(since, SAME_ALARM));
     kept.silent = false;
     kept.silent_since = None;
-    kept.linked_since = None;
     if !short {
         nothing_late(kept);
         kept.alarm.take_if(|a| a.kind == AlarmKind::DrillLate);
