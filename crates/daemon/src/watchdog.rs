@@ -105,13 +105,13 @@
 //! the push plan before the watchdog has judged its effort past the grace
 //! (ticket 71). While an effort that was not read as the grace ended keeps an
 //! alarm so, its read is tried again every [`UNJUDGED_RETRY`]. A silence is
-//! noted in the grace, and so is a T3 gap or a main gone, once this run has
-//! seen main linked: its limits count from its link again. A restart alone
-//! restarts none. On the watchdog's first start here (nothing kept says it
-//! ever decided, ADR 0023's ship day), a Main down for a main that was down
-//! when the grace ended stands from before: never pushed for that spell (it
-//! reaches no push plan), and never the same alarm as a later one. The spell
-//! ends when its main links; a later lapse is a new alarm.
+//! noted in the grace, and so is main going down, once this run has seen it
+//! linked or T3 shows it down: its limits count from its link again. A
+//! restart alone restarts none. On the watchdog's first start here (nothing
+//! kept says it ever decided, ADR 0023's ship day), a Main down for a main
+//! that was down when the grace ended stands from before: never pushed for
+//! that spell (it reaches no push plan), and never the same alarm as a later
+//! one. The spell ends when its main links; a later lapse is a new alarm.
 //!
 //! **The same alarm**: an alarm of a kind that cleared within [`SAME_ALARM`]
 //! is that alarm again: its first `since` stands, and with it what was pushed
@@ -773,10 +773,12 @@ async fn pass(daemon: Arc<Daemon>, effort: EffortId, why: Why) {
             let earlier = earlier_ring(&cx, &input, entry, &wanted);
             let first_at = earlier.map_or(now, |ring| ring.first_at.unwrap_or(ring.at));
             let late_from = earlier.and_then(|ring| ring.late_from);
-            let (mut rows, mut asks) = entry
+            // What a ring main answered, or lost, was for is not asked again.
+            let mut asks = earlier.map(|ring| ring.asks.clone()).unwrap_or_default();
+            let mut rows = entry
                 .rings
                 .get(&wanted.recipient)
-                .map(|r| (r.rows.clone(), r.asks.clone()))
+                .map(|r| r.rows.clone())
                 .unwrap_or_default();
             asks.extend(wanted.rows.iter().map(|row| Asking {
                 subject: row.subject.clone(),
@@ -853,9 +855,11 @@ fn not_read(daemon: &Daemon, effort: &EffortId, facts: &T3Facts, now: EpochMs) {
         // Main is down as the compiler reads it (`liveness`), from the thread
         // it was last read on.
         let live = |main: &ThreadId| {
-            let live = |f: &ThreadFacts| !f.archived && f.run != ThreadRun::Failed;
-            let mut threads = facts.threads.iter();
-            facts.answers && threads.any(|f| &f.thread == main && live(f))
+            facts.answers
+                && facts
+                    .threads
+                    .iter()
+                    .any(|f| &f.thread == main && !f.archived && f.run != ThreadRun::Failed)
         };
         if run.linked.as_ref().is_some_and(|main| !live(main)) {
             run.gone = true;
@@ -1716,15 +1720,14 @@ fn decide(cx: &Cx, input: &Input, before: EffortWatch) -> Decision {
     // going down.
     let went_down = down && (!cx.grace || cx.main_was_linked || input.main_shown);
     if went_down || cx.main_back.is_some() {
-        kept.linked_since = None;
+        kept.linked_since = cx.main_back.filter(|_| !down);
         nothing_late(&mut kept);
     }
     if !cx.grace && kept.silent && !input.silent() {
         silence_ends(cx, &mut kept);
     }
     if !down {
-        kept.linked_since
-            .get_or_insert(cx.main_back.unwrap_or(cx.now));
+        kept.linked_since.get_or_insert(cx.now);
     }
     if cx.grace {
         return Decision {

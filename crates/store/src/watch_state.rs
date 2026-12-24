@@ -254,8 +254,9 @@ pub struct KeptRing {
     /// for, this ring or an earlier one, while the row still asks for the
     /// same: turned to another diagnosis, it is rung for again.
     pub rows: Vec<RungRow>,
-    /// The asking those rows were rung in, while it lasts, whatever their
-    /// diagnosis since: the ring stays unanswered as long (ticket 71). Absent
+    /// The asking each row was in that this ring, or an earlier one it counts
+    /// from, was for, while it lasts, whatever the row's diagnosis since:
+    /// unanswered, the ring still has something to answer (ticket 71). Absent
     /// while empty; a file from before that ticket has `rows` alone.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub asks: Vec<Asking>,

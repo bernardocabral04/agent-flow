@@ -1965,6 +1965,97 @@ fn a_t3_gap_while_an_effort_cannot_be_read_restarts_mains_limits() {
 }
 
 #[test]
+fn a_silence_that_ends_after_a_gap_nobody_could_read_counts_from_its_end() {
+    // Ticket 71, round 1: BLOCKED at 0, an FYI at 10, reads fail from 12, T3
+    // is gone from 13 to 14, and Bernardo answers at 69. The effort reads
+    // again at 70: main waited on him until then, whenever it linked.
+    let dog = Dog::running();
+    let (effort, main) = ("blindhush-2026-12-13", "t-blindhush-main");
+    let lane = format!("{main}-lane");
+    let asked = busy_world(&dog, effort, main, "blocked");
+    let (other, other_main) = ("other-2026-12-13", "t-other-main");
+    dog.show(other_main, "dispatch");
+    dog.after(other, "main=idle", || dog.open(other, other_main));
+    let journal = dog
+        .fixture
+        .instance()
+        .status_journal(effort)
+        .expect("the journal's path");
+    dog.at(asked + 10 * MIN);
+    dog.write(effort, "main", ask("fyi", None));
+    until_kept(&dog, effort, "the silence kept", |e| e["silent"] == true);
+    let aside = unwatched(&dog.fixture, &journal);
+    dog.after(effort, "main=busy", || dog.show(&lane, "launch-thread"));
+    dog.at(asked + 12 * MIN);
+    chmod(&aside, 0o000);
+    dog.show(&lane, "dispatch");
+    dog.daemon().wait_for("a failed read", ARRIVAL, |d| {
+        d.stderr().contains("was not read")
+    });
+    dog.at(asked + 13 * MIN);
+    let shown = [
+        (other_main, "dispatch"),
+        (main, "launch-thread"),
+        (lane.as_str(), "dispatch"),
+    ];
+    t3_gap_showing(&dog, other, asked + 14 * MIN, &shown, "main=idle", || {});
+    dog.after(other, "main=idle", || {
+        dog.write(other, "main", json!({ "verb": "next", "line": "wait" }));
+    });
+    dog.at(asked + 69 * MIN);
+    chmod(&aside, 0o600);
+    dog.write(effort, "main", close_ask(1));
+    let reads = asked + 70 * MIN;
+    dog.at(reads);
+    std::fs::rename(&aside, &journal).expect("its journal back");
+    until_kept(&dog, effort, "the silence over", |e| e["silent"].is_null());
+    assert_eq!(dog.alarm(effort), Value::Null);
+    dog.at(reads + 45 * MIN - 1000);
+    assert_eq!(dog.alarm(effort), Value::Null);
+    dog.at(reads + 45 * MIN);
+    assert_eq!(dog.alarm(effort)["since"], reads + 45 * MIN);
+}
+
+#[test]
+fn a_ring_for_one_row_is_not_unanswered_for_another_main_answered_before() {
+    // Ticket 71, round 1: main is rung for build:01 at 0 and answers: it
+    // accepts it, and its drill record lists the row as it now is. At 10 it is
+    // rung for build:02 alone, which ends at 12: nothing it was rung for
+    // since its turn still asks, so nothing is late at 15.
+    let dog = Dog::running();
+    let (effort, main) = ("answered-2026-12-13", "t-answered-main");
+    rung_world(&dog, effort, main);
+    let rung_at = dog.now();
+    dog.at(rung_at + MIN);
+    dog.after(effort, "main=busy", || dog.show(main, "launch-thread"));
+    dog.write(effort, "main", state("build:01", "accepted"));
+    dog.write(
+        effort,
+        "main",
+        drill_record(&[("build:01", "ACCEPTED-UNMERGED")]),
+    );
+    dog.at(rung_at + 10 * MIN);
+    ready_lane(&dog, effort, main, 2);
+    dog.after(effort, "main=idle rung=1", || dog.show(main, "dispatch"));
+    dog.at(rung_at + 12 * MIN);
+    dog.write(effort, "main", state("build:02", "accepted"));
+    dog.write(effort, "main", state("build:02", "merged"));
+    dog.archive(&format!("{main}-lane-2"));
+    dog.until(effort, "build:02 asking nothing", |m| {
+        row(m, "build:02")["askingSince"].is_null()
+    });
+    dog.after(effort, "asking=1 rung=0", || {
+        dog.write(effort, "main", json!({ "verb": "next", "line": "wait" }));
+    });
+    let model = dog.model(effort);
+    assert_eq!(asking_since(&model, "build:01"), rung_at, "asking on");
+    dog.at(rung_at + 15 * MIN);
+    dog.at(rung_at + 20 * MIN);
+    assert_eq!(dog.alarm(effort), Value::Null);
+    assert_eq!(dog.rings(), vec![main, main]);
+}
+
+#[test]
 fn a_main_t3_shows_archived_as_the_daemon_starts_has_its_limits_from_its_link() {
     // Ticket 71, round 1 (the pairs walked by hand): BLOCKED at 0, the daemon
     // stops at 40 and starts at 43, main archived meanwhile, and main is back
