@@ -444,7 +444,7 @@ fn ask(kind: &str, ticket: Option<&str>) -> Value {
 }
 
 /// Ask `n` closed: Bernardo answered it in the conversation.
-fn close_ask(n: u32) -> Value {
+pub fn close_ask(n: u32) -> Value {
     json!({ "verb": "ask-closed", "ask": n,
         "answer": { "kind": "text", "text": "noted" }, "via": { "kind": "conversation" } })
 }
@@ -1503,7 +1503,13 @@ fn a_short_silence_keeps_the_limit_of_the_late_row_alone() {
     dog.at(spoke + MIN);
     merge_lane(&dog, effort);
     dog.archive(&format!("{main}-lane"));
-    dog.until(effort, "the alarm cleared", |m| m["alarm"].is_null());
+    // Merged, its row asks on until its lane is gone.
+    dog.until(effort, "build:01 asking nothing", |m| {
+        m["alarm"].is_null() && row(m, "build:01")["askingSince"].is_null()
+    });
+    dog.after(effort, "asking=2 alarm=none", || {
+        dog.write(effort, "main", json!({ "verb": "next", "line": "wait" }));
+    });
     dog.at(spoke + 90 * MIN - 1000);
     assert_eq!(dog.alarm(effort), Value::Null, "{}", dog.daemon().stderr());
     dog.at(spoke + 90 * MIN);
@@ -1622,12 +1628,15 @@ fn silence_ends(dog: &Dog, effort: &str) {
 
 /// Moves the file at `path` out of the state directory, which the daemon
 /// watches, and leaves a link to it: what happens to it from then on, its
-/// mode included, is an event to nobody. Where it is.
+/// mode included, is an event to nobody. Where it is. The journal is there
+/// throughout: a pass in between reads it.
 pub fn unwatched(fixture: &Fixture, path: &Path) -> PathBuf {
     let name = path.file_name().expect("a file");
     let aside = fixture.instance().config_dir().join(name);
-    std::fs::rename(path, &aside).expect("moved");
-    std::os::unix::fs::symlink(&aside, path).expect("linked");
+    std::fs::hard_link(path, &aside).expect("the file aside");
+    let link = path.with_extension("link");
+    std::os::unix::fs::symlink(&aside, &link).expect("a link");
+    std::fs::rename(&link, path).expect("the link in its place");
     aside
 }
 
@@ -1871,18 +1880,30 @@ fn a_rung_row_that_turns_after_a_link_or_a_silence_keeps_the_answer_time() {
     let alarm = dog.alarm(effort);
     assert_eq!(alarm["rule"], "ring", "{alarm}");
 
+    // The row turns while the spacing holds its ring: the alarm stands.
+    dog.at(rung_at + 9 * MIN);
+    dog.after(effort, "asking=1 rung=0 alarm=drill-late", || {
+        dog.write(effort, "main", state("build:01", "ready"));
+    });
+    until_kept(&dog, effort, "the row turned back", |e| {
+        e["rows"][0]["diagnosis"] == "READY-UNREVIEWED"
+    });
+    assert_eq!(dog.alarm(effort), alarm);
+    dog.at(rung_at + 10 * MIN);
+    assert_eq!(dog.rings().len(), 3);
+
     // Late, silent for 2 minutes, and turned again inside them.
     dog.at(rung_at + 11 * MIN);
     dog.after(effort, "alarm=none", || {
         dog.write(effort, "main", ask("fyi", None));
     });
     dog.at(rung_at + 12 * MIN);
-    dog.write(effort, "main", state("build:01", "ready"));
-    until_kept(&dog, effort, "the row turned back", |e| {
-        e["rows"][0]["diagnosis"] == "READY-UNREVIEWED"
+    dog.write(effort, "main", state("build:01", "blocked"));
+    until_kept(&dog, effort, "the row turned again", |e| {
+        e["rows"][0]["diagnosis"] == "BLOCKED"
     });
     dog.at(rung_at + 13 * MIN);
-    dog.after(effort, "rung=1 alarm=drill-late", || {
+    dog.after(effort, "alarm=drill-late", || {
         dog.write(effort, "main", close_ask(1));
     });
     assert_eq!(dog.alarm(effort)["since"], alarm["since"], "the same alarm");
@@ -1891,8 +1912,8 @@ fn a_rung_row_that_turns_after_a_link_or_a_silence_keeps_the_answer_time() {
 #[test]
 fn a_t3_gap_while_an_effort_cannot_be_read_restarts_mains_limits() {
     // Ticket 71, round 1 (the pairs walked by hand): BLOCKED at 0, its reads
-    // fail from 43, T3 is gone from 44 to 45, and it reads again at 46: main
-    // could not act before 45.
+    // fail from 43, T3 is gone from 44 to 45, and it reads again at 50: main
+    // has its 45 minutes from 45.
     let dog = Dog::running();
     let (effort, main) = ("blindgap-2026-12-13", "t-blindgap-main");
     let lane = format!("{main}-lane");
@@ -1927,16 +1948,55 @@ fn a_t3_gap_while_an_effort_cannot_be_read_restarts_mains_limits() {
         "main=idle",
         || {},
     );
-    let reads = asked + 46 * MIN;
-    dog.at(reads);
+    // Each failed read is logged once: a second effort's pass after its own
+    // says it was tried since the link.
+    dog.after(other, "main=idle", || {
+        dog.write(other, "main", json!({ "verb": "next", "line": "wait" }));
+    });
+    dog.at(asked + 50 * MIN);
     chmod(&aside, 0o600);
     dog.after(effort, "main=busy alarm=none", || {
         std::fs::rename(&aside, &journal).expect("its journal back");
     });
-    dog.at(reads + 45 * MIN - 1000);
+    dog.at(asked + 90 * MIN - 1000);
     assert_eq!(dog.alarm(effort), Value::Null);
-    dog.at(reads + 45 * MIN);
-    assert_eq!(dog.alarm(effort)["rule"], "ticket");
+    dog.at(asked + 90 * MIN);
+    assert_eq!(dog.alarm(effort)["since"], asked + 90 * MIN);
+}
+
+#[test]
+fn a_main_t3_shows_archived_as_the_daemon_starts_has_its_limits_from_its_link() {
+    // Ticket 71, round 1 (the pairs walked by hand): BLOCKED at 0, the daemon
+    // stops at 40 and starts at 43, main archived meanwhile, and main is back
+    // at 45: T3 showed it down, so it has its 45 minutes from 45, not one.
+    let mut dog = Dog::new(2);
+    dog.start();
+    dog.advance(GRACE);
+    let (effort, main) = ("putaway-2026-12-13", "t-putaway-main");
+    let asked = busy_world(&dog, effort, main, "blocked");
+    until_kept(&dog, effort, "the row kept", |e| {
+        e["rows"][0]["askingSince"] == asked
+    });
+    dog.at(asked + 40 * MIN);
+    dog.stop();
+    dog.advance_clock(Duration::from_secs(3 * 60));
+    dog.start();
+    dog.show(&format!("{main}-lane"), "dispatch");
+    dog.archive(main);
+    dog.until_archived(effort);
+    let linked = asked + 45 * MIN;
+    dog.at(asked + 44 * MIN);
+    until_kept(&dog, effort, "main down", |e| e["linkedSince"].is_null());
+    dog.at(linked);
+    dog.after(effort, "main=busy grace=true", || {
+        dog.show(main, "launch-thread");
+    });
+    dog.at(asked + 46 * MIN);
+    assert_eq!(dog.alarm(effort), Value::Null);
+    dog.at(linked + 45 * MIN - 1000);
+    assert_eq!(dog.alarm(effort), Value::Null);
+    dog.at(linked + 45 * MIN);
+    assert_eq!(dog.alarm(effort)["since"], linked + 45 * MIN);
 }
 
 #[test]

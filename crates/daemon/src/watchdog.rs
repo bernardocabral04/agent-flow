@@ -200,7 +200,7 @@ use agent_flow_store::pr_fact::read_pr_fact;
 use agent_flow_store::settled::read_settled;
 use agent_flow_store::sources;
 use agent_flow_store::watch_state::{
-    EffortWatch, KeptAlarm, KeptRing, LateRow, RungRow, WatchState, read_watch_state,
+    Asking, EffortWatch, KeptAlarm, KeptRing, LateRow, RungRow, WatchState, read_watch_state,
     write_watch_state,
 };
 use sha2::{Digest, Sha256};
@@ -277,9 +277,11 @@ struct ThisRun {
     failing_since: Option<EpochMs>,
     /// Main's thread, when the last pass that read it found main linked.
     linked: Option<ThreadId>,
-    /// T3 has not shown that thread since, as a pass that could not read the
-    /// effort saw.
+    /// That main went down since, as a pass that could not read the effort
+    /// saw.
     gone: bool,
+    /// Since when such a pass has seen it linked again.
+    back: Option<EpochMs>,
     /// A pass past the start grace decided on it.
     judged: bool,
 }
@@ -684,6 +686,7 @@ async fn pass(daemon: Arc<Daemon>, effort: EffortId, why: Why) {
             return;
         }
         Err(_) => {
+            lock(&watchdog.inputs).remove(&effort);
             not_read(&daemon, &effort, &facts, now);
             return;
         }
@@ -716,26 +719,27 @@ async fn pass(daemon: Arc<Daemon>, effort: EffortId, why: Why) {
         }
     }
     let grace = now < later(watchdog.started_at, DAEMON_START_GRACE);
-    let before = {
+    let last_read = {
         let mut runs = lock(&watchdog.this_run);
         let run = runs.entry(effort.clone()).or_default();
-        let now = ThisRun {
+        let read = ThisRun {
             read: true,
-            failing_since: None,
             linked: input.main_run.as_ref().map(|main| main.thread.clone()),
-            gone: false,
             judged: run.judged || !grace,
+            ..ThisRun::default()
         };
-        std::mem::replace(run, now)
+        std::mem::replace(run, read)
     };
     let cx = Cx {
         now,
         started_at: watchdog.started_at,
         grace,
         first_start: watchdog.first_start,
-        opens_from: before.read.then(|| before.failing_since.unwrap_or(now)),
-        main_was_linked: before.linked.is_some(),
-        main_was_gone: before.gone,
+        opens_from: last_read
+            .read
+            .then(|| last_read.failing_since.unwrap_or(now)),
+        main_was_linked: last_read.linked.is_some(),
+        main_back: last_read.gone.then(|| last_read.back.unwrap_or(now)),
     };
     let (was, rings) = {
         let mut kept = lock(&watchdog.kept);
@@ -769,11 +773,17 @@ async fn pass(daemon: Arc<Daemon>, effort: EffortId, why: Why) {
             let earlier = earlier_ring(&cx, &input, entry, &wanted);
             let first_at = earlier.map_or(now, |ring| ring.first_at.unwrap_or(ring.at));
             let late_from = earlier.and_then(|ring| ring.late_from);
-            let mut rows = entry
+            let (mut rows, mut asks) = entry
                 .rings
                 .get(&wanted.recipient)
-                .map(|r| r.rows.clone())
+                .map(|r| (r.rows.clone(), r.asks.clone()))
                 .unwrap_or_default();
+            asks.extend(wanted.rows.iter().map(|row| Asking {
+                subject: row.subject.clone(),
+                since: row.asking_since,
+            }));
+            asks.sort();
+            asks.dedup();
             rows.extend(wanted.rows);
             rows.sort();
             rows.dedup();
@@ -787,6 +797,7 @@ async fn pass(daemon: Arc<Daemon>, effort: EffortId, why: Why) {
                     answered: false,
                     late_from,
                     rows,
+                    asks,
                 },
             );
         }
@@ -839,11 +850,19 @@ fn not_read(daemon: &Daemon, effort: &EffortId, facts: &T3Facts, now: EpochMs) {
         let mut runs = lock(&daemon.watchdog.this_run);
         let run = runs.entry(effort.clone()).or_default();
         run.failing_since.get_or_insert(now);
-        let shown = |main: &ThreadId| {
+        // Main is down as the compiler reads it (`liveness`), from the thread
+        // it was last read on.
+        let live = |main: &ThreadId| {
+            let live = |f: &ThreadFacts| !f.archived && f.run != ThreadRun::Failed;
             let mut threads = facts.threads.iter();
-            facts.answers && threads.any(|f| &f.thread == main && !f.archived)
+            facts.answers && threads.any(|f| &f.thread == main && live(f))
         };
-        run.gone |= run.linked.as_ref().is_some_and(|main| !shown(main));
+        if run.linked.as_ref().is_some_and(|main| !live(main)) {
+            run.gone = true;
+            run.back = None;
+        } else if run.gone {
+            run.back.get_or_insert(now);
+        }
     }
     let grace_end = later(daemon.watchdog.started_at, DAEMON_START_GRACE);
     if now >= grace_end && unjudged_alarms(daemon).contains(effort) {
@@ -1362,7 +1381,8 @@ async fn lane_files(
 // ---------------------------------------------------------------------------
 // What the decision reads
 
-/// Moments the decision reads, beside its input.
+/// What the decision reads beside its input: the moments, and what this run
+/// saw of the effort before.
 #[derive(Debug, Clone, Copy)]
 struct Cx {
     now: EpochMs,
@@ -1371,15 +1391,16 @@ struct Cx {
     grace: bool,
     /// Nothing kept said the watchdog ever decided here.
     first_start: bool,
-    /// Since when a silence this pass is the first to find opened, at the
-    /// latest: now, or since the reads before it failed. `None` when no pass
-    /// of this run read the effort before: it may have opened long ago, with
-    /// the daemon stopped.
+    /// Since when a silence this pass is the first to find can have opened:
+    /// now, or since the reads before it began to fail. `None` when no pass of
+    /// this run read the effort before: it may have opened long ago, with the
+    /// daemon stopped.
     opens_from: Option<EpochMs>,
     /// The last pass of this run that read the effort found main linked.
     main_was_linked: bool,
-    /// Main was down since, while the effort could not be read.
-    main_was_gone: bool,
+    /// Main went down since, while the effort could not be read, and could
+    /// act again from here.
+    main_back: Option<EpochMs>,
 }
 
 /// One recipient of rings: main, or an Orch.
@@ -1425,6 +1446,8 @@ struct Input {
     rows: Option<Vec<DrillRowView>>,
     /// Since when main is down; `None` while it is linked.
     down_since: Option<EpochMs>,
+    /// T3 shows main's thread, live or not.
+    main_shown: bool,
     /// Main's thread's run, while linked.
     main_run: Option<MainRun>,
     /// An open `pr` or `fyi` ask.
@@ -1527,6 +1550,7 @@ impl Input {
                 Some(since) => since,
                 None => found,
             }),
+            main_shown: main_facts.is_some(),
             main_run: main_facts.filter(|_| !down).map(|f| MainRun {
                 thread: f.thread.clone(),
                 in_turn: f.run.in_turn(),
@@ -1687,9 +1711,11 @@ fn decide(cx: &Cx, input: &Input, before: EffortWatch) -> Decision {
         kept.silent_since = cx.opens_from;
     }
     let down = input.down_since.is_some();
-    // Down in the grace is a gap only for a main this run saw linked: before,
-    // the reach is still syncing, and a restart is not main going down.
-    if cx.main_was_gone || (down && (!cx.grace || cx.main_was_linked)) {
+    // In the grace a main T3 does not show is down only when this run saw it
+    // linked: before, the reach is still syncing, and a restart is not main
+    // going down.
+    let went_down = down && (!cx.grace || cx.main_was_linked || input.main_shown);
+    if went_down || cx.main_back.is_some() {
         kept.linked_since = None;
         nothing_late(&mut kept);
     }
@@ -1697,7 +1723,8 @@ fn decide(cx: &Cx, input: &Input, before: EffortWatch) -> Decision {
         silence_ends(cx, &mut kept);
     }
     if !down {
-        kept.linked_since.get_or_insert(cx.now);
+        kept.linked_since
+            .get_or_insert(cx.main_back.unwrap_or(cx.now));
     }
     if cx.grace {
         return Decision {
@@ -1820,9 +1847,9 @@ fn observe(before: &[DrillRowView], rows: &[DrillRowView], now: EpochMs) -> Vec<
         .collect()
 }
 
-/// Each recipient's rung rows that still ask, as they asked when rung, and
-/// main's rows once late that still ask, whatever their diagnosis since: a
-/// row that stopped asking and asks again is a new start.
+/// Each recipient's rung rows that still ask, as they asked when rung; and,
+/// whatever their diagnosis since, the asking they were rung in and main's
+/// rows once late. A row that stopped asking and asks again is a new start.
 fn prune(kept: &mut EffortWatch, input: &Input) {
     if input.rows.is_none() {
         return;
@@ -1840,6 +1867,10 @@ fn prune(kept: &mut EffortWatch, input: &Input) {
                     && r.rung == rung.rung
                     && r.asking_since == Some(rung.asking_since)
             })
+        });
+        ring.asks.retain(|ask| {
+            rows.iter()
+                .any(|r| r.subject == ask.subject && r.asking_since == Some(ask.since))
         });
     }
     kept.rings
@@ -2002,19 +2033,23 @@ fn main_ring<'a>(cx: &Cx, input: &Input, kept: &'a EffortWatch) -> Option<&'a Ke
 
 /// Main's last ring, while a row it was for still asks too.
 fn asking_ring<'a>(cx: &Cx, input: &Input, kept: &'a EffortWatch) -> Option<&'a KeptRing> {
-    main_ring(cx, input, kept).filter(|ring| !ring.rows.is_empty())
+    main_ring(cx, input, kept).filter(|ring| still_asks(ring))
+}
+
+/// Whether a row `ring` was for still asks, whatever its diagnosis since.
+fn still_asks(ring: &KeptRing) -> bool {
+    !ring.asks.is_empty() || !ring.rows.is_empty()
 }
 
 /// The earlier ring the answer time of main's ring `wanted` counts from: one
 /// main took no turn after, while it still counts; `None` when `wanted`
 /// counts alone, as an Orch's does (its answer raises nothing). An earlier
-/// ring counts while a row it was for still asks (a row of `wanted` that asked
-/// as it went is one, turned to another diagnosis since), while the ring
-/// rule's alarm stands, or when a row of `wanted` began asking within its
-/// answer time: past it with nothing asking, there was nothing to answer. That
-/// last holds only for a ring sent since main last linked (a turn taken in the
-/// gap was not seen) and since the last silence (main waited on Bernardo;
-/// ticket 68). Since when one counts is [`answer_from`]'s (ticket 71).
+/// ring counts while a row it was for still asks, while the ring rule's alarm
+/// stands, or when a row of `wanted` began asking within its answer time: past
+/// it with nothing asking, there was nothing to answer. That last holds only
+/// for a ring sent since main last linked (a turn taken in the gap was not
+/// seen) and since the last silence (main waited on Bernardo; ticket 68).
+/// Since when one counts is [`answer_from`]'s (ticket 71).
 fn earlier_ring<'a>(
     cx: &Cx,
     input: &Input,
@@ -2032,8 +2067,7 @@ fn earlier_ring<'a>(
         .is_some_and(|a| a.rule == Some(AlarmRule::Ring));
     let within = kept.linked_since.is_none_or(|linked| ring.at >= linked)
         && wanted.rows.iter().any(|row| row.asking_since < limit);
-    let asks_on = !ring.rows.is_empty() || wanted.rows.iter().any(|r| r.asking_since <= ring.at);
-    (asks_on || stands || within).then_some(ring)
+    (still_asks(ring) || stands || within).then_some(ring)
 }
 
 /// Since when the answer time of main's `ring` counts: since it was first

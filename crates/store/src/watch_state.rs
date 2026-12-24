@@ -39,7 +39,7 @@
 //!   (a daemon restart is not main going down), or since the last silence
 //!   ended.
 //! - `silent`: the watchdog is silent on the effort; absent while it is not.
-//!   `silentSince`: since when at the latest, absent when no run saw it open.
+//!   `silentSince`: since when it can have opened, absent when no run saw it.
 //! - `late`: main's rows once past their limit that ask on, each with since
 //!   when its limit counts; absent while there is none.
 //! - `opened`: when an Allowed device last opened the effort on the Board,
@@ -105,8 +105,9 @@ pub struct EffortWatch {
     /// it over restarts main's limits (tickets 68, 71). Absent while `false`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub silent: bool,
-    /// Since when, at the latest, that silence opened, by a run of the daemon
-    /// that had read the effort before it. Absent when no run saw it open (it
+    /// Since when that silence can have opened, by a run of the daemon that had
+    /// read the effort before it: as it was found, or as the reads before it
+    /// began to fail. Absent when no run saw it open (it
     /// opened with the daemon stopped, or the file is from before ticket 71):
     /// it may be of any length.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -250,8 +251,25 @@ pub struct KeptRing {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub late_from: Option<EpochMs>,
     /// Every row that had started asking it for an action and was rung
-    /// for, this ring or an earlier one, while the row still asks.
+    /// for, this ring or an earlier one, while the row still asks for the
+    /// same: turned to another diagnosis, it is rung for again.
     pub rows: Vec<RungRow>,
+    /// The asking those rows were rung in, while it lasts, whatever their
+    /// diagnosis since: the ring stays unanswered as long (ticket 71). Absent
+    /// while empty; a file from before that ticket has `rows` alone.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub asks: Vec<Asking>,
+}
+
+/// One row's asking, from its start to its first break: the same row asking
+/// again later is a new one.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Asking {
+    /// The row's subject.
+    pub subject: DrillSubject,
+    /// Since when it has asked.
+    pub since: EpochMs,
 }
 
 /// A row once past its limit: its subject and since when it asked (the same row

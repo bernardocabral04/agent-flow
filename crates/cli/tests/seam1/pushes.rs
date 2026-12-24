@@ -43,7 +43,7 @@ use crate::support::frames;
 use crate::support::push_fakes::{
     self, APP_TOKEN, PushFakes, SUBSCRIPTION_ENDPOINT, Subscriber, USER_KEY,
 };
-use crate::watchdog::{chmod, unwatched};
+use crate::watchdog::{chmod, close_ask, unwatched};
 
 /// A minute, in milliseconds.
 const MIN: u64 = 60_000;
@@ -1372,12 +1372,6 @@ fn cleared_by_an_fyi(bell: &Bell, effort: &str, at: u64) {
     bell.clock().set(at);
     bell.ask(effort, "fyi", "Which region hosts the replica");
     until_no_alarm_row(bell, effort);
-}
-
-/// Ask `n` closed: Bernardo answered it in the conversation.
-fn close_ask(n: u32) -> Value {
-    json!({ "verb": "ask-closed", "ask": n,
-        "answer": { "kind": "text", "text": "noted" }, "via": { "kind": "conversation" } })
 }
 
 /// Closes the FYI ask (ask 2) at `at`: the watchdog speaks again, and the
