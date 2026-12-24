@@ -100,13 +100,14 @@
 //! daemon start every kept alarm stands as kept, and nothing is raised,
 //! cleared or rung (the reach is still syncing), nor is an alarm handed to
 //! the push plan before the watchdog has judged its effort past the grace
-//! (ticket 71). A silence is noted in it: one first seen there may have
-//! opened long before, with the daemon stopped, so as it ends every limit of
-//! main's starts anew. On the watchdog's first start here (nothing kept says
-//! it ever decided, ADR 0023's ship day), a Main down for a main that was
-//! down when the grace ended stands from before: never pushed for that spell
-//! (it reaches no push plan), and never the same alarm as a later one. The
-//! spell ends when its main links; a later lapse is a new alarm.
+//! (ticket 71). A silence is noted in it. One no pass judged before this
+//! run's first look at the effort may have opened long before, with the
+//! daemon stopped: as it ends every limit of main's starts anew. On the
+//! watchdog's first start here (nothing kept says it ever decided, ADR 0023's
+//! ship day), a Main down for a main that was down when the grace ended
+//! stands from before: never pushed for that spell (it reaches no push plan),
+//! and never the same alarm as a later one. The spell ends when its main
+//! links; a later lapse is a new alarm.
 //!
 //! **The same alarm**: an alarm of a kind that cleared within
 //! [`SAME_ALARM`] is that alarm again: its first `since` stands, and with it
@@ -403,8 +404,8 @@ pub async fn serve(daemon: Arc<Daemon>) {
     }
 }
 
-/// Whether every effort was looked at since the start grace ended: no alarm
-/// is pushed before (ticket 71).
+/// Whether the look at every effort as the start grace ended is over: no
+/// alarm is pushed before (ticket 71).
 pub(crate) fn grace_passed(daemon: &Daemon) -> bool {
     daemon.watchdog.grace_passed.load(Ordering::Relaxed)
 }
@@ -638,7 +639,9 @@ async fn pass(daemon: Arc<Daemon>, effort: EffortId, why: Why) {
     };
     lock(&watchdog.failed).remove(&Some(effort.clone()));
     lock(&watchdog.watched).insert(effort.clone());
-    lock(&watchdog.inputs).insert(effort.clone(), inputs);
+    let first_look = lock(&watchdog.inputs)
+        .insert(effort.clone(), inputs)
+        .is_none();
     if crate::facts::named_by_pass(&daemon, &effort, &read.named) {
         crate::events::t3_changed(&daemon);
     }
@@ -669,6 +672,7 @@ async fn pass(daemon: Arc<Daemon>, effort: EffortId, why: Why) {
         started_at: watchdog.started_at,
         grace,
         first_start: watchdog.first_start,
+        first_look,
     };
     let (was, rings) = {
         let mut kept = lock(&watchdog.kept);
@@ -1258,6 +1262,8 @@ struct Cx {
     grace: bool,
     /// Nothing kept said the watchdog ever decided here.
     first_start: bool,
+    /// No pass of this run read the effort before, or the last read failed.
+    first_look: bool,
 }
 
 /// One recipient of rings: main, or an Orch.
@@ -1556,12 +1562,14 @@ fn decide(cx: &Cx, input: &Input, before: EffortWatch) -> Decision {
     }
     prune_rings(&mut kept, input);
     note_answer(cx, &mut kept, input);
+    if cx.first_look && drill_late_stands(&kept) && (input.silent() || kept.silent) {
+        // The first pass to judge a silence clears the alarm: one still
+        // standing says none did, and the silence may have opened long
+        // before, with the daemon stopped.
+        nothing_late(&mut kept);
+    }
     if cx.grace {
-        if input.silent() && !kept.silent {
-            // It may have opened long before, with the daemon stopped.
-            kept.silent = true;
-            nothing_late(&mut kept);
-        }
+        kept.silent |= input.silent();
         return Decision {
             kept,
             rings: Vec::new(),
@@ -1660,13 +1668,23 @@ fn nothing_late(kept: &mut EffortWatch) {
     }
 }
 
+/// Whether Drill late stands.
+fn drill_late_stands(kept: &EffortWatch) -> bool {
+    kept.alarm
+        .as_ref()
+        .is_some_and(|a| a.kind == AlarmKind::DrillLate)
+}
+
 /// Whether Drill late cleared so lately that it would come back as the same
-/// alarm: the end of a silence then restarts no limit of what it held on.
-/// Read as the silence ends, so it hangs on no pass inside it.
+/// alarm, or stands still (the silence was inside the start grace, which
+/// clears nothing): the end of a silence then restarts no limit of what it
+/// held on. Read as the silence ends, so it hangs on no pass inside it.
 fn lately_late(cx: &Cx, kept: &EffortWatch) -> bool {
-    kept.cleared
-        .of(AlarmKind::DrillLate)
-        .is_some_and(|c| cx.now < later(c.at, SAME_ALARM))
+    drill_late_stands(kept)
+        || kept
+            .cleared
+            .of(AlarmKind::DrillLate)
+            .is_some_and(|c| cx.now < later(c.at, SAME_ALARM))
 }
 
 /// Each row as kept: since when its diagnosis has held carries on while it
@@ -1870,23 +1888,22 @@ fn main_ring(kept: &EffortWatch) -> Option<&KeptRing> {
 /// `wanted` counts alone. An earlier ring counts while a row it was for still
 /// asks, while the ring rule's alarm stands, or when a row of `wanted` began
 /// asking within its answer time: past it with nothing asking, there was
-/// nothing to answer. One from before main last linked (a turn taken in the
-/// gap was not seen) or from before a silence (main waited on Bernardo;
-/// ticket 68) has no answer time left for a row of `wanted` to begin in, and
-/// while it counts, it does from there ([`answer_from`]; ticket 71).
+/// nothing to answer. That last holds only for a ring sent since main last
+/// linked (a turn taken in the gap was not seen) and since the last silence
+/// (main waited on Bernardo; ticket 68). One that counts does so from no
+/// earlier than there ([`answer_from`]; ticket 71).
 fn earlier_ring<'a>(kept: &'a EffortWatch, wanted: &RingWanted) -> Option<&'a KeptRing> {
     let ring = kept
         .rings
         .get(&wanted.recipient)
         .filter(|r| !r.answered && r.run_since.is_some() && r.run_since == wanted.run_since)?;
-    let first = ring.first_at.unwrap_or(ring.at);
-    let limit = later(first, RING_ANSWER_TIME);
+    let limit = later(answer_from(kept, ring), RING_ANSWER_TIME);
     let stands = wanted.recipient == Writer::main()
         && kept
             .alarm
             .as_ref()
             .is_some_and(|a| a.rule == Some(AlarmRule::Ring));
-    let within = kept.linked_since.is_none_or(|linked| first >= linked)
+    let within = kept.linked_since.is_none_or(|linked| ring.at >= linked)
         && wanted.rows.iter().any(|row| row.asking_since < limit);
     (!ring.rows.is_empty() || stands || within).then_some(ring)
 }
@@ -1941,7 +1958,7 @@ fn drill_late(cx: &Cx, input: &Input, kept: &mut EffortWatch) {
     }
     let ticket = ticket_rule(cx, input, kept);
     let ring = ring_rule(cx, input, kept);
-    note_late(cx, input, kept);
+    note_late(cx, input, kept, ring.is_some());
     let standing = kept
         .alarm
         .as_ref()
@@ -1997,9 +2014,9 @@ fn drill_late(cx: &Cx, input: &Input, kept: &mut EffortWatch) {
     }
 }
 
-/// Keeps what of main's is late now, and since when each counts: what a
-/// standing Drill late holds on.
-fn note_late(cx: &Cx, input: &Input, kept: &mut EffortWatch) {
+/// Keeps what of main's is late now, its ring too when `ring_late`, and
+/// since when each counts: what a standing Drill late holds on.
+fn note_late(cx: &Cx, input: &Input, kept: &mut EffortWatch, ring_late: bool) {
     let late = ticket_limits(input, kept)
         .into_iter()
         .filter(|(_, _, passed)| *passed <= cx.now)
@@ -2011,8 +2028,8 @@ fn note_late(cx: &Cx, input: &Input, kept: &mut EffortWatch) {
             })
         })
         .collect();
-    let ring_from = ring_rule(cx, input, kept)
-        .and_then(|_| main_ring(kept))
+    let ring_from = main_ring(kept)
+        .filter(|_| ring_late)
         .map(|ring| answer_from(kept, ring));
     kept.late = late;
     if let Some(ring) = kept.rings.get_mut(&Writer::main()) {

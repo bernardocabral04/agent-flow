@@ -250,24 +250,33 @@ struct Outgoing {
     subscription: Option<PushSubscription>,
 }
 
+/// Every held model; and, while an alarm waits for the watchdog to judge it
+/// past the start grace, what the plan decides over: the same without it.
+fn held_models(daemon: &Daemon) -> (Vec<EffortModel>, Option<Vec<EffortModel>>) {
+    let looked = crate::watchdog::grace_passed(daemon);
+    let held = lock(&daemon.push.efforts);
+    let waits = |held: &Held| !(looked && held.judged) && held.model.alarm.is_some();
+    let all = held.values().map(|held| held.model.clone()).collect();
+    let judged = held.values().any(waits).then(|| {
+        held.values()
+            .map(|held| {
+                let mut model = held.model.clone();
+                if waits(held) {
+                    model.alarm = None;
+                }
+                model
+            })
+            .collect()
+    });
+    (all, judged)
+}
+
 /// Decides, keeps every push decided as sent, arms the push deadline:
 /// when, and what to send.
 async fn decide(daemon: &Arc<Daemon>) -> (EpochMs, Vec<Outgoing>) {
     let _one = daemon.push.plan.lock().await;
     let now = daemon.deadlines.now();
-    let looked = crate::watchdog::grace_passed(daemon);
-    let mut efforts: Vec<EffortModel> = Vec::new();
-    // Those the plan decides over: an alarm not judged since the start waits
-    // for the watchdog.
-    let mut judged: Vec<EffortModel> = Vec::new();
-    for held in lock(&daemon.push.efforts).values() {
-        let mut model = held.model.clone();
-        efforts.push(model.clone());
-        if !(looked && held.judged) {
-            model.alarm = None;
-        }
-        judged.push(model);
-    }
+    let (efforts, judged) = held_models(daemon);
     let settings = {
         let instance = daemon.instance.clone();
         tokio::task::spawn_blocking(move || read_device_push_settings(&instance))
@@ -301,7 +310,7 @@ async fn decide(daemon: &Arc<Daemon>) -> (EpochMs, Vec<Outgoing>) {
     let kept = crate::watchdog::push_state(daemon);
     let opened: Vec<Opened> = kept.opened;
     let inputs = PushInputs {
-        efforts: &judged,
+        efforts: judged.as_deref().unwrap_or(&efforts),
         devices: &devices,
         visible: &visible,
         opened: &opened,

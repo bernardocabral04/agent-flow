@@ -223,10 +223,10 @@ pub struct KeptRing {
     pub thread: ThreadId,
     /// When T3 took the ring.
     pub at: EpochMs,
-    /// When the ring answer time starts: at the first ring its recipient
-    /// took no turn after, while that one still counts, else at this ring
-    /// (the watchdog's module doc says when a ring again restarts it;
-    /// ticket 68).
+    /// The first ring its recipient took no turn after, while that one still
+    /// counts, else this ring (the watchdog's module doc says when a ring
+    /// again counts alone; ticket 68). The ring answer time starts there, or
+    /// when main could last act, the later.
     #[serde(default)]
     pub first_at: Option<EpochMs>,
     /// Since when the thread had held its run state when it was rung: a

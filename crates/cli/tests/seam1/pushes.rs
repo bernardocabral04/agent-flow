@@ -1130,11 +1130,7 @@ fn a_ring_after_a_quiet_gap_gives_main_its_answer_time_before_drill_late_and_its
     bell.at(rung_at + 60 * MIN);
     let rung_again = bell.now();
     bell.after_pass(effort, "rung=1", || {
-        bell.write(
-            effort,
-            json!({ "verb": "ask-closed", "ask": 1,
-                "answer": { "kind": "text", "text": "yes" }, "via": { "kind": "conversation" } }),
-        );
+        bell.write(effort, close_ask(1));
     });
     // The ring's pass is over, its push plan with it.
     bell.barrier();
@@ -1179,7 +1175,7 @@ fn a_second_ring_after_a_silence_loses_no_push_of_a_due_drill_late() {
     bell.barrier();
     let spoke = rung_at + 3 * MIN;
     bell.at(spoke);
-    bell.write(effort, closed(1));
+    bell.write(effort, close_ask(1));
     bell.barrier();
     bell.at(spoke + 5 * MIN);
     let row = bell.alarm_row(effort, |alarm| alarm["kind"] == "drill-late");
@@ -1377,7 +1373,7 @@ fn cleared_by_an_fyi(bell: &Bell, effort: &str, at: u64) {
 }
 
 /// Ask `n` closed: Bernardo answered it in the conversation.
-fn closed(n: u32) -> Value {
+fn close_ask(n: u32) -> Value {
     json!({ "verb": "ask-closed", "ask": n,
         "answer": { "kind": "text", "text": "noted" }, "via": { "kind": "conversation" } })
 }
@@ -1387,12 +1383,7 @@ fn closed(n: u32) -> Value {
 /// 30 minutes as the same alarm, its `since` still `since`.
 fn raised_again(bell: &Bell, effort: &str, at: u64, kind: &str, since: u64) {
     bell.clock().set(at);
-    bell.write(
-        effort,
-        json!({ "verb": "ask-closed", "ask": 2,
-            "answer": { "kind": "text", "text": "noted" },
-            "via": { "kind": "conversation" } }),
-    );
+    bell.write(effort, close_ask(2));
     let row = bell.alarm_row(effort, |alarm| alarm["kind"] == kind);
     assert_eq!(row["subject"]["alarm"]["since"], since, "the same alarm");
 }
@@ -1526,11 +1517,7 @@ fn long_silence(effort: &str, event: bool) {
     let closed = rung_at + 211 * MIN;
     bell.at(closed);
     bell.after_pass(effort, "asking=1", || {
-        bell.write(
-            effort,
-            json!({ "verb": "ask-closed", "ask": 1,
-                "answer": { "kind": "text", "text": "noted" }, "via": { "kind": "conversation" } }),
-        );
+        bell.write(effort, close_ask(1));
     });
     bell.barrier();
     assert_eq!(bell.lines("alarm raised").len(), 1);
