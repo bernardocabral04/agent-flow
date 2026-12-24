@@ -23,6 +23,7 @@
 
 use std::cell::Cell;
 use std::os::unix::fs::PermissionsExt;
+use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use agent_flow_schema::room_record::RoomOp;
@@ -42,6 +43,7 @@ use crate::support::frames;
 use crate::support::push_fakes::{
     self, APP_TOKEN, PushFakes, SUBSCRIPTION_ENDPOINT, Subscriber, USER_KEY,
 };
+use crate::watchdog::{chmod, unwatched};
 
 /// A minute, in milliseconds.
 const MIN: u64 = 60_000;
@@ -1930,6 +1932,149 @@ fn alarms_kept_over_a_restart_still_share_one_emergency_as_the_grace_ends() {
     let sent = emergencies(&bell);
     assert_eq!(sent.len(), 1, "{sent:?}");
     assert_eq!(sent[0]["title"], "2 efforts need you", "{sent:?}");
+}
+
+/// Main idle and rung at 0, Drill late at 5, the daemon stopped at 6 with
+/// `effort`'s journal kept, and started again at `starts`, its passes in the
+/// grace over; `stopped` runs before the start. When main was rung.
+fn restarted_late(bell: &mut Bell, effort: &str, starts: u64, stopped: impl FnOnce(&Bell)) -> u64 {
+    let (main, lane) = (format!("t-{effort}-main"), format!("t-{effort}-lane"));
+    let rung_at = rung(bell, effort, &main, &lane);
+    let since = rung_at + 5 * MIN;
+    bell.at(since);
+    bell.alarm_row(effort, |alarm| alarm["since"] == since);
+    bell.settled();
+    bell.stop();
+    bell.clock().set(rung_at + 7 * MIN);
+    stopped(bell);
+    bell.clock().set(rung_at + starts * MIN);
+    bell.start();
+    bell.show(&lane);
+    bell.after_pass(effort, "main=idle", || bell.show(&main));
+    bell.alarm_row(effort, |alarm| alarm["since"] == since);
+    rung_at
+}
+
+/// An FYI opens with the daemon stopped and closes at `closes`: main waited on
+/// Bernardo for as long as the watchdog knows, so it is rung again at
+/// `rings`, and with no turn Drill late is a new alarm 5 minutes on, with its
+/// own Normal push 2 minutes later and its own Emergency 30.
+fn unseen_silence(effort: &str, closes: u64, rings: u64) {
+    let mut bell = Bell::new(push_fakes::install, 2);
+    bell.start();
+    bell.advance(GRACE);
+    bell.pushover_set();
+    let _ = bell.subscribe(Value::Null);
+    let rung_at = restarted_late(&mut bell, effort, 44, |bell| {
+        bell.write(
+            effort,
+            json!({ "verb": "ask-open", "kind": "fyi", "card": { "title": "Which region hosts it",
+                "body": "", "options": [{ "letter": "A", "text": "x" }] } }),
+        );
+    });
+    if closes > 47 {
+        bell.at(rung_at + 47 * MIN);
+    }
+    bell.at(rung_at + closes * MIN);
+    bell.write(effort, close_ask(1));
+    bell.barrier();
+    let late = rung_at + (rings + 5) * MIN;
+    bell.at(late - 5 * MIN);
+    bell.barrier();
+    assert_eq!(bell.lines("ring dispatched").len(), 1);
+    bell.at(late - 1000);
+    until_no_alarm_row(&bell, effort);
+    bell.at(late);
+    let row = bell.alarm_row(effort, |alarm| alarm["kind"] == "drill-late");
+    assert_eq!(row["subject"]["alarm"]["since"], late, "a new alarm: {row}");
+    let before = bell.web_pushes().len();
+    bell.at(late + 2 * MIN);
+    assert_eq!(bell.web_pushes().len(), before + 1, "its Normal push");
+    bell.at(late + 30 * MIN - 1000);
+    assert!(emergencies(&bell).is_empty(), "{:?}", emergencies(&bell));
+    bell.at(late + 30 * MIN);
+    let sent = emergencies(&bell);
+    assert_eq!(sent.len(), 1, "{sent:?}");
+    assert_eq!(sent[0]["message"], "Drill late for 30 min");
+}
+
+#[test]
+fn an_idle_mains_drill_late_after_an_unseen_silence_past_the_grace_is_a_new_alarm() {
+    // Ticket 71, round 1.
+    unseen_silence("past-2026-12-13", 50, 50);
+}
+
+#[test]
+fn an_idle_mains_drill_late_after_an_unseen_silence_in_the_grace_is_a_new_alarm() {
+    // Ticket 71, round 1.
+    unseen_silence("within-2026-12-13", 46, 47);
+}
+
+/// Drill late stands over a restart at 10, and as the grace ends at 13
+/// `path` cannot be read (`shut`); it can again by 14, and nothing else
+/// changes. The watchdog looks again: main has been silent all along, so the
+/// Emergency goes at 35, and no look is armed any longer.
+fn held_alarm(effort: &str, shut: u32, path: impl Fn(&Bell) -> PathBuf, said: &str) {
+    let mut bell = Bell::new(push_fakes::install, 2);
+    bell.start();
+    bell.advance(GRACE);
+    bell.pushover_set();
+    let mut shuts = PathBuf::new();
+    let rung_at = restarted_late(&mut bell, effort, 10, |bell| shuts = path(bell));
+    bell.barrier();
+    let open = std::fs::metadata(&shuts)
+        .expect("its mode")
+        .permissions()
+        .mode();
+    chmod(&shuts, shut);
+    bell.at(rung_at + 13 * MIN);
+    bell.until_lines(said, 1);
+    // Still so at the next look: it is tried again after that one too.
+    bell.at(rung_at + 14 * MIN);
+    chmod(&shuts, open);
+    bell.at(rung_at + 15 * MIN);
+    bell.barrier();
+    let looks = |bell: &Bell| {
+        bell.lines("deadline fired")
+            .iter()
+            .filter(|l| l.contains("watchdog-"))
+            .count()
+    };
+    let looked = looks(&bell);
+    bell.at(rung_at + 20 * MIN);
+    bell.at(rung_at + 35 * MIN - 1000);
+    assert!(emergencies(&bell).is_empty(), "{:?}", emergencies(&bell));
+    bell.at(rung_at + 35 * MIN);
+    let sent = emergencies(&bell);
+    assert_eq!(sent.len(), 1, "{sent:?}");
+    assert_eq!(sent[0]["message"], "Drill late for 30 min");
+    assert_eq!(looks(&bell), looked, "judged, it is looked at no more");
+}
+
+#[test]
+fn an_alarm_held_because_its_effort_was_not_read_as_the_grace_ended_is_looked_at_again() {
+    // Ticket 71, round 1.
+    let effort = "reread-2026-12-13";
+    held_alarm(
+        effort,
+        0o000,
+        |bell| {
+            let journal = bell.fixture.instance().status_journal(effort);
+            unwatched(&bell.fixture, &journal.expect("the journal's path"))
+        },
+        "was not read",
+    );
+}
+
+#[test]
+fn an_alarm_held_because_no_effort_was_listed_as_the_grace_ended_is_looked_at_again() {
+    // Ticket 71, round 1: the folder can be entered, never listed.
+    held_alarm(
+        "relist-2026-12-13",
+        0o300,
+        |bell| bell.fixture.instance().efforts_dir(),
+        "were not listed",
+    );
 }
 
 #[test]

@@ -17,6 +17,7 @@
 //! watch tick's cases (the tick retired, ADR 0030) and the Mod's (a ring is
 //! a `dispatchCommand` now), and without pushes (ticket 64).
 
+use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
@@ -847,13 +848,24 @@ fn merge_lane(dog: &Dog, effort: &str) {
 /// thread did in the gap was never seen. `during` runs in the gap. Returns
 /// once `effort` was passed with its main linked again.
 fn t3_gap(dog: &Dog, effort: &str, back: u64, idle: &[&str], during: impl FnOnce()) {
-    let rows = idle
+    let shown: Vec<(&str, &str)> = idle.iter().map(|thread| (*thread, "dispatch")).collect();
+    t3_gap_showing(dog, effort, back, &shown, "main=idle", during);
+}
+
+/// [`t3_gap`], the shell then holding each thread of `shown` as its scene,
+/// and main read as `main`.
+fn t3_gap_showing(
+    dog: &Dog,
+    effort: &str,
+    back: u64,
+    shown: &[(&str, &str)],
+    main: &str,
+    during: impl FnOnce(),
+) {
+    let rows = shown
         .iter()
-        .map(|thread| {
-            frames::with(
-                frames::thread_row("dispatch", None),
-                &[("id", json!(thread))],
-            )
+        .map(|(thread, scene)| {
+            frames::with(frames::thread_row(scene, None), &[("id", json!(thread))])
         })
         .collect();
     let chunk = |item: Value| {
@@ -874,7 +886,7 @@ fn t3_gap(dog: &Dog, effort: &str, back: u64, idle: &[&str], during: impl FnOnce
     });
     during();
     t3.answer_again();
-    dog.after(effort, "main=idle", || dog.at(back));
+    dog.after(effort, main, || dog.at(back));
 }
 
 #[test]
@@ -1590,6 +1602,372 @@ fn a_ring_main_answered_in_the_grace_after_a_restart_is_not_rung_again() {
     dog.at(rung_at + 20 * MIN);
     assert_eq!(dog.rings(), vec![main]);
     assert_eq!(dog.alarm(effort), Value::Null);
+}
+
+/// One effort whose main is in a turn throughout, so never rung, and whose
+/// lane on build:01 is `lane_state`; since when build:01 asks.
+fn busy_world(dog: &Dog, effort: &str, main: &str, lane_state: &str) -> u64 {
+    dog.show(main, "launch-thread");
+    dog.after(effort, "main=busy asking=1", || {
+        lane_world(dog, effort, main, lane_state);
+    });
+    asking_since(&dog.model(effort), "build:01")
+}
+
+/// Bernardo answers ask 1, and the pass that finds the silence over is past.
+fn silence_ends(dog: &Dog, effort: &str) {
+    dog.write(effort, "main", close_ask(1));
+    until_kept(dog, effort, "the silence over", |e| e["silent"].is_null());
+}
+
+/// Moves the file at `path` out of the state directory, which the daemon
+/// watches, and leaves a link to it: what happens to it from then on, its
+/// mode included, is an event to nobody. Where it is.
+pub fn unwatched(fixture: &Fixture, path: &Path) -> PathBuf {
+    let name = path.file_name().expect("a file");
+    let aside = fixture.instance().config_dir().join(name);
+    std::fs::rename(path, &aside).expect("moved");
+    std::os::unix::fs::symlink(&aside, path).expect("linked");
+    aside
+}
+
+/// Sets the mode of `path`.
+pub fn chmod(path: &Path, mode: u32) {
+    std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode)).expect("chmod");
+}
+
+#[test]
+fn a_turn_after_the_grace_and_before_the_new_ring_goes_answers_the_old_one() {
+    // Ticket 71, round 1: ring at 0, restart at 1, the grace ends at 4, and
+    // main takes a turn at 4.5, before the spacing lets a ring go at 5.
+    let mut dog = Dog::new(2);
+    dog.start();
+    dog.advance(GRACE);
+    let (effort, main) = ("between-2026-12-13", "t-between-main");
+    rung_world(&dog, effort, main);
+    let rung_at = dog.now();
+    until_kept(&dog, effort, "the ring kept", |e| {
+        e["rings"]["main"]["at"] == rung_at
+    });
+    dog.stop();
+    dog.advance_clock(Duration::from_secs(60));
+    restart(&mut dog, effort, main, "dispatch");
+    dog.at(rung_at + 4 * MIN);
+    dog.at(rung_at + 4 * MIN + 30_000);
+    dog.turn(effort, main);
+    for minute in [5, 10, 20] {
+        dog.at(rung_at + minute * MIN);
+        assert_eq!(dog.rings(), vec![main], "at {minute}");
+        assert_eq!(dog.alarm(effort), Value::Null, "at {minute}");
+    }
+}
+
+#[test]
+fn a_late_row_that_turns_after_a_short_silence_is_due_from_when_it_began_asking() {
+    // Ticket 71, round 1: BLOCKED at 0, late at 45, a silence from 46 to 50,
+    // and READY at 51 without a break: due at 90.
+    let dog = Dog::running();
+    let (effort, main) = ("origin-2026-12-13", "t-origin-main");
+    let asked = busy_world(&dog, effort, main, "blocked");
+    dog.at(asked + 45 * MIN);
+    assert_eq!(dog.alarm(effort)["rule"], "ticket");
+    dog.at(asked + 46 * MIN);
+    dog.after(effort, "alarm=none", || {
+        dog.write(effort, "main", ask("fyi", None));
+    });
+    dog.at(asked + 50 * MIN);
+    dog.after(effort, "alarm=drill-late", || {
+        dog.write(effort, "main", close_ask(1));
+    });
+    dog.at(asked + 51 * MIN);
+    dog.after(effort, "alarm=none", || {
+        dog.write(effort, "main", state("build:01", "ready"));
+    });
+    dog.at(asked + 90 * MIN - 1000);
+    assert_eq!(dog.alarm(effort), Value::Null);
+    dog.at(asked + 90 * MIN);
+    assert_eq!(dog.alarm(effort)["rule"], "ticket");
+}
+
+#[test]
+fn a_failed_read_before_a_short_silence_restarts_no_limit() {
+    // Ticket 71, round 1: late at 45, a read fails at 46, and an FYI is open
+    // from 47 to 48: this run saw the effort before the silence.
+    let dog = Dog::running();
+    let (effort, main) = ("failed-2026-12-13", "t-failed-main");
+    let asked = busy_world(&dog, effort, main, "blocked");
+    dog.at(asked + 45 * MIN);
+    let alarm = dog.alarm(effort);
+    assert_eq!(alarm["rule"], "ticket", "{alarm}");
+    let journal = dog
+        .fixture
+        .instance()
+        .status_journal(effort)
+        .expect("the journal's path");
+    let aside = unwatched(&dog.fixture, &journal);
+    dog.after(effort, "main=busy alarm=drill-late", || {
+        dog.show(&format!("{main}-lane"), "launch-thread");
+    });
+    dog.at(asked + 46 * MIN);
+    chmod(&aside, 0o000);
+    dog.show(&format!("{main}-lane"), "dispatch");
+    dog.daemon().wait_for("a failed read", ARRIVAL, |d| {
+        d.stderr().contains("was not read")
+    });
+    // The next read that does not fail finds the FYI open.
+    dog.at(asked + 47 * MIN);
+    chmod(&aside, 0o600);
+    dog.write(effort, "main", ask("fyi", None));
+    dog.after(effort, "main=busy alarm=none", || {
+        std::fs::rename(&aside, &journal).expect("its journal back");
+    });
+    dog.at(asked + 48 * MIN);
+    silence_ends(&dog, effort);
+    let again = dog.alarm(effort);
+    assert_eq!(again["since"], alarm["since"], "the same alarm: {again}");
+}
+
+#[test]
+fn a_short_silence_a_run_saw_open_stays_short_after_another_restart() {
+    // Ticket 71, round 1: late at 45, restart at 46, an FYI open from 46.5 to
+    // 47, restart at 48: the alarm stands as that grace ends, at 51.
+    let mut dog = Dog::new(3);
+    dog.start();
+    dog.advance(GRACE);
+    let (effort, main) = ("quick-2026-12-13", "t-quick-main");
+    let asked = busy_world(&dog, effort, main, "blocked");
+    dog.at(asked + 45 * MIN);
+    let alarm = dog.alarm(effort);
+    assert_eq!(alarm["rule"], "ticket", "{alarm}");
+    until_kept(&dog, effort, "the alarm kept", |e| e["alarm"].is_object());
+    dog.stop();
+    dog.advance_clock(Duration::from_secs(60));
+    restart(&mut dog, effort, main, "launch-thread");
+    dog.advance(Duration::from_secs(30));
+    dog.write(effort, "main", ask("fyi", None));
+    until_kept(&dog, effort, "the silence kept", |e| e["silent"] == true);
+    dog.advance(Duration::from_secs(30));
+    dog.after(effort, "asking=1 grace=true", || {
+        dog.write(effort, "main", close_ask(1));
+    });
+    dog.stop();
+    dog.advance_clock(Duration::from_secs(60));
+    restart(&mut dog, effort, main, "launch-thread");
+    dog.advance(GRACE);
+    until_kept(&dog, effort, "the silence over", |e| e["silent"].is_null());
+    assert_eq!(dog.alarm(effort), alarm);
+    assert_eq!(dog.daemon_lines("alarm cleared"), 0);
+}
+
+#[test]
+fn a_t3_gap_in_the_grace_restarts_mains_limits_from_its_link() {
+    // Ticket 71, round 1: BLOCKED at 0, restart at 43, T3 gone from 44 to 45,
+    // the grace ends at 46: main has its 45 minutes from 45.
+    let mut dog = Dog::new(2);
+    dog.start();
+    dog.advance(GRACE);
+    let (effort, main) = ("gracegap-2026-12-13", "t-gracegap-main");
+    let lane = format!("{main}-lane");
+    let asked = busy_world(&dog, effort, main, "blocked");
+    until_kept(&dog, effort, "the row kept", |e| {
+        e["rows"][0]["askingSince"] == asked
+    });
+    dog.at(asked + 40 * MIN);
+    dog.stop();
+    dog.advance_clock(Duration::from_secs(3 * 60));
+    restart(&mut dog, effort, main, "launch-thread");
+    dog.at(asked + 44 * MIN);
+    let linked = asked + 45 * MIN;
+    let shown = [(main, "launch-thread"), (lane.as_str(), "dispatch")];
+    t3_gap_showing(&dog, effort, linked, &shown, "main=busy", || {});
+    dog.at(asked + 46 * MIN);
+    assert_eq!(dog.alarm(effort), Value::Null);
+    dog.at(linked + 45 * MIN - 1000);
+    assert_eq!(dog.alarm(effort), Value::Null);
+    dog.at(linked + 45 * MIN);
+    assert_eq!(dog.alarm(effort)["since"], linked + 45 * MIN);
+}
+
+#[test]
+fn a_restart_with_no_gap_seen_restarts_no_limit() {
+    // Ticket 71, round 1, the control: as above, with T3 answering.
+    let mut dog = Dog::new(2);
+    dog.start();
+    dog.advance(GRACE);
+    let (effort, main) = ("nogap-2026-12-13", "t-nogap-main");
+    let asked = busy_world(&dog, effort, main, "blocked");
+    until_kept(&dog, effort, "the row kept", |e| {
+        e["rows"][0]["askingSince"] == asked
+    });
+    dog.at(asked + 40 * MIN);
+    dog.stop();
+    dog.advance_clock(Duration::from_secs(60));
+    restart(&mut dog, effort, main, "launch-thread");
+    dog.at(asked + 45 * MIN - 1000);
+    assert_eq!(dog.alarm(effort), Value::Null);
+    dog.at(asked + 45 * MIN);
+    assert_eq!(dog.alarm(effort)["since"], asked + 45 * MIN);
+}
+
+#[test]
+fn a_main_thread_that_leaves_t3s_shell_and_comes_back_idle_took_no_turn() {
+    // Ticket 71, round 1: ring at 0, main's thread leaves the shell at 1 and
+    // is back idle at 3. The ring counts from its link, so Drill late comes
+    // at 8, and a ring for another row at 9 gives main no more time.
+    let dog = Dog::running();
+    let (effort, main) = ("left-2026-12-13", "t-left-main");
+    rung_world(&dog, effort, main);
+    let rung_at = dog.now();
+    dog.at(rung_at + MIN);
+    dog.after(effort, "main=down", || {
+        dog.fixture.t3().remove_thread(main);
+    });
+    let linked = rung_at + 3 * MIN;
+    dog.at(linked);
+    dog.after(effort, "main=idle", || dog.show(main, "dispatch"));
+    dog.at(linked + 5 * MIN - 1000);
+    assert_eq!(dog.alarm(effort), Value::Null);
+    dog.at(linked + 5 * MIN);
+    let alarm = dog.alarm(effort);
+    assert_eq!(alarm["rule"], "ring", "{alarm}");
+    assert_eq!(alarm["since"], linked + 5 * MIN);
+    assert_eq!(dog.rings(), vec![main]);
+
+    dog.at(linked + 6 * MIN);
+    dog.after(effort, "asking=2 rung=1", || {
+        dog.write(effort, "main", build(2, "src/b.rs"));
+    });
+    assert_eq!(dog.alarm(effort), alarm);
+    // A turn answers it, as it does any ring.
+    dog.show(main, "launch-thread");
+    dog.until(effort, "the alarm cleared", |m| m["alarm"].is_null());
+}
+
+#[test]
+fn a_rung_row_that_turns_after_a_link_or_a_silence_keeps_the_answer_time() {
+    // Ticket 71, round 1 (the pairs walked by hand): main is rung for build:01
+    // at 0 and takes no turn, and the row turns from one diagnosis to another
+    // without a break. The ring for the new one gives main no more time.
+    let dog = Dog::running();
+    let (effort, main) = ("turnlink-2026-12-13", "t-turnlink-main");
+    rung_world(&dog, effort, main);
+    let rung_at = dog.now();
+    let lane = format!("{main}-lane");
+    dog.at(rung_at + MIN);
+    let linked = rung_at + 3 * MIN;
+    t3_gap(&dog, effort, linked, &[main, &lane], || {});
+    dog.at(rung_at + 4 * MIN);
+    dog.after(effort, "asking=1 rung=0", || {
+        dog.write(effort, "main", state("build:01", "blocked"));
+    });
+    until_kept(&dog, effort, "the turned row", |e| {
+        e["rows"][0]["diagnosis"] == "BLOCKED"
+    });
+    dog.at(rung_at + 5 * MIN);
+    assert_eq!(dog.rings(), vec![main, main]);
+    dog.at(linked + 5 * MIN - 1000);
+    assert_eq!(dog.alarm(effort), Value::Null);
+    dog.at(linked + 5 * MIN);
+    let alarm = dog.alarm(effort);
+    assert_eq!(alarm["rule"], "ring", "{alarm}");
+
+    // Late, silent for 2 minutes, and turned again inside them.
+    dog.at(rung_at + 11 * MIN);
+    dog.after(effort, "alarm=none", || {
+        dog.write(effort, "main", ask("fyi", None));
+    });
+    dog.at(rung_at + 12 * MIN);
+    dog.write(effort, "main", state("build:01", "ready"));
+    until_kept(&dog, effort, "the row turned back", |e| {
+        e["rows"][0]["diagnosis"] == "READY-UNREVIEWED"
+    });
+    dog.at(rung_at + 13 * MIN);
+    dog.after(effort, "rung=1 alarm=drill-late", || {
+        dog.write(effort, "main", close_ask(1));
+    });
+    assert_eq!(dog.alarm(effort)["since"], alarm["since"], "the same alarm");
+}
+
+#[test]
+fn a_t3_gap_while_an_effort_cannot_be_read_restarts_mains_limits() {
+    // Ticket 71, round 1 (the pairs walked by hand): BLOCKED at 0, its reads
+    // fail from 43, T3 is gone from 44 to 45, and it reads again at 46: main
+    // could not act before 45.
+    let dog = Dog::running();
+    let (effort, main) = ("blindgap-2026-12-13", "t-blindgap-main");
+    let lane = format!("{main}-lane");
+    let asked = busy_world(&dog, effort, main, "blocked");
+    let journal = dog
+        .fixture
+        .instance()
+        .status_journal(effort)
+        .expect("the journal's path");
+    let aside = unwatched(&dog.fixture, &journal);
+    dog.after(effort, "main=busy", || dog.show(&lane, "launch-thread"));
+    // A second effort's passes tell that the daemon saw the gap.
+    let (other, other_main) = ("other-2026-12-13", "t-other-main");
+    dog.show(other_main, "dispatch");
+    dog.after(other, "main=idle", || dog.open(other, other_main));
+    dog.at(asked + 43 * MIN);
+    chmod(&aside, 0o000);
+    dog.show(&lane, "dispatch");
+    dog.daemon().wait_for("a failed read", ARRIVAL, |d| {
+        d.stderr().contains("was not read")
+    });
+    dog.at(asked + 44 * MIN);
+    t3_gap_showing(
+        &dog,
+        other,
+        asked + 45 * MIN,
+        &[
+            (other_main, "dispatch"),
+            (main, "launch-thread"),
+            (&lane, "dispatch"),
+        ],
+        "main=idle",
+        || {},
+    );
+    let reads = asked + 46 * MIN;
+    dog.at(reads);
+    chmod(&aside, 0o600);
+    dog.after(effort, "main=busy alarm=none", || {
+        std::fs::rename(&aside, &journal).expect("its journal back");
+    });
+    dog.at(reads + 45 * MIN - 1000);
+    assert_eq!(dog.alarm(effort), Value::Null);
+    dog.at(reads + 45 * MIN);
+    assert_eq!(dog.alarm(effort)["rule"], "ticket");
+}
+
+#[test]
+fn a_new_main_is_rung_for_what_the_old_one_never_answered() {
+    // Ticket 71, round 1: main is rung at 0 and a new main records itself at
+    // 2, idle: that ring never reached it. It is rung once the spacing
+    // passes, at 5, and has the answer time from there.
+    let dog = Dog::running();
+    let (effort, main, next) = ("handed-2026-12-13", "t-handed-main", "t-handed-next");
+    rung_world(&dog, effort, main);
+    let rung_at = dog.now();
+    dog.at(rung_at + 2 * MIN);
+    dog.show(next, "dispatch");
+    dog.write(
+        effort,
+        "main",
+        json!({ "verb": "main-thread",
+            "main": { "harness": "claude-t3", "threadId": next } }),
+    );
+    dog.until(effort, "the new main", |m| {
+        m.to_string().contains(next) && m["liveness"]["mainLive"] == true
+    });
+    dog.after(effort, "main=idle", || {
+        dog.write(effort, "main", json!({ "verb": "next", "line": "wait" }));
+    });
+    dog.at(rung_at + 5 * MIN);
+    assert_eq!(dog.rings(), vec![main, next]);
+    dog.at(rung_at + 10 * MIN - 1000);
+    assert_eq!(dog.alarm(effort), Value::Null);
+    dog.at(rung_at + 10 * MIN);
+    assert_eq!(dog.alarm(effort)["rule"], "ring");
 }
 
 /// build:01, recorded already, gets its lane, `ready` for main's review.

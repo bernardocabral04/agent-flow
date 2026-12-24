@@ -15,6 +15,7 @@
 //!     "cleared": { "mainDown": <ClearedAlarm> | null, "drillLate": <ClearedAlarm> | null },
 //!     "linkedSince": <epoch ms> | null,
 //!     "silent": true,
+//!     "silentSince": <epoch ms>,
 //!     "late": [<LateRow>, …],
 //!     "opened": <epoch ms> | null,
 //!     "rings": { "main": <KeptRing>, "orch:<name>": <KeptRing>, … } } } }
@@ -37,10 +38,10 @@
 //! - `linkedSince`: since when main has been linked as the watchdog saw it
 //!   (a daemon restart is not main going down), or since the last silence
 //!   ended.
-//! - `silent`: the effort was silent when the watchdog last looked; absent
-//!   while it was not.
-//! - `late`: the rows past their limit as Drill late was last judged, each
-//!   with since when its limit counts; absent while there is none.
+//! - `silent`: the watchdog is silent on the effort; absent while it is not.
+//!   `silentSince`: since when at the latest, absent when no run saw it open.
+//! - `late`: main's rows once past their limit that ask on, each with since
+//!   when its limit counts; absent while there is none.
 //! - `opened`: when an Allowed device last opened the effort on the Board,
 //!   which acknowledges its pushes (ADR 0035).
 //! - `rings`: per recipient (main, or an Orch by its writer), its last ring
@@ -99,17 +100,22 @@ pub struct EffortWatch {
     /// last silence ended, the later; `None` while it is not linked.
     #[serde(default)]
     pub linked_since: Option<EpochMs>,
-    /// The last pass that decided was silent on it (main waited on
-    /// Bernardo), or one in the start grace since: the first one to decide
-    /// that is not restarts main's limits, even when no pass ran inside the
-    /// silence or the daemon was stopped as it ended (tickets 68, 71). Absent
-    /// while `false`.
+    /// The watchdog is silent on it (main waits on Bernardo), noted by any
+    /// pass, one in the start grace too: the first pass to decide that finds
+    /// it over restarts main's limits (tickets 68, 71). Absent while `false`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub silent: bool,
-    /// Main's rows past their limit when Drill late was last judged: what
-    /// the standing alarm holds on, kept through a silence, so that one
-    /// shorter than the same-alarm time restarts no limit of theirs (ticket
-    /// 71). Absent while empty.
+    /// Since when, at the latest, that silence opened, by a run of the daemon
+    /// that had read the effort before it. Absent when no run saw it open (it
+    /// opened with the daemon stopped, or the file is from before ticket 71):
+    /// it may be of any length.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub silent_since: Option<EpochMs>,
+    /// Main's rows once past their limit, while they ask without a break:
+    /// their limits count from there through a silence shorter than the
+    /// same-alarm time, whatever their diagnosis since (ticket 71). Gone when
+    /// main goes down, after a longer silence, and outside the build. Absent
+    /// while empty.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub late: Vec<LateRow>,
     /// When an Allowed device last opened it on the Board.
@@ -239,8 +245,8 @@ pub struct KeptRing {
     /// before ticket 71.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub answered: bool,
-    /// While the ring rule held as Drill late was last judged: since when
-    /// its answer time counts, kept as [`EffortWatch::late`] is.
+    /// Once the ring rule held for it: since when its answer time counts,
+    /// kept as [`EffortWatch::late`] is.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub late_from: Option<EpochMs>,
     /// Every row that had started asking it for an action and was rung
@@ -248,7 +254,7 @@ pub struct KeptRing {
     pub rows: Vec<RungRow>,
 }
 
-/// A row past its limit: its subject and since when it asked (the same row
+/// A row once past its limit: its subject and since when it asked (the same row
 /// asking again later is a new start), and since when its limit counts.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
