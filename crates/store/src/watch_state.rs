@@ -15,6 +15,7 @@
 //!     "cleared": { "mainDown": <ClearedAlarm> | null, "drillLate": <ClearedAlarm> | null },
 //!     "linkedSince": <epoch ms> | null,
 //!     "silent": true,
+//!     "late": [<LateRow>, …],
 //!     "opened": <epoch ms> | null,
 //!     "rings": { "main": <KeptRing>, "orch:<name>": <KeptRing>, … } } } }
 //! ```
@@ -35,9 +36,11 @@
 //!   kind raised again within the same-alarm time is that alarm.
 //! - `linkedSince`: since when main has been linked as the watchdog saw it
 //!   (a daemon restart is not main going down), or since the last silence
-//!   that restarted main's limits ended.
-//! - `silent`: the last pass that decided was silent on the effort; absent
+//!   ended.
+//! - `silent`: the effort was silent when the watchdog last looked; absent
 //!   while it was not.
+//! - `late`: the rows past their limit as Drill late was last judged, each
+//!   with since when its limit counts; absent while there is none.
 //! - `opened`: when an Allowed device last opened the effort on the Board,
 //!   which acknowledges its pushes (ADR 0035).
 //! - `rings`: per recipient (main, or an Orch by its writer), its last ring
@@ -93,16 +96,22 @@ pub struct EffortWatch {
     #[serde(default)]
     pub cleared: ClearedAlarms,
     /// Since when main has been linked, as the watchdog saw it, or since the
-    /// last silence that restarted its limits ended, the later; `None` while
-    /// it is not linked.
+    /// last silence ended, the later; `None` while it is not linked.
     #[serde(default)]
     pub linked_since: Option<EpochMs>,
     /// The last pass that decided was silent on it (main waited on
-    /// Bernardo): the first one that is not restarts main's limits, even
-    /// when no pass ran inside the silence or the daemon was stopped as it
-    /// ended (ticket 68). Absent while `false`.
+    /// Bernardo), or one in the start grace since: the first one to decide
+    /// that is not restarts main's limits, even when no pass ran inside the
+    /// silence or the daemon was stopped as it ended (tickets 68, 71). Absent
+    /// while `false`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub silent: bool,
+    /// Main's rows past their limit when Drill late was last judged: what
+    /// the standing alarm holds on, kept through a silence, so that one
+    /// shorter than the same-alarm time restarts no limit of theirs (ticket
+    /// 71). Absent while empty.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub late: Vec<LateRow>,
     /// When an Allowed device last opened it on the Board.
     #[serde(default)]
     pub opened: Option<EpochMs>,
@@ -224,9 +233,32 @@ pub struct KeptRing {
     /// run state begun since is a turn taken.
     #[serde(default)]
     pub run_since: Option<EpochMs>,
+    /// Main took a turn after it, as a pass saw (never noted for an Orch,
+    /// whose ring raises nothing): a restart forgets the run state, never
+    /// this. Absent while `false`: main took none, or the file is from
+    /// before ticket 71.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub answered: bool,
+    /// While the ring rule held as Drill late was last judged: since when
+    /// its answer time counts, kept as [`EffortWatch::late`] is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub late_from: Option<EpochMs>,
     /// Every row that had started asking it for an action and was rung
     /// for, this ring or an earlier one, while the row still asks.
     pub rows: Vec<RungRow>,
+}
+
+/// A row past its limit: its subject and since when it asked (the same row
+/// asking again later is a new start), and since when its limit counts.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LateRow {
+    /// Its subject.
+    pub subject: DrillSubject,
+    /// Since when it asked.
+    pub asking_since: EpochMs,
+    /// Since when its limit counts.
+    pub from: EpochMs,
 }
 
 /// A row a ring was for: its subject, diagnosis and rung, and since when it
