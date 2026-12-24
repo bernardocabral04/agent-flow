@@ -3,10 +3,11 @@
 # the repo and reads no secret: signing and publishing are
 # `scripts/publish-release.ts`, on the publisher's machine.
 #
-# Each job only sets up the tools and runs `scripts/build-release.ts` of the
-# commit it is given, which builds the program, proves it and leaves the archive
-# in `dist/`. A new step of the build goes there, never here. A change to this
-# file runs from its own branch: `gh workflow run release.yml --ref <branch>`.
+# Each job sets up the tools, runs `scripts/build-release.ts` of the commit it is
+# given, which builds the program, proves it and leaves the archive in `dist/`,
+# then attests that archive and uploads it as the run's artifact. A new step of
+# the build goes in the script, never here. A change to this file runs from its
+# own branch: `gh workflow run release.yml --ref <branch>`.
 #
 # The attestation names the commit the run was started from (`--ref`), which the
 # publish command compares with the commit it asked for.
