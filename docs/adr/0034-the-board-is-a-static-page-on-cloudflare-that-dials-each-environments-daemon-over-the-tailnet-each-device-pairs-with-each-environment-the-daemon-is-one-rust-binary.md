@@ -192,3 +192,11 @@ GitHub no longer runs this repo's Actions on a push. The page could no longer be
 What stays: the Release does not publish the page, and only static files cross Cloudflare.
 
 Not chosen: a self-hosted GitHub runner on the box, which would let a workflow file run code there; and leaving CI as it is with a publish by hand, which skips the sweep's guard.
+
+## Amendment, 2026-12-25: the Board's address is `board.agent-flow.basalticware.com`
+
+Bernardo gave `agent-flow.basalticware.com` to another site. The Board moves to `https://board.agent-flow.basalticware.com`, and every ADR that names the old address means the new one: 0031, 0034, 0038, 0053, 0056 and 0062.
+
+- **One origin, as before.** A daemon answers the new address alone from the Release that carries this, and the page published before it is refused from then on. No redirect stays behind.
+- **Every device pairs again**, with every Environment. A device key and what the browser keeps belong to an origin, and neither can be moved. An answer that was prepared and not sent stays behind with the old page.
+- **The order is page, then daemons, then pairing.** Publishing the page takes the old address off this Worker, because `wrangler deploy` leaves a Worker with the custom domains `wrangler.jsonc` names and no others.

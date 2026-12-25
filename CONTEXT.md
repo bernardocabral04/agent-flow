@@ -5,7 +5,7 @@ The web UI Bernardo uses, from the Mac and the phone, for the life of each Agent
 ## Language
 
 **Board**:
-The one web UI, at `agent-flow.basalticware.com`, that shows the efforts of every Environment at once and lets Bernardo act on each of them as if it were local. It is a static page: his browser talks to each Environment directly over the tailnet, and no machine serves the UI. Only Bernardo, from an Allowed device paired with that Environment, may see or answer on it, and no Card, answer, consent or secret passes a third party in clear.
+The one web UI, at `board.agent-flow.basalticware.com`, that shows the efforts of every Environment at once and lets Bernardo act on each of them as if it were local. It is a static page: his browser talks to each Environment directly over the tailnet, and no machine serves the UI. Only Bernardo, from an Allowed device paired with that Environment, may see or answer on it, and no Card, answer, consent or secret passes a third party in clear.
 _Avoid_: visualizer, dashboard, the one view (it is the Board)
 
 **Environment**:

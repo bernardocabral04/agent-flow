@@ -1,6 +1,6 @@
 # Agent Flow
 
-Agent Flow takes an idea to a pull request. It runs grill rooms, writes a spec, cuts tickets and runs lanes as Sub-sessions in T3 Code. It ships as one plugin: the skills, the `agent-flow` daemon and command, and the Board, hosted at agent-flow.basalticware.com.
+Agent Flow takes an idea to a pull request. It runs grill rooms, writes a spec, cuts tickets and runs lanes as Sub-sessions in T3 Code. It ships as one plugin: the skills, the `agent-flow` daemon and command, and the Board, hosted at board.agent-flow.basalticware.com.
 
 `CONTEXT.md` is the glossary, `DESIGN.md` the look and `docs/adr/` the decisions. Paths under `.scratch/` and ticket numbers cited in these documents point at private working notes that are not in this repo.
 

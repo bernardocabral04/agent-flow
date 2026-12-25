@@ -45,7 +45,7 @@ import { readText } from "./lib/files.ts";
 import { firstLine, type Io, runMain } from "./lib/io.ts";
 
 /** The page's one address (wrangler.jsonc's custom domain). */
-const SITE = "https://agent-flow.basalticware.com";
+const SITE = "https://board.agent-flow.basalticware.com";
 /** A route that is no file: the site answers it with the page. */
 const CLIENT_ROUTE = "/environments/add";
 /** The one wrangler that publishes, whatever the machine has installed. */

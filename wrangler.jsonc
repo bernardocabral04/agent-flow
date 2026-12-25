@@ -1,5 +1,5 @@
 // The Board's published page (ADR 0034): the static files of web/dist, served
-// by Workers static assets at the custom domain agent-flow.basalticware.com on
+// by Workers static assets at the custom domain board.agent-flow.basalticware.com on
 // the basalticware.com zone. There is no Worker script: only static files
 // cross Cloudflare. Only `bun run publish:page` publishes it, on the box from
 // `main`'s tip after the sweep passes (scripts/publish-page.ts, REL-9); the
@@ -16,7 +16,7 @@
     // address, which ends in its file name (`/e/<env>/<effort>/documents/main/CONTEXT.md`).
     "not_found_handling": "single-page-application"
   },
-  "routes": [{ "pattern": "agent-flow.basalticware.com", "custom_domain": true }],
+  "routes": [{ "pattern": "board.agent-flow.basalticware.com", "custom_domain": true }],
   // The custom domain is the page's one address: no workers.dev name and no
   // preview URLs.
   "workers_dev": false,

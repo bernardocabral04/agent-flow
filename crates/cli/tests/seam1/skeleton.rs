@@ -837,7 +837,10 @@ fn a_test_instance_names_every_path_under_its_temp_dir() {
     assert_eq!(values["t3_address"], fixture.t3().url());
     assert_eq!(values["serve_url"], crate::fixture::SERVE_URL);
     assert_eq!(values["mac_host"], "mac");
-    assert_eq!(values["page_origin"], "https://agent-flow.basalticware.com");
+    assert_eq!(
+        values["page_origin"],
+        "https://board.agent-flow.basalticware.com"
+    );
     assert_eq!(values["web_push_endpoint"], "none");
     assert_eq!(values["pushover_endpoint"], "none");
     assert_eq!(values["answer_wait_ms"], "1000");

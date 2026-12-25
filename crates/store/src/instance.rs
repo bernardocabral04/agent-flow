@@ -66,7 +66,7 @@ pub mod var {
 }
 
 /// The Board's one origin: the page every daemon answers (ADR 0034, API-3).
-pub const PAGE_ORIGIN: &str = "https://agent-flow.basalticware.com";
+pub const PAGE_ORIGIN: &str = "https://board.agent-flow.basalticware.com";
 /// A live instance's API listener, on loopback, behind `tailscale serve`.
 pub const LIVE_API_PORT: u16 = 4480;
 /// A live instance's Prototype listener, on loopback, behind `tailscale serve`.

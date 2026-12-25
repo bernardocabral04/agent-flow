@@ -93,7 +93,7 @@ const PROGRAMS = [
   "footprint",
 ];
 const PAIR_LINK =
-  "https://agent-flow.basalticware.com/environments/add#https://agent-flow.tailce967b.ts.net&K7Q2-9XPM";
+  "https://board.agent-flow.basalticware.com/environments/add#https://agent-flow.tailce967b.ts.net&K7Q2-9XPM";
 const RE_READ =
   "Agent Flow: after a compaction in an Agent Flow thread, run `agent-flow whoami` before anything else, then re-read the Role skill and the brief it names. Your skill's text did not survive the compaction.";
 const SERVE_SKIPPED = "skipped serve under --prefix: a dev Release leaves tailscale serve as it is";

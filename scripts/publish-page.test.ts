@@ -25,7 +25,7 @@ import { main, publishPage, type World } from "./publish-page.ts";
 
 const FAKE = join(import.meta.dir, "../test/fakes/fake.ts");
 const SCRIPT = join(import.meta.dir, "publish-page.ts");
-const SITE = "https://agent-flow.basalticware.com";
+const SITE = "https://board.agent-flow.basalticware.com";
 const ACCOUNT = "acc0unt1d";
 const EMAIL = "someone@example.invalid";
 const EARLIER = "11111111-aaaa-4aaa-8aaa-111111111111";
