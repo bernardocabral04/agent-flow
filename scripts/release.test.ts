@@ -95,7 +95,7 @@ const PROGRAMS = [
 const PAIR_LINK =
   "https://board.agent-flow.basalticware.com/environments/add#https://agent-flow.tailce967b.ts.net&K7Q2-9XPM";
 const RE_READ =
-  "Agent Flow: after a compaction in an Agent Flow thread, run `agent-flow whoami` before anything else, then re-read the Role skill and the brief it names. Your skill's text did not survive the compaction.";
+  "After compaction, only in a thread already attached to the personal `agent-flow` tool (identified by its brief or registration), run `agent-flow whoami` first and re-read the role skill and brief it names. This rule does not apply to Basalticware’s `agentflow` or ordinary threads.";
 const SERVE_SKIPPED = "skipped serve under --prefix: a dev Release leaves tailscale serve as it is";
 const T3_RUNTIME = ".t3/userdata/server-runtime.json";
 /** The Mac's Release as ssh is asked for it: in the clone, never `bun --cwd` (bun 1.4.0 prints its usage). */

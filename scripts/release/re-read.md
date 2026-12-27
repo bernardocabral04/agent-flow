@@ -1,1 +1,1 @@
-Agent Flow: after a compaction in an Agent Flow thread, run `agent-flow whoami` before anything else, then re-read the Role skill and the brief it names. Your skill's text did not survive the compaction.
+After compaction, only in a thread already attached to the personal `agent-flow` tool (identified by its brief or registration), run `agent-flow whoami` first and re-read the role skill and brief it names. This rule does not apply to Basalticware’s `agentflow` or ordinary threads.
